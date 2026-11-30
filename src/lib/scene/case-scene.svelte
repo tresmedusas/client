@@ -10,7 +10,6 @@
     deck: Deck
     project: Project
     width: number
-    viewportWidth: number
     viewportHeight: number
     compact: boolean
     year: number
@@ -22,7 +21,7 @@
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { deck, project, width, viewportWidth, viewportHeight, compact, year, hideCard, focusedHref, onnavigate, onanchor }: Props = $props()
+  let { deck, project, width, viewportHeight, compact, year, hideCard, focusedHref, onnavigate, onanchor }: Props = $props()
 
   let height = $state(0)
 </script>
@@ -32,7 +31,6 @@
     <CaseDetail
       {project}
       {width}
-      {viewportWidth}
       {viewportHeight}
       {compact}
       {frame}

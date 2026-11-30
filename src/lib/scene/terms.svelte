@@ -15,7 +15,6 @@
    */
   interface Props {
     width: number
-    viewportWidth: number
     viewportHeight: number
     compact: boolean
     frame: SceneFrame
@@ -25,7 +24,7 @@
     onnavigate: (href: string) => void
   }
 
-  let { width, viewportWidth, viewportHeight, compact, frame, year, focusedHref, onmeasure, onnavigate }: Props = $props()
+  let { width, viewportHeight, compact, frame, year, focusedHref, onmeasure, onnavigate }: Props = $props()
 
   /** Aire entre el encabezado y el primer tema, y entre temas. */
   const HEAD_GAP = 56
@@ -86,5 +85,5 @@
 </T.Group>
 
 {#if measured}
-  <Footer {width} {viewportWidth} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
+  <Footer {width} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
 {/if}

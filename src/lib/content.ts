@@ -382,11 +382,11 @@ export function scenesOf(path: string): readonly string[] {
   return { home: HOME_SCENES, showcase: SHOWCASE_SCENES, case: CASE_SCENES, terms: TERMS_SCENES }[pageOf(path)]
 }
 
-/** Pie de todas las páginas: logo y términos arriba; copyright y «Powered by Essentia» abajo. */
+/** Pie de todas las páginas: «Powered by Essentia», copyright y términos. */
 export const FOOTER = {
-  terms: { label: 'Términos y condiciones', href: '/terminos' } satisfies Link,
+  terms: { label: 'Términos y condiciones.', href: '/terminos' } satisfies Link,
   /** El año sale del build: el sitio se prerenderiza. */
-  copyright: (year: number) => `Copyright © ${year}`,
+  copyright: (year: number) => `Copyright© ${year}`,
   poweredBy: 'Powered by',
   essentia: 'Essentia',
 } as const

@@ -153,7 +153,6 @@
       {deck}
       {project}
       {width}
-      viewportWidth={vw}
       viewportHeight={vh}
       {compact}
       {year}
@@ -163,7 +162,7 @@
       onanchor={(rect) => transition.anchor(rect, 'case')}
     />
   {:else}
-    <TermsScene {deck} {width} viewportWidth={vw} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} />
+    <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} />
   {/if}
 {/key}
 

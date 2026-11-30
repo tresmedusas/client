@@ -18,6 +18,7 @@ cambie solo `tokens.ts`.
 | Token        | Valor     | Uso                                                                 |
 | ------------ | --------- | ------------------------------------------------------------------- |
 | `paper`      | `#FFFFFF` | El fondo: papel blanco puro y liso, sin grano ni tintes de color.   |
+| `paperFooter` | `#FCFCFC` | El fondo del pie, y de nada más (pedido del usuario, 2026-11-30). |
 | `ink`        | `#111111` | Títulos, lead-ins, texto que se lee primero.                        |
 | `muted`      | `#5C6166` | Cuerpo de párrafo después del lead-in, etiquetas, metadatos.        |
 | `brand`      | `#FFFFFF` | La luz: el botón principal y los vidrios destacados. Blanco puro, el mismo del papel: se separa con vidrio, borde o sombra. |
@@ -202,7 +203,7 @@ El contenido de todo componente va **centrado**:
 
 | Componente | Alineación | Pedido |
 | ---------- | ---------- | ------ |
-| Pie (`scene/footer.svelte`, `footer` del layout) | El logo va centrado. La franja de abajo, en escritorio, a los costados: «Powered by Essentia» a la izquierda; copyright y términos a la derecha. En una columna vuelve a centrado y apilado. | 2026-11-23, con el rediseño del pie. |
+| Pie (`scene/footer.svelte`, `footer` del layout) | Una sola fila sobre una franja `paperFooter` a todo el ancho, sin logo propio ni borde. En escritorio, a los costados de la columna: «Powered by Essentia» a la izquierda; copyright y términos a la derecha (16 px, en `muted`), con las letras del logo centradas con las de «Powered by». Mide 90 px y llega al borde de la ventana. En una columna vuelve a centrado y apilado (14 px, 112 px de alto). | 2026-11-23, con el rediseño del pie; una sola fila desde 2026-11-30, pedido del usuario. |
 | Botón del hero (`scene/prism-cta.svelte`, también en la navbar del showcase) | La lente con la flecha a la izquierda y el label al lado, no centrado. | Usuario, 2026-11-23: variante «Lente» con icono y aro. |
 | Volver al showcase, en la página de un caso (`scene/back-button.svelte`) | El botón va al costado izquierdo del título; el título sigue centrado. | Usuario, 2026-11-26. |
 | Modal de un fundador (`lib/founder-dialog.svelte`) | Se cierra con una cruz, sin texto, en la esquina de arriba a la derecha; el contenido sigue centrado. La cruz entra y sale con el fundido del modal. | Usuario, 2026-11-27. |
