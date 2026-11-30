@@ -93,6 +93,11 @@
   const restBand = $derived(page === 'showcase' ? showcaseBand(baseWarp, cases, vw, vh, compact) : bandHeight(baseWarp, vh, compact))
   /** Las cards se acomodan a las franjas de siempre; las de la transición solo se ven. */
   const band = $derived(swallowBand(restBand, axis === 'horizontal' ? vw : vh, view.swallow))
+  /**
+   * La franja de abajo se achica con lo que falta de página: al final no
+   * queda contenido por entrar y el pie, pegado al borde, se ve sin deformar.
+   */
+  const endBand = $derived(axis === 'horizontal' ? band : swallowBand(Math.min(restBand, deck.remaining), vh, view.swallow))
   /** Cuánto se enciende el reflejo: lo informa el showcase. */
   let focus = $state(0)
   $effect(() => {
@@ -174,7 +179,7 @@
 {/if}
 
 <!-- La fase del líquido sigue al contenido: el paso de escena, el scroll interno y el reloj del hero. -->
-<EdgeWarp look={warp} {axis} {band} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
+<EdgeWarp look={warp} {axis} {band} {endBand} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
 
 <Nav {width} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} {onnavigate} />
 {#if !compact && deck.count > 1}

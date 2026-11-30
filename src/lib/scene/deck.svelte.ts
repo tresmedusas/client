@@ -53,6 +53,8 @@ export class Deck {
   moving = $state(false)
   /** `true` si el último arrastre superó el umbral de tap. */
   dragged = $state(false)
+  /** Píxeles de scroll que faltan para el final de la página (0 = está al final). */
+  remaining = $state(0)
   /** Dónde queda el contenido de cada escena: su tope en la ventana y su alto. */
   frames = $state<{ top: number; height: number }[]>([])
   /** Alto de la ventana, en píxeles CSS. */
@@ -299,6 +301,7 @@ export class Deck {
     else if (value > layout.total) position = spot.position + (value - layout.total) / this.viewport
     this.position = position
     this.index = clamp(Math.round(position), 0, this.count - 1)
+    this.remaining = Math.max(0, layout.total - value)
     for (let j = 0; j < this.count; j++) {
       const inner = j < spot.scene ? (this._overflow[j] ?? 0) : j === spot.scene ? spot.inner : 0
       if (this.inner[j] !== inner) this.inner[j] = inner

@@ -22,9 +22,11 @@
     axis?: WarpAxis
     /** Tamaño de las franjas (px), si quien lo usa lo ajusta (el showcase); si no, el del look. */
     band?: number
+    /** Tamaño de la franja del final (px), la de abajo. @default el de las demás */
+    endBand?: number
   }
 
-  let { phase, look = HOME_WARP, focus = 0, axis = 'vertical', band }: Props = $props()
+  let { phase, look = HOME_WARP, focus = 0, axis = 'vertical', band, endBand }: Props = $props()
 
   /**
    * z: justo por debajo de la navbar (10) y dentro de su nivel de captura
@@ -46,6 +48,7 @@
     u_dpr: { value: 1 },
     u_axis: { value: 0 },
     u_height: { value: 0 },
+    u_end: { value: 0 },
     u_curve: { value: 0 },
     u_stretch: { value: 0 },
     u_spread: { value: 0 },
@@ -98,7 +101,9 @@
     const along = axis === 'horizontal' ? vw : vh
     const across = axis === 'horizontal' ? vh : vw
     uniforms.u_axis.value = axis === 'horizontal' ? 1 : 0
-    uniforms.u_height.value = band ?? bandHeight(look, along, isCompact(vw))
+    const height = band ?? bandHeight(look, along, isCompact(vw))
+    uniforms.u_height.value = height
+    uniforms.u_end.value = endBand ?? height
     uniforms.u_curve.value = look.curve
     uniforms.u_stretch.value = look.stretch
     uniforms.u_spread.value = look.spread

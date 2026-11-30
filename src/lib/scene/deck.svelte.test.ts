@@ -41,6 +41,16 @@ describe('Deck como página', () => {
     expect(deck.index).toBe(0)
   })
 
+  it('informa cuánto scroll falta para el final de la página', () => {
+    const deck = deckOf(3)
+    expect(deck.remaining).toBeCloseTo(1600)
+    deck.wheel(300)
+    run(deck)
+    expect(deck.remaining).toBeCloseTo(1300)
+    deck.goTo(2, true)
+    expect(deck.remaining).toBe(0)
+  })
+
   it('el arrastre sigue al dedo 1:1', () => {
     const deck = deckOf(4)
     deck.dragStart(600, 0)
