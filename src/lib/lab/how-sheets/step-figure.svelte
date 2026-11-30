@@ -19,8 +19,8 @@
     Vector3,
     WebGLRenderTarget,
   } from 'three'
-  import { CAMERA_DIR, Kit, type KitStyle } from './figures/kit.js'
-  import { ASPECT, DESIGN_WIDTH, FIGURES, REST, TARGET_Y } from './figures/how-work.js'
+  import { CAMERA_DIR, Kit, type KitStyle } from '$lib/scene/figures/kit.js'
+  import { ASPECT, DESIGN_WIDTH, FIGURES, REST, TARGET_Y } from './figures.js'
 
   /**
    * Una figura 3D de HowWork (DESIGN.md §4). Se dibuja en su propio target,

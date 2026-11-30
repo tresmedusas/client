@@ -4,8 +4,9 @@
   import { CASE_CONTROLS, CONTROL_GROUPS, WARP_CONST, changedKeys, decimals, formatConst, type ControlGroup, type LookName } from './warp-lab.js'
   import { DEFAULT_LOOKS, lab as maybeLab } from './warp-lab.svelte.js'
   import { TRANSITION_KINDS } from '$lib/scene/case-transition.js'
-  import { FIGURE_PLATES, HOW_LOOK, SHEET_MODES } from '$lib/scene/how-work-look.js'
-  import { FIGURE_CONTROLS, HOW_GROUPS, SHEET_CONTROLS, formatHowLook } from './how-lab.js'
+  import { HOW_LOOK } from '$lib/scene/how-work-look.js'
+  import { HOW_CONTROLS, HOW_VARIANTS, SHEET_CONTROLS, SHEET_FIGURE_CONTROLS, SHEET_GROUPS, formatHowLook, formatSheetsLook } from './how-lab.js'
+  import { FIGURE_PLATES, SHEETS_LOOK, SHEET_MODES } from './how-sheets/look.js'
   import { howLab } from './how-lab.svelte.js'
   import { HEADLINE_TIMING } from '$lib/scene/headline.js'
   import { HERO_LOOK } from '$lib/scene/hero-look.js'
@@ -69,8 +70,12 @@
   const how = howLab!
   const howValues = $derived(how.look as unknown as Values)
   const howDefaults = HOW_LOOK as unknown as Values
-  const howChanged = $derived(new Set<string>(changedKeys(howDefaults, howValues, HOW_GROUPS)))
-  const howCode = $derived(formatHowLook(how.look, how.sheets, how.plate, how.solid))
+  const howChanged = $derived(new Set<string>(changedKeys(howDefaults, howValues, HOW_CONTROLS)))
+  const howCode = $derived(formatHowLook(how.look))
+  const sheetValues = $derived(how.sheetsLook as unknown as Values)
+  const sheetDefaults = SHEETS_LOOK as unknown as Values
+  const sheetChanged = $derived(new Set<string>(changedKeys(sheetDefaults, sheetValues, SHEET_GROUPS)))
+  const sheetCode = $derived(formatSheetsLook(how.sheetsLook, how.sheets, how.plate, how.solid))
 
   // Bordes del look elegido.
   const look = $derived(lab.looks[name] as unknown as Values)
@@ -85,7 +90,7 @@
   const casesCode = $derived(formatConst('CASE_LOOK', 'CaseLook', cases, CASE_CONTROLS))
 
   const total = $derived(
-    tab === 'founders' ? 0 : tab === 'how' ? howChanged.size : tab === 'hero' ? heroTotal : lookChanged.size + (name === 'showcase' ? casesChanged.size : 0),
+    tab === 'founders' ? 0 : tab === 'how' ? (how.variant === 'sheets' ? sheetChanged.size : howChanged.size) : tab === 'hero' ? heroTotal : lookChanged.size + (name === 'showcase' ? casesChanged.size : 0),
   )
 
   let copied = $state<string | null>(null)
@@ -109,7 +114,9 @@
   })
 
   $effect(() => {
+    void how.variant
     JSON.stringify(how.look)
+    JSON.stringify(how.sheetsLook)
     void how.sheets
     void how.plate
     void how.solid
@@ -246,38 +253,60 @@
         <small>Para quedarte con una, pegá su nombre en <code>FOUNDER_OPEN</code> (<code>founder-open.ts</code>).</small>
       {:else if tab === 'how'}
         <fieldset>
-          <legend>De una etapa a la otra</legend>
-          {#each SHEET_MODES as option (option.mode)}
+          <legend>Propuesta</legend>
+          {#each HOW_VARIANTS as option (option.variant)}
             <label class="check">
-              <input type="radio" name="how-sheets" value={option.mode} bind:group={how.sheets} />
+              <input type="radio" name="how-variant" value={option.variant} bind:group={how.variant} />
               {option.label}
             </label>
           {/each}
-          <small>En hojas, cada etapa llena la ventana y la siguiente sube y la tapa.</small>
+          <small>Capas y las hojas quedan guardadas acá: el sitio no las incluye.</small>
         </fieldset>
-        {@render controls(SHEET_CONTROLS, howValues, howDefaults, howChanged, 'how-sheets')}
-        <fieldset>
-          <legend>Detrás de la figura</legend>
-          {#each FIGURE_PLATES as option (option.plate)}
+        {#if how.variant === 'sheets'}
+          <fieldset>
+            <legend>De una etapa a la otra</legend>
+            {#each SHEET_MODES as option (option.mode)}
+              <label class="check">
+                <input type="radio" name="how-sheets" value={option.mode} bind:group={how.sheets} />
+                {option.label}
+              </label>
+            {/each}
+            <small>En hojas, cada etapa llena la ventana y la siguiente sube y la tapa.</small>
+          </fieldset>
+          {@render controls(SHEET_CONTROLS, sheetValues, sheetDefaults, sheetChanged, 'how-sheets')}
+          <fieldset>
+            <legend>Detrás de la figura</legend>
+            {#each FIGURE_PLATES as option (option.plate)}
+              <label class="check">
+                <input type="radio" name="how-plate" value={option.plate} bind:group={how.plate} />
+                {option.label}
+              </label>
+            {/each}
             <label class="check">
-              <input type="radio" name="how-plate" value={option.plate} bind:group={how.plate} />
-              {option.label}
+              <input type="checkbox" bind:checked={how.solid} />
+              Acento sólido oscuro (la lupa, la tarea en curso)
             </label>
-          {/each}
-          <label class="check">
-            <input type="checkbox" bind:checked={how.solid} />
-            Acento sólido oscuro (la lupa, la tarea en curso)
-          </label>
-        </fieldset>
-        {@render controls(FIGURE_CONTROLS, howValues, howDefaults, howChanged, 'how-figures')}
-        <div class="actions">
-          <button class="primary" onclick={() => copy('how', howCode)}>{copied === 'how' ? 'Copiado' : 'Copiar look'}</button>
-          <button onclick={() => how.reset()}>Restablecer</button>
-        </div>
-        <details>
-          <summary>Código para <code>how-work-look.ts</code></summary>
-          <pre>{howCode}</pre>
-        </details>
+          </fieldset>
+          {@render controls(SHEET_FIGURE_CONTROLS, sheetValues, sheetDefaults, sheetChanged, 'how-figures')}
+          <div class="actions">
+            <button class="primary" onclick={() => copy('how-sheets', sheetCode)}>{copied === 'how-sheets' ? 'Copiado' : 'Copiar look'}</button>
+            <button onclick={() => how.resetSheets()}>Restablecer</button>
+          </div>
+          <details>
+            <summary>Código para <code>how-sheets/look.ts</code></summary>
+            <pre>{sheetCode}</pre>
+          </details>
+        {:else}
+          {@render controls(HOW_CONTROLS, howValues, howDefaults, howChanged, 'how')}
+          <div class="actions">
+            <button class="primary" onclick={() => copy('how', howCode)}>{copied === 'how' ? 'Copiado' : 'Copiar look'}</button>
+            <button onclick={() => how.reset()} disabled={howChanged.size === 0}>Restablecer</button>
+          </div>
+          <details>
+            <summary>Código para <code>how-work-look.ts</code></summary>
+            <pre>{howCode}</pre>
+          </details>
+        {/if}
       {:else}
 
       <fieldset>

@@ -434,12 +434,12 @@ body {
   color: var(--color-muted);
 }
 
-/* Cómo trabajamos: centrado (DESIGN.md §6), etapas sin tarjeta y cada una con su figura 3D en reposo. */
+/* Cómo trabajamos: centrado (DESIGN.md §6), etapas sin tarjeta y cada una con su cuadro de la figura, en reposo. */
 .semantic #como-trabajamos {
   text-align: center;
 }
 
-/* Las etapas van una debajo de la otra, como en la escena: figura, título y texto, sin número. */
+/* Las etapas van una debajo de la otra: figura, título y texto, sin número. */
 .semantic #como-trabajamos .steps {
   grid-template-columns: 1fr;
   gap: 4.5rem;
