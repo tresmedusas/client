@@ -111,10 +111,9 @@ export const HOW_WORK = {
     intro: 'Cuatro pasos, siempre. Todos los proyectos los recorren, y nada llega a tu sistema sin tu aprobación.',
   } satisfies Section,
   /**
-   * Las etapas van una debajo de la otra y cada una aparece con un fundido al
-   * entrar en la ventana. Cuerpos con lead-in y una figura 3D line art
-   * (DESIGN.md §4, `scene/figures/how-work.ts`). `figure` es su cuadro en
-   * reposo, de 640 × 427, para la capa semántica.
+   * Las etapas las recorre un solo objeto 3D line art, con el scroll (DESIGN.md
+   * §5, `scene/figures/pieces.ts`). Cuerpos con lead-in. `figure` es el cuadro
+   * en reposo de cada etapa, de 640 × 427, para la capa semántica.
    */
   steps: [
     {

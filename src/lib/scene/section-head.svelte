@@ -16,13 +16,15 @@
     align?: 'start' | 'center'
     /** Ancho máximo del título, si tiene que dejar lugar (al botón de volver de la página de un caso). */
     titleMaxWidth?: number
+    /** Fundido del encabezado entero. @default 1 */
+    opacity?: number
     /** Alto del encabezado (etiqueta, título e intro) cuando está medido. */
     onmeasure: (height: number) => void
     /** El título medido: ancho de su línea más larga, su tope y el alto de una línea. */
     ontitle?: (title: { width: number; top: number; line: number }) => void
   }
 
-  let { section, width, compact, size = 'section', align = 'start', titleMaxWidth = Infinity, onmeasure, ontitle }: Props = $props()
+  let { section, width, compact, size = 'section', align = 'start', titleMaxWidth = Infinity, opacity = 1, onmeasure, ontitle }: Props = $props()
 
   const LABEL_SIZE = 13
   const LABEL_GAP = 18
@@ -67,6 +69,7 @@
     {x}
     {anchorX}
     {alignment}
+    {opacity}
     onmeasure={(_, h) => (labelHeight = h)}
   />
 {/if}
@@ -80,6 +83,7 @@
   {x}
   y={titleY}
   alignment={centered ? 'center' : 'left'}
+  {opacity}
   onmeasure={(w, h) => {
     titleWidth = w
     titleHeight = h
@@ -95,6 +99,7 @@
     y={introY}
     {anchorX}
     {alignment}
+    {opacity}
     onmeasure={(_, h) => (introHeight = h)}
   />
 {/if}

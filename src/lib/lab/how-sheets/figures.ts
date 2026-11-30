@@ -5,7 +5,7 @@
  * cuadro fijo con movimiento reducido y el de las imágenes de la capa semántica.
  */
 import { CylinderGeometry, Group, Matrix4, Mesh, Quaternion, TorusGeometry, Vector3, type Object3D } from 'three'
-import { Kit, CAMERA_DIR, clamp01, ease, onFloor } from './kit.js'
+import { Kit, CAMERA_DIR, clamp01, ease, onFloor } from '$lib/scene/figures/kit.js'
 
 export const DESIGN_WIDTH = 520
 export const ASPECT = 3 / 2

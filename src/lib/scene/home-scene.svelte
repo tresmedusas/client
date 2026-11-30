@@ -24,7 +24,7 @@
   let { deck, width, viewportWidth, viewportHeight, compact, year, focusedHref, onnavigate, motion = true }: Props = $props()
 
   let heights = $state(HOME_SCENES.map(() => 0))
-  /** El recorrido de las hojas de «Cómo trabajamos» (0 si van de corrido). */
+  /** El recorrido de «Cómo trabajamos»: lo que mueve su figura con la escena quieta. */
   let howTrack = $state(0)
   const common = $derived({ deck, width, viewportHeight })
 </script>
@@ -37,7 +37,7 @@
 
 <SceneSlot i={1} {...common} height={heights[1]!} track={howTrack}>
   {#snippet children(d, frame, slide, rise)}
-    <!-- Cuánto subió el contenido (transición más scroll interno): las etapas aparecen según dónde quedan en la ventana. En hojas, el resto del scroll interno (`slide`) sube las hojas. -->
+    <!-- La escena queda quieta y el scroll interno (`slide`) recorre las etapas. -->
     <HowWork
       {width}
       {viewportWidth}
