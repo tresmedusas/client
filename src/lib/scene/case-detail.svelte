@@ -20,7 +20,6 @@
   interface Props {
     project: Project
     width: number
-    viewportWidth: number
     viewportHeight: number
     compact: boolean
     frame: SceneFrame
@@ -36,7 +35,7 @@
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { project, width, viewportWidth, viewportHeight, compact, frame, originY, hideCard, year, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
+  let { project, width, viewportHeight, compact, frame, originY, hideCard, year, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
 
   /** Del encabezado a la previsualización. */
   const GAP = $derived(compact ? 32 : 48)
@@ -88,5 +87,5 @@
 {/if}
 
 {#if measured}
-  <Footer {width} {viewportWidth} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
+  <Footer {width} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
 {/if}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerBands, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -106,19 +106,17 @@ describe('flow', () => {
 })
 
 describe('footerTop', () => {
-  const { top, bottom } = footerBands(false)
-
   it('con el contenido entero en la ventana, el pie queda pegado abajo', () => {
     // Contenido de 200 px con el tope a 100 px del borde, en una ventana de 900.
-    expect(footerTop(-200, 100, 900, false)).toBe(100 - 900 + SCENE_BOTTOM + top + bottom)
+    expect(footerTop(-200, 100, 900, false)).toBe(100 - 900 + SCENE_BOTTOM + footerHeight(false))
   })
 
   it('si el contenido no entra, va FOOTER_GAP debajo de él', () => {
     expect(footerTop(-1200, 48, 700, false)).toBe(-1200 - FOOTER_GAP)
   })
 
-  it('la reserva es el aire más las dos franjas: con el scroll interno al máximo, el pie termina en el borde de abajo', () => {
-    expect(footerReserve(true)).toBe(FOOTER_GAP + footerBands(true).top + footerBands(true).bottom)
+  it('la reserva es el aire más el alto del pie: con el scroll interno al máximo, el pie termina en el borde de abajo', () => {
+    expect(footerReserve(true)).toBe(FOOTER_GAP + footerHeight(true))
   })
 })
 

@@ -30,6 +30,7 @@ uniform vec2 u_resolution;    // píxeles físicos
 uniform float u_dpr;
 uniform float u_axis;         // eje del scroll: 0 = vertical (franjas arriba y abajo), 1 = horizontal (a los costados)
 uniform float u_height;       // alto de cada franja (px CSS), medido hacia adentro desde su borde
+uniform float u_end;          // alto de la franja del final (la de abajo): se va al llegar al final de la página
 uniform float u_curve;        // ángulo (rad) del cilindro en el borde: cuánto se comprime hacia él
 uniform float u_stretch;      // en vez del cilindro, cuánto se estira hacia el borde (0 = nada)
 uniform float u_spread;       // cuánto se abre hacia los costados en el borde (0.4 = ×1.4)
@@ -65,8 +66,8 @@ float ign(vec2 p) {
 
 // Dónde muestrea el píxel `p` (px CSS en el marco del scroll) un canal
 // con deformación `k` (1 = la nominal). `t` va de 0 donde empieza la franja a
-// 1 en el borde; `toward` es +1 si el borde es el de arriba y -1 si es el de abajo.
-vec2 warp(vec2 p, vec2 size, float t, float toward, float k) {
+// 1 en el borde; `h` es el alto de la franja y `toward` es +1 si el borde es el de arriba y -1 si es el de abajo.
+vec2 warp(vec2 p, vec2 size, float h, float t, float toward, float k) {
   float s;
   if (u_stretch > 0.0) {
     // Estirado: s = h·(t − c·t²/2). Derivada 1 en t = 0 (empalma sin salto
@@ -74,15 +75,15 @@ vec2 warp(vec2 p, vec2 size, float t, float toward, float k) {
     // 1/(1 − c) px de pantalla. Lo que queda más allá de s(1) no se ve: se
     // lo tragó el borde.
     float c = min(u_stretch * k, 0.95);
-    s = u_height * (t - 0.5 * c * t * t);
+    s = h * (t - 0.5 * c * t * t);
   } else {
     // Cilindro: la pantalla muestra R·sin θ y el contenido recorre R·θ. Con
     // R = h / sin α, el borde (t = 1) cae en θ = α. Derivada 1 en t = 0.
     // Hasta casi π/2: más allá el cilindro daría la vuelta.
     float a = min(u_curve * k, 1.5);
-    s = a > 1e-3 ? u_height * asin(clamp(t * sin(a), -1.0, 1.0)) / sin(a) : u_height * t;
+    s = a > 1e-3 ? h * asin(clamp(t * sin(a), -1.0, 1.0)) / sin(a) : h * t;
   }
-  float start = toward > 0.0 ? size.y - u_height : u_height;
+  float start = toward > 0.0 ? size.y - h : h;
   float y = start + toward * s;
 
   // Costados: zoom horizontal desde el centro, que crece como t² (sin quiebre
@@ -143,22 +144,23 @@ void main() {
   // -1 a 1 a lo alto del óvalo del reflejo; afuera, más de 1.
   float vy = u_reflectSpan > 0.0 ? (p.y - size.y * 0.5) / u_reflectSpan : 2.0;
   bool inReflect = u_reflect > 0.0 && u_reflectFocus > 0.0 && side < u_reflectWidth && abs(vy) < 1.0;
-  if (d >= u_height && !inReflect) discard;
+  float h = toTop < toBottom ? u_height : u_end;
+  if (d >= h && !inReflect) discard;
 
   float toward = toTop < toBottom ? 1.0 : -1.0;
   float spin = ign(gl_FragCoord.xy) * 6.2831853;
 
   vec3 color;
-  if (d < u_height) {
-    float t = 1.0 - d / u_height;
+  if (d < h) {
+    float t = 1.0 - d / h;
     float t2 = t * t;
     float radius = u_blur * t2;
     // Cada canal con su deformación y corrido hacia o desde el borde: el rojo
     // se abre menos, el azul más.
     vec2 shift = vec2(0.0, toward * u_split * t2);
-    float r = blurred(warp(p, size, t, toward, 1.0 - u_aberration) - shift, radius, spin).r;
-    float g = blurred(warp(p, size, t, toward, 1.0), radius, spin).g;
-    float b = blurred(warp(p, size, t, toward, 1.0 + u_aberration) + shift, radius, spin).b;
+    float r = blurred(warp(p, size, h, t, toward, 1.0 - u_aberration) - shift, radius, spin).r;
+    float g = blurred(warp(p, size, h, t, toward, 1.0), radius, spin).g;
+    float b = blurred(warp(p, size, h, t, toward, 1.0 + u_aberration) + shift, radius, spin).b;
     color = vec3(r, g, b);
   } else {
     color = texture2D(u_background, gl_FragCoord.xy / u_resolution).rgb;
