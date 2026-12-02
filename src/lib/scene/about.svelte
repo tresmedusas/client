@@ -2,6 +2,8 @@
   import { ABOUT } from '$lib/content.js'
   import { openFounder } from '$lib/founder-dialog.svelte.js'
   import FounderCard from './founder-card.svelte'
+  import { ENTRANCE_LOOK as ENTER, blockAt, headTimeline } from './entrance.js'
+  import { useEntrance } from './entrance.svelte.js'
   import { NAV_SPACE, SCENE_BOTTOM, grid } from './layout.js'
   import SectionHead from './section-head.svelte'
 
@@ -58,6 +60,11 @@
     if (headHeight > 0) onmeasure(-top + total)
   })
 
+  // La entrada (DESIGN.md §5): las cards, de a una, después del encabezado.
+  const entrance = useEntrance()
+  const next = headTimeline(ABOUT.section).next
+  const cardIn = (i: number) => entrance.at(blockAt(next, i), ENTER.duration)
+
   const centerX = (i: number) => rowLeft + (i % columns) * (cardWidth + GAP) + cardWidth / 2
   const centerY = (i: number) => top - Math.floor(i / columns) * (cardHeight + GAP) - cardHeight / 2
 </script>
@@ -66,10 +73,12 @@
 
 {#if headHeight > 0}
   {#each ABOUT.founders as person, i (person.id)}
+    {@const k = cardIn(i)}
     <FounderCard
       {person}
       x={centerX(i)}
-      y={centerY(i)}
+      y={centerY(i) - (1 - k) * ENTER.rise}
+      opacity={k}
       width={cardWidth}
       height={cardHeight}
       {compact}

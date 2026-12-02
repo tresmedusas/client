@@ -22,6 +22,7 @@ uniform sampler2D u_photo;    // foto del fundador, completa (no recortada al ro
 uniform float u_photoAspect;  // ancho / alto de la foto
 uniform float u_hasPhoto;     // 1 con foto cargada; 0 deja la superficie lisa para las iniciales
 uniform float u_dim;          // cuánto se oscurece la foto para leer el texto
+uniform float u_opacity;      // la card entera, con su sombra (la entrada de la escena)
 
 varying vec2 v_uv;
 
@@ -82,6 +83,6 @@ void main() {
   float alpha = max(inside, outside * (1.0 - inside));
   vec3 rgb = mix(u_ink, color, inside / max(alpha, 1e-4));
 
-  gl_FragColor = vec4(rgb, alpha);
+  gl_FragColor = vec4(rgb, alpha * u_opacity);
   #include <colorspace_fragment>
 }

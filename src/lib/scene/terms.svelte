@@ -3,6 +3,8 @@
   import { TERMS } from '$lib/content.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
   import type { SceneFrame } from './deck-logic.js'
+  import { ENTRANCE_LOOK as ENTER, blockAt, headTimeline } from './entrance.js'
+  import { useEntrance } from './entrance.svelte.js'
   import Footer from './footer.svelte'
   import { footerReserve, footerTop, stack } from './layout.js'
   import LeadInText from './lead-in-text.svelte'
@@ -36,6 +38,11 @@
   const mid = $derived(width / 2)
   const bodyWidth = $derived(Math.min(width, BODY_WIDTH))
 
+  // La entrada (DESIGN.md §5): cada tema, título y texto juntos, de a uno después del encabezado.
+  const entrance = useEntrance()
+  const next = headTimeline(TERMS.section).next
+  const itemIn = (i: number) => entrance.at(blockAt(next, i), ENTER.duration)
+
   let headHeight = $state(0)
   let titleHeights = $state(TERMS.items.map(() => 0))
   let bodyHeights = $state(TERMS.items.map(() => 0))
@@ -56,7 +63,8 @@
 
 <T.Group position.y={-itemsTop}>
   {#each TERMS.items as item, i (item.title)}
-    {@const top = -(items.tops[i] ?? 0)}
+    {@const k = itemIn(i)}
+    {@const top = -(items.tops[i] ?? 0) - (1 - k) * ENTER.rise}
     <MeasuredText
       text={item.title}
       fontSize={compact ? 18 : 19}
@@ -68,6 +76,7 @@
       anchorX={0.5}
       x={mid}
       y={top}
+      opacity={k}
       onmeasure={(_, h) => (titleHeights[i] = h)}
     />
     <LeadInText
@@ -79,6 +88,7 @@
       anchorX={0.5}
       x={mid}
       y={top - (titleHeights[i] ?? 0) - TITLE_GAP}
+      opacity={k}
       onmeasure={(_, h) => (bodyHeights[i] = h)}
     />
   {/each}

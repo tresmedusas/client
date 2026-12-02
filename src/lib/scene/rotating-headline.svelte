@@ -2,6 +2,8 @@
   import { untrack } from 'svelte'
   import { useTask } from '@threlte/core'
   import { FONT, PALETTE } from '$lib/tokens.js'
+  import { ENTRANCE_LOOK as ENTER, wordsTimeline } from './entrance.js'
+  import { useEntrance } from './entrance.svelte.js'
   import { rotatingAt, type RotatingTitle } from './headline.js'
   import { TITLE_LINE, flow } from './layout.js'
   import MeasuredText from './measured-text.svelte'
@@ -16,6 +18,9 @@
    * va seguido y se parte donde haga falta. Cada variante es su propio texto,
    * medido de entrada: el alto que se informa es el de la variante que más
    * líneas ocupa, así lo que va debajo no salta al rotar.
+   *
+   * Al llegar, entra palabra por palabra en su orden de lectura
+   * (`entrance.ts`), y la rotación espera a que termine.
    */
   interface Props {
     title: RotatingTitle
@@ -87,7 +92,19 @@
     if (ready) onmeasure?.(height)
   })
 
+  // ── Entrada ──────────────────────────────────────────────────
+  // En orden de lectura: el texto de antes, la palabra que rota y el de después.
+  const entrance = useEntrance()
+  const enterTimes = $derived(wordsTimeline(before.length + 1 + after.length))
+  const enterAt = (order: number) => {
+    const k = entrance.at(enterTimes.words[order] ?? 0, ENTER.wordDuration)
+    return { opacity: k, lift: (1 - k) * ENTER.wordRise }
+  }
+  const orderOf = (key: string) => (key.startsWith('b') ? Number(key.slice(1)) : before.length + 1 + Number(key.slice(1)))
+  const slotIn = $derived(enterAt(before.length))
+
   // ── Rotación ─────────────────────────────────────────────────
+  // Arranca cuando terminó la entrada.
   let time = $state(0)
   const now = $derived(motion ? rotatingAt(title, time) : { index: 0, opacity: 1 })
 
@@ -114,7 +131,7 @@
   const running = $derived(motion && opacity > 0.001)
   useTask(
     (delta) => {
-      time += delta
+      if (entrance.done) time += delta
       settle(delta)
     },
     { running: () => running },
@@ -132,14 +149,15 @@
 </script>
 
 {#each fixed as w (w.key)}
+  {@const k = enterAt(orderOf(w.key))}
   <MeasuredText
     text={w.text}
     {...shared}
     font={FONT.regular}
     color={PALETTE.muted}
     x={at(w.key).x}
-    y={y - at(w.key).row * lineStep}
-    opacity={ready ? opacity : 0}
+    y={y - at(w.key).row * lineStep - k.lift}
+    opacity={ready ? opacity * k.opacity : 0}
     onmeasure={(wd) => (widths[w.key] = wd)}
   />
 {/each}
@@ -150,8 +168,8 @@
     font={FONT.black}
     color={PALETTE.ink}
     x={at('slot').x}
-    y={y - at('slot').row * lineStep}
-    opacity={ready && i === now.index ? opacity * now.opacity : 0}
+    y={y - at('slot').row * lineStep - slotIn.lift}
+    opacity={ready && i === now.index ? opacity * now.opacity * slotIn.opacity : 0}
     onmeasure={(wd) => (widths[`w${i}`] = wd)}
   />
 {/each}
