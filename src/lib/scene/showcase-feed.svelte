@@ -6,7 +6,7 @@
   import { reflectFocus, type WarpLook } from './edge-warp.js'
   import { widestHeadline } from './headline.js'
   import RotatingHeadline from './rotating-headline.svelte'
-  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, showcaseIntro } from './layout.js'
+  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
 
   /**
@@ -47,12 +47,14 @@
     onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
     /** Cuánto se enciende el reflejo: según cuán centrada está la card más cercana. */
     onfocus: (focus: number) => void
+    /** Cuánto se encienden los bordes (0 a 1): nada con el título, enteros al llegar a la fila. */
+    onbands: (bands: number) => void
     /** La card que trae la transición al volver de su caso: no se dibuja, e informa dónde queda. */
     landingCase: number | null
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, focusedHref, originY, onopencase, onmeasure, onfocus, landingCase, onanchor }: Props = $props()
+  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, focusedHref, originY, onopencase, onmeasure, onfocus, onbands, landingCase, onanchor }: Props = $props()
 
   /** El tamaño de las cards: en desarrollo, el del banco de pruebas (`$lib/lab`). */
   const cases = $derived(import.meta.env.DEV && lab ? lab.cases : CASE_LOOK)
@@ -80,6 +82,12 @@
   })
   /** El título, centrado y afuera de las franjas de los costados. */
   const headWidth = $derived(Math.min(width, viewportWidth - 2 * (band + 12)))
+  /**
+   * El magnify de la entrada: la fila arranca agrandada desde el borde de
+   * arriba de la card centrada y vuelve a su tamaño con el scroll vertical,
+   * antes del carrusel. Sin él con movimiento reducido.
+   */
+  const scale = $derived(motion ? introScale(cases.magnify, reveal) : 1)
   const step = $derived(card.width + CASE_GAP)
   const track = $derived(caseTrack(count, card.width, CASE_GAP))
 
@@ -97,15 +105,18 @@
     const t = Math.min(1, Math.abs(d) / 0.5)
     return 1 - t * t * (3 - 2 * t)
   })
-  const focus = $derived(headHeight === 0 ? 0 : reflectFocus(offsets, card.width, look) * presence)
+  /** Los bordes se encienden recién al entrar a la fila: con el título, la card agrandada no se estira. */
+  const bands = $derived(introBands(reveal))
+  const focus = $derived(headHeight === 0 ? 0 : reflectFocus(offsets, card.width, look) * presence * bands)
   $effect(() => onfocus(focus))
+  $effect(() => onbands(bands))
 
   /** Dónde está la card `i` en la ventana: de dónde sale la transición al abrirla, y adónde llega al volver. */
   const rectOf = (i: number): ScreenRect => ({
-    x: offsets[i]!,
-    y: originY - intro.cardTop - card.height / 2,
-    width: card.width,
-    height: card.height,
+    x: offsets[i]! * scale,
+    y: originY - intro.cardTop - (card.height * scale) / 2,
+    width: card.width * scale,
+    height: card.height * scale,
   })
 
   $effect(() => {
@@ -126,20 +137,23 @@
   />
 </T.Group>
 
-<T.Group position.y={-intro.cardTop}>
-  {#each SHOWCASE.projects as project, i (project.id)}
-    {@const href = caseHref(project.id)}
-    {#if i !== landingCase}
-      <CaseCard
-        {project}
-        index={i}
-        cx={cx + offsets[i]!}
-        y={0}
-        cardWidth={card.width}
-        cardHeight={card.height}
-        focused={focusedHref === href}
-        onopen={() => onopencase(project, i, href, rectOf(i))}
-      />
-    {/if}
-  {/each}
+<!-- La fila, escalada desde el centro del borde de arriba de la card centrada (el magnify de la entrada). -->
+<T.Group position.x={cx} position.y={-intro.cardTop} scale.x={scale} scale.y={scale}>
+  <T.Group position.x={-cx}>
+    {#each SHOWCASE.projects as project, i (project.id)}
+      {@const href = caseHref(project.id)}
+      {#if i !== landingCase}
+        <CaseCard
+          {project}
+          index={i}
+          cx={cx + offsets[i]!}
+          y={0}
+          cardWidth={card.width}
+          cardHeight={card.height}
+          focused={focusedHref === href}
+          onopen={() => onopencase(project, i, href, rectOf(i))}
+        />
+      {/if}
+    {/each}
+  </T.Group>
 </T.Group>

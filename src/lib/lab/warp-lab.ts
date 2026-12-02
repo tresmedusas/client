@@ -70,6 +70,7 @@ export const CASE_CONTROLS: readonly ControlGroup<keyof CaseLook>[] = [
     title: 'Cards del showcase',
     controls: [
       { key: 'start', label: 'Al entrar, arrancan a (fracción de la ventana)', min: 0.2, max: 0.9, step: 0.01, hint: 'Arriba va el título; el scroll lo saca y las cards llenan la ventana.' },
+      { key: 'magnify', label: 'Al entrar, magnify de la card', min: 1, max: 1.6, step: 0.01, hint: 'Vuelve a 1 con el scroll, antes del carrusel. Agrandada, puede entrar en las franjas.' },
       { key: 'aspect', label: 'Proporción ancho / alto', min: 0.5, max: 2.5, step: 0.01, hint: '1.6 = 16:10; 1 = cuadrada; 0.8 = 4:5.' },
       { key: 'maxWidth', label: 'Ancho máximo (px)', min: 200, max: 2400, step: 10 },
       { key: 'maxFraction', label: 'Ancho máximo (fracción de la ventana)', min: 0.2, max: 1, step: 0.01, hint: 'La card centrada nunca entra en las franjas.' },
