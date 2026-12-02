@@ -28,7 +28,7 @@
     project: Project | null
     /** La transición al abrir un caso o al volver de él. */
     transition: CaseTransition
-    /** En el showcase, la card en la que arranca (al volver de su caso); `null`, desde el principio. */
+    /** En el showcase o en los casos de la home, la card en la que arranca (al volver de su caso); `null`, la de siempre. */
     returnCase: number | null
     /** El movimiento continuo (medusas, haces, nieve) está permitido. */
     motion: boolean
@@ -38,7 +38,7 @@
     activeHref: string | null
     year: number
     onnavigate: (href: string) => void
-    /** Click en una card del showcase: `from`, dónde está en la ventana. */
+    /** Click en una card del showcase o de los casos de la home: `from`, dónde está en la ventana. */
     onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
     /** Click en una marca del indicador de escenas. */
     onselect: (index: number) => void
@@ -93,6 +93,11 @@
   const restBand = $derived(page === 'showcase' ? showcaseBand(baseWarp, cases, vw, vh, compact) : bandHeight(baseWarp, vh, compact))
   /** Las cards se acomodan a las franjas de siempre; las de la transición solo se ven. */
   const band = $derived(swallowBand(restBand, axis === 'horizontal' ? vw : vh, view.swallow))
+  /**
+   * La franja de abajo se achica con lo que falta de página: al final no
+   * queda contenido por entrar y el pie, pegado al borde, se ve sin deformar.
+   */
+  const endBand = $derived(axis === 'horizontal' ? band : swallowBand(Math.min(restBand, deck.remaining), vh, view.swallow))
   /** Cuánto se enciende el reflejo: lo informa el showcase. */
   let focus = $state(0)
   $effect(() => {
@@ -124,7 +129,21 @@
 -->
 {#key `${page}:${project?.id ?? ''}`}
   {#if home}
-    <HomeScene {deck} {width} viewportWidth={vw} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} {motion} />
+    <HomeScene
+      {deck}
+      {width}
+      viewportWidth={vw}
+      viewportHeight={vh}
+      {compact}
+      {year}
+      {focusedHref}
+      {onnavigate}
+      {onopencase}
+      {motion}
+      startCase={returnCase}
+      landingCase={landing ? transition.index : null}
+      onanchor={(rect) => transition.anchor(rect, 'home')}
+    />
   {:else if page === 'showcase'}
     <ShowcaseScene
       {deck}
@@ -148,17 +167,17 @@
       {deck}
       {project}
       {width}
-      viewportWidth={vw}
       viewportHeight={vh}
       {compact}
       {year}
       hideCard={landing}
       {focusedHref}
+      {motion}
       {onnavigate}
       onanchor={(rect) => transition.anchor(rect, 'case')}
     />
   {:else}
-    <TermsScene {deck} {width} viewportWidth={vw} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} />
+    <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {motion} {onnavigate} />
   {/if}
 {/key}
 
@@ -174,7 +193,7 @@
 {/if}
 
 <!-- La fase del líquido sigue al contenido: el paso de escena, el scroll interno y el reloj del hero. -->
-<EdgeWarp look={warp} {axis} {band} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
+<EdgeWarp look={warp} {axis} {band} {endBand} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
 
 <Nav {width} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} {onnavigate} />
 {#if !compact && deck.count > 1}

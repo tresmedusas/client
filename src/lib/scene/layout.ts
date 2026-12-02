@@ -24,34 +24,30 @@ export const SCENE_BOTTOM = 40
 export const FOOTER_GAP = 72
 
 /**
- * Alto de las dos franjas del pie (sin contar el margen de abajo): la blanca, con
- * el logo, y la de abajo, con «Powered by», el copyright y los términos. En
- * una columna, la de abajo apila sus dos filas.
+ * Alto del pie sin contar el margen de abajo, que también es suyo: en total,
+ * 90 px (los del diseño) con una fila («Powered by», el copyright y los
+ * términos), o 112 en una columna, con dos filas apiladas.
  */
-export function footerBands(compact: boolean): { top: number; bottom: number } {
-  return compact ? { top: 104, bottom: 96 } : { top: 140, bottom: 64 }
+export function footerHeight(compact: boolean): number {
+  return (compact ? 112 : 90) - SCENE_BOTTOM
 }
 
 /**
  * Lo que la última escena reserva bajo su contenido para el pie. El margen de
- * abajo (`SCENE_BOTTOM`) ya queda fuera del área de la escena: el pie lo cubre
- * con su franja de abajo.
+ * abajo (`SCENE_BOTTOM`) ya queda fuera del área de la escena: el pie lo cubre.
  */
 export function footerReserve(compact: boolean): number {
-  const { top, bottom } = footerBands(compact)
-  return FOOTER_GAP + top + bottom
+  return FOOTER_GAP + footerHeight(compact)
 }
 
 /**
  * Tope del pie, en la y de la escena (origen en el tope de su contenido, y
- * hacia arriba): pegado abajo, con la franja de abajo hasta el borde de la
- * ventana, o `FOOTER_GAP` bajo el contenido si este no entra.
+ * hacia arriba): pegado al borde de abajo de la ventana, o `FOOTER_GAP` bajo el contenido si este no entra.
  * `contentBottom` es el borde de abajo del contenido (negativo) y `frameTop`,
  * dónde quedó el tope del contenido en la ventana.
  */
 export function footerTop(contentBottom: number, frameTop: number, viewportHeight: number, compact: boolean): number {
-  const { top, bottom } = footerBands(compact)
-  return Math.min(frameTop - viewportHeight + SCENE_BOTTOM + top + bottom, contentBottom - FOOTER_GAP)
+  return Math.min(frameTop - viewportHeight + SCENE_BOTTOM + footerHeight(compact), contentBottom - FOOTER_GAP)
 }
 
 /** Alto de los botones (píldoras de vidrio). */
@@ -248,21 +244,21 @@ export interface CaseLook {
 
 /**
  * Apaisadas en escritorio (3:2); 4:5 en un teléfono. Al entrar arrancan al
- * 62 % del alto de la ventana (unos 100 px más abajo que la mitad, pedido del
- * usuario, 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la
- * ventana una vez que el título se fue (pedido del usuario, 2026-11-25), con
- * tope en 990 px de ancho. Valores ajustados por el usuario en el banco de
- * pruebas (2026-11-25).
+ * 60 % del alto de la ventana (por debajo de la mitad, pedido del usuario,
+ * 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la ventana
+ * una vez que el título se fue (pedido del usuario, 2026-11-25), con tope en
+ * 860 px de ancho. Valores ajustados por el usuario en el banco de pruebas
+ * (2026-11-25; ancho y arranque, 2026-12-02).
  */
 export const CASE_LOOK: CaseLook = {
   aspect: 1.5,
   compactAspect: 0.8,
-  maxWidth: 990,
+  maxWidth: 860,
   maxFraction: 0.9,
   compactFraction: 0.84,
   gap: 94,
   compactGap: 16,
-  start: 0.62,
+  start: 0.6,
 }
 
 /**

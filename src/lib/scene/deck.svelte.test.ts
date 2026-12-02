@@ -41,6 +41,16 @@ describe('Deck como página', () => {
     expect(deck.index).toBe(0)
   })
 
+  it('informa cuánto scroll falta para el final de la página', () => {
+    const deck = deckOf(3)
+    expect(deck.remaining).toBeCloseTo(1600)
+    deck.wheel(300)
+    run(deck)
+    expect(deck.remaining).toBeCloseTo(1300)
+    deck.goTo(2, true)
+    expect(deck.remaining).toBe(0)
+  })
+
   it('el arrastre sigue al dedo 1:1', () => {
     const deck = deckOf(4)
     deck.dragStart(600, 0)
@@ -146,6 +156,21 @@ describe('Arrastre de costado (swipeX)', () => {
     deck.dragStart(600, 0, 400)
     for (let k = 1; k <= 10; k++) deck.dragMove(600 - 20 * k, k * 16, 400 + k)
     expect(deck.position).toBeCloseTo(200 / 800, 2)
+  })
+})
+
+describe('cancelDrag', () => {
+  it('la página vuelve adonde estaba, no sigue al puntero y no tira inercia', () => {
+    const deck = deckOf(3)
+    deck.dragStart(600, 0)
+    deck.dragMove(580, 16)
+    deck.cancelDrag()
+    expect(deck.position).toBe(0)
+    expect(deck.dragged).toBe(true)
+    deck.dragMove(200, 32)
+    deck.dragEnd(48)
+    run(deck)
+    expect(deck.position).toBe(0)
   })
 })
 

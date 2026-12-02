@@ -26,13 +26,17 @@ npm run build
 | Colores, fuentes y logo | `src/lib/tokens.ts`; fuentes (Lato) en `static/fonts/`, logo en `static/brand/` |
 | Fondo: papel liso | `src/lib/scene/backdrop.frag.glsl` |
 | Comportamiento de las escenas (rueda, arrastre, teclado) | `src/lib/scene/deck.svelte.ts` y `deck-logic.ts` |
+| Entrada del contenido (los títulos palabra por palabra, lo demás en bloques): tiempos, cuánto sube y cuándo arranca | `ENTRANCE_LOOK` en `src/lib/scene/entrance.ts`; el reloj de cada escena, `entrance.svelte.ts` y `scene-slot.svelte` |
 | Hero: tamaño del titular, separaciones y lugar de la figura | `HERO_LOOK` en `src/lib/scene/hero-look.ts` (lo usa `heroLayout()` en `layout.ts`); tiempos de la rotación, `HEADLINE_TIMING` en `headline.ts`; la figura, `LOOK` en `figures/hero.ts`. Se ajustan en vivo en la pestaña «Hero» del banco de pruebas (`npm run dev`) |
+| Cómo trabajamos: cuánto scroll lleva cada etapa y cómo se ve la figura | `HOW_LOOK` en `src/lib/scene/how-work-look.ts`; las piezas y sus etapas, `figures/pieces.ts`; los cuadros de la capa semántica, `static/figures/como-trabajamos-*.webp` (son capturas de la figura: si cambia, hay que volver a exportarlos) |
+| Casos de éxito de la home: cards y vidrio | `CASES_LOOK` en `src/lib/scene/success-cases.ts` (layout y vidrio, funciones puras) y `success-cases.svelte`; los casos son los de `SHOWCASE.projects` y el botón, `SUCCESS_CASES.more`, en `content.ts`. Se ajustan en vivo en la pestaña «Casos home» del banco de pruebas (`npm run dev`) |
+| Adónde vuelve la página de un caso (la home o el showcase) | `src/lib/case-origin.svelte.ts`, que fija `src/routes/+layout.svelte` |
 | Logo animado del hero, lente del botón, franja de luz y grano | `src/lib/scene/hero-logo.svelte` (anima `static/brand/medusa-s.svg`), `prism-beams.glsl` (los haces), `prism-ring.frag.glsl` (lente del botón, con la flecha y el aro) y `hero-edge.svelte` + `prism-edge.frag.glsl` (franja de arriba y grano) |
 | Estilo sin WebGL | `src/app.css` |
 
 ## Páginas
 
-- `/`: Hero, Cómo trabajamos, Nosotros y Contacto.
+- `/`: Hero, Cómo trabajamos, Casos de éxito, Nosotros y Contacto.
 - `/showcase`: apertura con el índice, un proyecto por escena y cierre.
 
 ## Cómo funciona

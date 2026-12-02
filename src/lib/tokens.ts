@@ -17,6 +17,8 @@ export const PALETTE = {
   black: '#111111',
   /** Fondo de la página: blanco puro. */
   paper: '#FFFFFF',
+  /** Fondo del pie: el papel, apenas más gris. */
+  paperFooter: '#FCFCFC',
   /** Texto principal. */
   ink: '#111111',
   /** Texto secundario: el negro al ~65 % sobre el papel (6.2:1). */
@@ -57,10 +59,8 @@ export const LOGO = {
   /** Imagotipo a 4× (viewBox 345 × 88): la textura sale nítida con DPR 2. */
   imagotipo: { src: '/brand/imagotipo-negro.svg', aspect: 345 / 88 },
   isotipo: { src: '/brand/isotipo.svg', aspect: 60 / 79 },
-  /** Logo completo del pie (isotipo + «tresmedusas»), a 3× (viewBox 258 × 44). */
-  completo: { src: '/brand/imagotipo-completo.svg', aspect: 258 / 44 },
-  /** Logo de Essentia para el «Powered by» del pie, a 3× (viewBox 137 × 27), en su gris. */
-  essentia: { src: '/brand/essentia.svg', aspect: 137 / 27 },
+  /** Logo de Essentia para el «Powered by» del pie, a 3× (viewBox 189 × 38), en el gris de `muted`. */
+  essentia: { src: '/brand/essentia.svg', aspect: 189 / 38 },
 } as const
 
 /**

@@ -6,7 +6,7 @@
   import { CONTACT_FROST, frostAmount } from './contact-look.js'
   import CtaGroup from './cta-group.svelte'
   import Footer from './footer.svelte'
-  import { FOOTER_GAP, NAV_SPACE, footerBands } from './layout.js'
+  import { FOOTER_GAP, NAV_SPACE, footerHeight } from './layout.js'
   import SectionHead from './section-head.svelte'
 
   /**
@@ -66,7 +66,6 @@
   const ctaY = $derived(-(headHeight + ACTION_GAP))
   /** Alto del título y los botones. */
   const block = $derived(-ctaY + ctaHeight)
-  const bands = $derived(footerBands(compact))
   /**
    * Con pie, lo que ocupa el cierre sin él: toda la ventana bajo la navbar
    * (el slot lo deja 8 px más abajo cuando la escena scrollea adentro), o el
@@ -101,7 +100,7 @@
   $effect(() => {
     if (headHeight === 0 || ctaHeight === 0) return
     // Con pie, el cierre llena la ventana y el pie queda debajo: se ve al seguir scrolleando.
-    onmeasure(year === undefined ? block : fill + bands.top + bands.bottom)
+    onmeasure(year === undefined ? block : fill + footerHeight(compact))
   })
 </script>
 
@@ -136,5 +135,5 @@
 {/if}
 
 {#if year !== undefined && ctaHeight > 0}
-  <Footer {width} {viewportWidth} {compact} y={-fill} {year} {focusedHref} {onnavigate} />
+  <Footer {width} {compact} y={-fill} {year} {focusedHref} {onnavigate} />
 {/if}

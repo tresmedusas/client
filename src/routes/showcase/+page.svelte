@@ -50,7 +50,7 @@
   }
 
   .cases li {
-    width: min(90%, 990px);
+    width: min(90%, 860px);
   }
 
   .cases a {

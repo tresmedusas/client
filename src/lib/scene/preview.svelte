@@ -24,13 +24,18 @@
     /** Margen de una imagen con `contain`, como fracción del lado corto. @default 0.18 */
     padding?: number
     radius?: number
+    /** Aumento de la imagen dentro del marco, hacia `focusX`/`focusY`. @default 1 */
+    zoom?: number
+    /** Hacia dónde se agranda: px CSS desde el centro del marco, la y hacia arriba. @default 0 */
+    focusX?: number
+    focusY?: number
     opacity?: number
     x?: number
     y?: number
     z?: number
   }
 
-  let { src, width, height, fit = 'cover', align = 'center', background, padding = 0.18, radius = 0, opacity = 1, x = 0, y = 0, z = 0 }: Props = $props()
+  let { src, width, height, fit = 'cover', align = 'center', background, padding = 0.18, radius = 0, zoom = 1, focusX = 0, focusY = 0, opacity = 1, x = 0, y = 0, z = 0 }: Props = $props()
 
   const { invalidate } = useThrelte()
   const loader = useLoader(TextureLoader)
@@ -46,6 +51,8 @@
     u_top: { value: 0 },
     u_padding: { value: 0 },
     u_background: { value: new Color() },
+    u_zoom: { value: 1 },
+    u_focus: { value: new Vector2() },
   }
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false })
 
@@ -74,6 +81,8 @@
     uniforms.u_top.value = align === 'top' ? 1 : 0
     uniforms.u_padding.value = padding
     uniforms.u_background.value.set(background)
+    uniforms.u_zoom.value = Math.max(1e-3, zoom)
+    uniforms.u_focus.value.set(focusX, focusY)
     invalidate()
   })
 

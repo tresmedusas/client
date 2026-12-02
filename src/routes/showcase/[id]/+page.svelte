@@ -1,7 +1,8 @@
 <script lang="ts">
   import InlineHeadline from '$lib/inline-headline.svelte'
   import LeadIn from '$lib/lead-in.svelte'
-  import { CASE_PAGE, SITE, caseSection } from '$lib/content.js'
+  import { SITE, caseSection } from '$lib/content.js'
+  import { caseOrigin } from '$lib/case-origin.svelte.js'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()
@@ -22,7 +23,8 @@
 
 <!-- Una sola escena, como CASE_SCENES: volver al showcase, el nombre, el contexto y la previsualización. -->
 <section id={section.id} class="case" aria-labelledby="{section.id}-title">
-  <p class="back"><a href={CASE_PAGE.back.href}>← {CASE_PAGE.back.label}</a></p>
+  <!-- A la página de la que se vino: los casos de la home o el showcase. -->
+  <p class="back"><a href={caseOrigin.back.href}>← {caseOrigin.back.label}</a></p>
   <h1 id="{section.id}-title"><InlineHeadline text={section.title} /></h1>
   <p class="lead"><LeadIn text={project.summary} /></p>
   <img

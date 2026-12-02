@@ -1,6 +1,7 @@
 <script lang="ts">
   import { T } from '@threlte/core'
-  import { CASE_PAGE, SHOWCASE, caseSection, type Project } from '$lib/content.js'
+  import { SHOWCASE, caseSection, type Project } from '$lib/content.js'
+  import { caseOrigin } from '$lib/case-origin.svelte.js'
   import BackButton from './back-button.svelte'
   import CaseCard from './case-card.svelte'
   import type { ScreenRect } from './case-transition.js'
@@ -20,7 +21,6 @@
   interface Props {
     project: Project
     width: number
-    viewportWidth: number
     viewportHeight: number
     compact: boolean
     frame: SceneFrame
@@ -36,7 +36,7 @@
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { project, width, viewportWidth, viewportHeight, compact, frame, originY, hideCard, year, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
+  let { project, width, viewportHeight, compact, frame, originY, hideCard, year, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
 
   /** Del encabezado a la previsualización. */
   const GAP = $derived(compact ? 32 : 48)
@@ -78,7 +78,8 @@
 <SectionHead {section} {width} {compact} align="center" {titleMaxWidth} onmeasure={(h) => (headHeight = h)} ontitle={(t) => (title = t)} />
 
 {#if back}
-  <BackButton link={CASE_PAGE.back} x={back.x} y={back.y} focused={focusedHref === CASE_PAGE.back.href} {onnavigate} />
+  <!-- Vuelve a la página de la que se vino: los casos de la home o el showcase. -->
+  <BackButton link={caseOrigin.back} x={back.x} y={back.y} focused={focusedHref === caseOrigin.back.href} {onnavigate} />
 {/if}
 
 {#if !hideCard}
@@ -88,5 +89,5 @@
 {/if}
 
 {#if measured}
-  <Footer {width} {viewportWidth} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
+  <Footer {width} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
 {/if}

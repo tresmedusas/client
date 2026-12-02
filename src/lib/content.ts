@@ -111,10 +111,9 @@ export const HOW_WORK = {
     intro: 'Cuatro pasos, siempre. Todos los proyectos los recorren, y nada llega a tu sistema sin tu aprobación.',
   } satisfies Section,
   /**
-   * Las etapas van una debajo de la otra y cada una aparece con un fundido al
-   * entrar en la ventana. Cuerpos con lead-in y una figura 3D line art
-   * (DESIGN.md §4, `scene/figures/how-work.ts`). `figure` es su cuadro en
-   * reposo, de 640 × 427, para la capa semántica.
+   * Las etapas las recorre un solo objeto 3D line art, con el scroll (DESIGN.md
+   * §5, `scene/figures/pieces.ts`). Cuerpos con lead-in. `figure` es el cuadro
+   * en reposo de cada etapa, de 640 × 427, para la capa semántica.
    */
   steps: [
     {
@@ -138,6 +137,23 @@ export const HOW_WORK = {
       figure: '/figures/como-trabajamos-4.webp',
     },
   ] satisfies (Item & { figure: string })[],
+} as const
+
+/**
+ * Casos de éxito en la home (pedido del usuario, 2026-12-02: «Lupa», elegida
+ * entre varias propuestas): los casos del showcase a la vista, en cards
+ * apaisadas en 2 × 2 (una columna en un teléfono), sin texto, y un vidrio con la forma de la card que
+ * se pega a la que está bajo el puntero y la agranda hacia donde apunta.
+ * Cada card abre la página del caso. Los casos son los de `SHOWCASE.projects`.
+ */
+export const SUCCESS_CASES = {
+  section: {
+    id: 'casos',
+    // TODO: copy definitivo.
+    title: 'Así se ve un problema **resuelto.**',
+  } satisfies Section,
+  /** Debajo de los casos, el resto en el showcase (pedido del usuario, 2026-12-02). */
+  more: { label: 'Conocer más trabajos', href: '/showcase' } satisfies Link,
 } as const
 
 export interface Person {
@@ -192,7 +208,7 @@ export const CONTACT_SECTION = {
 } as const
 
 /** Escenas de la home, en orden. */
-export const HOME_SCENES = [HERO.id, HOW_WORK.section.id, ABOUT.section.id, CONTACT_SECTION.section.id] as const
+export const HOME_SCENES = [HERO.id, HOW_WORK.section.id, SUCCESS_CASES.section.id, ABOUT.section.id, CONTACT_SECTION.section.id] as const
 
 // ── Showcase ─────────────────────────────────────────────────────
 
@@ -352,6 +368,11 @@ export const caseHref = (id: string) => `/showcase/${id}`
 export const CASE_PAGE = {
   /** Volver al showcase: en la escena es un botón con una flecha, sin texto (el label es para la capa semántica). */
   back: { label: 'Volver al showcase', href: '/showcase' } satisfies Link,
+  /**
+   * Volver a los casos de la home, si el caso se abrió desde ahí (pedido del
+   * usuario, 2026-12-02): el mismo botón, a otro destino (`case-origin.svelte.ts`).
+   */
+  backHome: { label: 'Volver a los casos', href: `/#${SUCCESS_CASES.section.id}` } satisfies Link,
 } as const
 
 /** El encabezado de la página de un caso: una sección como las demás, sin etiqueta. */
@@ -383,11 +404,11 @@ export function scenesOf(path: string): readonly string[] {
   return { home: HOME_SCENES, showcase: SHOWCASE_SCENES, case: CASE_SCENES, terms: TERMS_SCENES }[pageOf(path)]
 }
 
-/** Pie de todas las páginas: logo y términos arriba; copyright y «Powered by Essentia» abajo. */
+/** Pie de todas las páginas: «Powered by Essentia», copyright y términos. */
 export const FOOTER = {
-  terms: { label: 'Términos y condiciones', href: '/terminos' } satisfies Link,
+  terms: { label: 'Términos y condiciones.', href: '/terminos' } satisfies Link,
   /** El año sale del build: el sitio se prerenderiza. */
-  copyright: (year: number) => `Copyright © ${year}`,
+  copyright: (year: number) => `Copyright© ${year}`,
   poweredBy: 'Powered by',
   essentia: 'Essentia',
 } as const

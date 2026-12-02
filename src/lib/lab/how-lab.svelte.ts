@@ -1,14 +1,16 @@
+import { HOW_LOOK, type HowWorkLook } from '$lib/scene/how-work-look.js'
+import { HOW_VARIANTS, type HowVariant } from './how-lab.js'
 import {
   FIGURE_PLATES,
-  HOW_LOOK,
-  HOW_PLATE,
-  HOW_SHEETS,
-  HOW_SOLID,
+  SHEETS_LOOK,
+  SHEETS_MODE,
+  SHEETS_PLATE,
+  SHEETS_SOLID,
   SHEET_MODES,
   type FigurePlate,
-  type HowWorkLook,
   type SheetMode,
-} from '$lib/scene/how-work-look.js'
+  type SheetsLook,
+} from './how-sheets/look.js'
 import { diffValues, mergeValues } from './warp-lab.js'
 
 /**
@@ -20,6 +22,10 @@ import { diffValues, mergeValues } from './warp-lab.js'
 const STORAGE_KEY = 'tres-medusas:how-lab'
 
 interface Saved {
+  variant?: string
+  /** El look de Piezas y Capas. */
+  how?: unknown
+  /** El look de las hojas (la clave es de cuando eran las del sitio). */
   look?: unknown
   sheets?: string
   plate?: string
@@ -36,34 +42,46 @@ function load(): Saved {
 }
 
 class HowLab {
+  variant = $state<HowVariant>('pieces')
   look = $state<HowWorkLook>({ ...HOW_LOOK })
-  sheets = $state<SheetMode>(HOW_SHEETS)
-  plate = $state<FigurePlate>(HOW_PLATE)
-  solid = $state(HOW_SOLID)
+
+  // ── Hojas ──
+  sheetsLook = $state<SheetsLook>({ ...SHEETS_LOOK })
+  sheets = $state<SheetMode>(SHEETS_MODE)
+  plate = $state<FigurePlate>(SHEETS_PLATE)
+  solid = $state(SHEETS_SOLID)
 
   constructor() {
     const saved = load()
-    this.look = mergeValues(HOW_LOOK, saved.look)
-    this.sheets = SHEET_MODES.find((m) => m.mode === saved.sheets)?.mode ?? HOW_SHEETS
-    this.plate = FIGURE_PLATES.find((p) => p.plate === saved.plate)?.plate ?? HOW_PLATE
-    this.solid = saved.solid ?? HOW_SOLID
+    this.variant = HOW_VARIANTS.find((v) => v.variant === saved.variant)?.variant ?? 'pieces'
+    this.look = mergeValues(HOW_LOOK, saved.how)
+    this.sheetsLook = mergeValues(SHEETS_LOOK, saved.look)
+    this.sheets = SHEET_MODES.find((m) => m.mode === saved.sheets)?.mode ?? SHEETS_MODE
+    this.plate = FIGURE_PLATES.find((p) => p.plate === saved.plate)?.plate ?? SHEETS_PLATE
+    this.solid = saved.solid ?? SHEETS_SOLID
   }
 
   reset() {
     this.look = { ...HOW_LOOK }
-    this.sheets = HOW_SHEETS
-    this.plate = HOW_PLATE
-    this.solid = HOW_SOLID
+  }
+
+  resetSheets() {
+    this.sheetsLook = { ...SHEETS_LOOK }
+    this.sheets = SHEETS_MODE
+    this.plate = SHEETS_PLATE
+    this.solid = SHEETS_SOLID
   }
 
   save() {
     if (typeof localStorage === 'undefined') return
     const saved: Saved = {
-      look: diffValues(HOW_LOOK, $state.snapshot(this.look)),
+      variant: this.variant !== 'pieces' ? this.variant : undefined,
+      how: diffValues(HOW_LOOK, $state.snapshot(this.look)),
+      look: diffValues(SHEETS_LOOK, $state.snapshot(this.sheetsLook)),
       // Solo lo que difiere de fábrica: así un cambio de fábrica llega a lo que no se tocó.
-      sheets: this.sheets !== HOW_SHEETS ? this.sheets : undefined,
-      plate: this.plate !== HOW_PLATE ? this.plate : undefined,
-      solid: this.solid !== HOW_SOLID ? this.solid : undefined,
+      sheets: this.sheets !== SHEETS_MODE ? this.sheets : undefined,
+      plate: this.plate !== SHEETS_PLATE ? this.plate : undefined,
+      solid: this.solid !== SHEETS_SOLID ? this.solid : undefined,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
   }

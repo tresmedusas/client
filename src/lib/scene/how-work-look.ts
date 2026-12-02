@@ -1,120 +1,105 @@
 /**
- * El look de «Cómo trabajamos» (`how-work.svelte`): cómo pasa de una etapa a
- * la otra y cómo se ven las figuras. Los valores de fábrica son los que eligió
- * el usuario; el banco de pruebas (`src/lib/lab/how-lab*`, solo en desarrollo) los ajusta
- * en vivo y copia el resultado para pegar acá.
+ * El look de «Cómo trabajamos» (`how-work.svelte`): cuánto scroll lleva cada
+ * etapa y cómo se ve la figura. El banco de pruebas (`src/lib/lab/how-lab*`,
+ * solo en desarrollo) lo ajusta en vivo y copia el resultado para pegar acá.
  */
-
-/**
- * Cómo pasa de una etapa a la otra:
- * - `flow`: una debajo de la otra, de corrido, con un fundido al entrar.
- * - `stack`: cada etapa es una hoja del alto de la ventana; la siguiente sube
- *   desde abajo y la tapa, y la de atrás se hunde bajo un velo de tinta.
- * - `glass`: como `stack`, pero la hoja que sube es de vidrio esmerilado: deja
- *   ver la anterior desenfocada y se vuelve papel al llegar arriba.
- */
-export type SheetMode = 'flow' | 'stack' | 'glass'
-
-export const SHEET_MODES: readonly { mode: SheetMode; label: string }[] = [
-  { mode: 'flow', label: 'De corrido' },
-  { mode: 'stack', label: 'Hojas apiladas' },
-  { mode: 'glass', label: 'Hojas de vidrio' },
-]
-
-/**
- * Detrás de la figura:
- * - `none`: el papel.
- * - `light`: una placa blanca con borde de tinta al 8 % y sombra suave.
- * - `dark`: una placa `brandDeep`; la figura se dibuja en blanco sobre ella.
- */
-export type FigurePlate = 'none' | 'light' | 'dark'
-
-export const FIGURE_PLATES: readonly { plate: FigurePlate; label: string }[] = [
-  { plate: 'none', label: 'Sin placa' },
-  { plate: 'light', label: 'Placa blanca con sombra' },
-  { plate: 'dark', label: 'Placa oscura (figura en blanco)' },
-]
-
 export interface HowWorkLook {
-  // ── Hojas ──
-  /** Pausa con la hoja quieta antes de que suba la siguiente, en fracciones de la ventana. */
+  // ── Recorrido (en fracciones del alto de la ventana) ──
+  /** Scroll en el que el encabezado se va y aparece el primer paso. */
+  head: number
+  /** Pausa en cada etapa, para leerla. */
   hold: number
-  /** Escala a la que se hunde la hoja de atrás cuando la tapa la siguiente. */
-  sink: number
-  /** Velo de tinta sobre la hoja de atrás, tapada del todo. */
-  veil: number
-  /** Radio de las esquinas de la hoja, en px. */
-  radius: number
-  /** Sombra sobre el borde de arriba de la hoja que sube (≤ 0.1). */
-  shadow: number
-  /** Alcance de esa sombra, en px. */
-  shadowSpread: number
-  /** Vidrio: blur de lo que queda atrás, en px. */
-  glassBlur: number
-  /** Vidrio: refracción. */
-  glassRefraction: number
-  /** Vidrio: tinte de papel al empezar a subir (llega a 1 arriba). */
-  glassTint: number
+  /** Lo que tarda la figura en pasar de una etapa a la otra. */
+  move: number
 
-  // ── Figuras ──
-  /** Ancho máximo de la figura de corrido, en px. */
-  figureMax: number
-  /** Alto de la figura en las hojas, en fracciones de la ventana. */
-  figureHeight: number
+  // ── Texto ──
+  /** Tamaño máximo del título de cada paso, en px. */
+  titleMax: number
+
+  // ── Figura ──
   /** Cuánta tinta llevan los lados de los volúmenes (1 = 5 % y 9 %). */
   ink: number
-  /** Opacidad de los trazos normales. */
+  /** Opacidad de los trazos. */
   stroke: number
-  /** Margen de la placa alrededor de la figura, en px. */
-  platePad: number
+  /** Opacidad de los hilos que enredan las piezas sueltas. */
+  links: number
+  /** Diámetro de la lupa, en px de diseño (la figura mide 800 de ancho). */
+  lens: number
+  /** Aumento de la lupa. */
+  magnify: number
+  /** Escala del bloque final respecto de las otras etapas. */
+  blockZoom: number
 }
 
-/** Los valores que eligió el usuario en el banco de pruebas (2026-11-26). */
+/** `ink` y `stroke` son los que eligió el usuario en el banco (2026-11-26); el resto, los del prototipo que eligió (2026-11-30). */
 export const HOW_LOOK: HowWorkLook = {
-  hold: 0.35,
-  sink: 0.92,
-  veil: 0.005,
-  radius: 58,
-  shadow: 0.015,
-  shadowSpread: 40,
-  glassBlur: 14,
-  glassRefraction: 0.6,
-  glassTint: 0.3,
-  figureMax: 800,
-  figureHeight: 0.6,
+  head: 0.3,
+  hold: 0.4,
+  move: 0.57,
+  titleMax: 44,
   ink: 1.8,
   stroke: 0.45,
-  platePad: 0,
+  links: 0.2,
+  lens: 120,
+  magnify: 1.12,
+  blockZoom: 1.32,
 }
 
-export const HOW_SHEETS: SheetMode = 'glass'
-export const HOW_PLATE: FigurePlate = 'none'
-/** El acento de cada figura es un sólido `brandDeep` (la lupa, la tarea en curso), como la caja de la etapa 2. */
-export const HOW_SOLID = true
+export const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+export const ease = (t: number) => t * t * (3 - 2 * t)
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+/** Dónde va el recorrido. */
+export interface HowState {
+  /** Cuánto se ve el encabezado: 1 al llegar, 0 cuando empieza el primer paso. */
+  head: number
+  /** Etapa (0 a n − 1), con decimales mientras la figura pasa a la siguiente. */
+  stage: number
+  /** Cuánto va de la pausa de la etapa en la que está (0 a 1); 1 mientras pasa a la siguiente. */
+  dwell: number
+}
 
-export interface SheetState {
-  /** La hoja que está arriba, quieta (0 a n − 1). */
-  base: number
-  /** Cuánto subió la siguiente (0 a 1); 0 si no hay siguiente. */
-  rise: number
+/** El recorrido entero, en px de scroll, con una ventana de `viewport` px de alto. */
+export function howTrack(count: number, viewport: number, look: HowWorkLook): number {
+  if (count < 1) return 0
+  return Math.round((look.head + count * look.hold + (count - 1) * look.move) * viewport)
+}
+
+/** Qué se ve con `slide` px de recorrido: el encabezado se va, y después cada etapa, su pausa y el paso a la siguiente. */
+export function howState(slide: number, count: number, viewport: number, look: HowWorkLook): HowState {
+  if (viewport <= 0) return { head: 1, stage: 0, dwell: 0 }
+  const at = Math.max(0, slide) / viewport
+  const head = look.head > 0 ? 1 - ease(clamp01(at / look.head)) : 0
+  const last = Math.max(0, count - 1)
+  let rest = at - look.head
+  if (rest <= 0) return { head, stage: 0, dwell: 0 }
+  for (let k = 0; k < last; k++) {
+    if (rest <= look.hold) return { head, stage: k, dwell: look.hold > 0 ? rest / look.hold : 1 }
+    rest -= look.hold
+    if (rest < look.move) return { head, stage: k + rest / look.move, dwell: 1 }
+    rest -= look.move
+  }
+  return { head, stage: last, dwell: look.hold > 0 ? clamp01(rest / look.hold) : 1 }
+}
+
+/** Cuánto va del paso `k` (0 a 1), para su trazo de avance: la pausa cuenta, el paso al siguiente ya lo muestra entero. */
+export function stepProgress(k: number, { head, stage, dwell }: HowState): number {
+  const current = Math.floor(stage)
+  if (k < current) return 1
+  if (k > current || head > 0) return 0
+  return dwell
+}
+
+/** Cuánto se ve el texto del paso `k`: entero en su pausa, y se va antes de que llegue el siguiente. */
+export function stepOpacity(k: number, { head, stage }: HowState): number {
+  return clamp01(1 - Math.abs(stage - k) * 2.4) * (1 - head)
 }
 
 /**
- * Qué hoja se ve con `slide` px de recorrido: cada hoja se queda quieta
- * `hold` px y después la siguiente sube `sheet` px, 1:1 con el scroll.
+ * Con movimiento reducido las piezas no viajan: la figura muestra la etapa más
+ * cercana, quieta, y se funde al cambiar.
  */
-export function sheetState(slide: number, count: number, sheet: number, hold: number): SheetState {
-  if (count <= 1 || sheet <= 0) return { base: 0, rise: 0 }
-  const segment = sheet + hold
-  const j = Math.floor(Math.max(0, slide) / segment)
-  if (j >= count - 1) return { base: count - 1, rise: 0 }
-  const rise = clamp01((slide - j * segment - hold) / sheet)
-  return rise >= 1 ? { base: j + 1, rise: 0 } : { base: j, rise }
-}
-
-/** El recorrido de las hojas: una pausa y una subida por cada hoja que sigue, y la pausa de la última. */
-export function sheetTrack(count: number, sheet: number, hold: number): number {
-  return count <= 1 ? 0 : (count - 1) * (sheet + hold) + hold
+export function stillState(state: HowState): { state: HowState; opacity: number } {
+  const stage = Math.round(state.stage)
+  const away = Math.abs(state.stage - stage)
+  return { state: { head: state.head, stage, dwell: 1 }, opacity: clamp01(1 - away * 2.4) }
 }

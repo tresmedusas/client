@@ -73,8 +73,8 @@ export class CaseTransition {
     this.to = null
   }
 
-  /** `case`: la página del caso informa dónde está su previsualización; `showcase`: dónde queda la card que vuelve. */
-  anchor(rect: ScreenRect, page: 'case' | 'showcase'): void {
+  /** `case`: la página del caso informa dónde está su previsualización; `showcase` o `home`: dónde queda la card que vuelve. */
+  anchor(rect: ScreenRect, page: 'case' | 'showcase' | 'home'): void {
     if (page === 'case') this.placed = rect
     if (this.phase === 'in') this.to = rect
   }

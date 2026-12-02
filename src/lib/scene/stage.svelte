@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { EssentiaRoot } from 'essentia-core'
   import { afterNavigate, goto, replaceState } from '$app/navigation'
-  import { NAV, SHOWCASE, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
+  import { CASE_PAGE, NAV, SHOWCASE, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
   import { PALETTE } from '$lib/tokens.js'
   import { Deck } from './deck.svelte.js'
   import { sceneIndex } from './deck-logic.js'
@@ -35,7 +35,7 @@
   untrack(() => deck.reset(scenes.length, Math.max(0, sceneIndex(scenes, location.hash))))
 
   let focusedHref = $state<string | null>(null)
-  /** Al volver de un caso al showcase: el lugar de ese caso en la fila, para arrancar en su card. */
+  /** Al volver de un caso al showcase o a la home: el lugar de ese caso en la fila, para arrancar en su card. */
   let returnCase = $state<number | null>(null)
   /** El foco está en la navbar (el `header` de la capa semántica): un link del contenido con el mismo href no lleva el anillo, y al revés. */
   let focusInNav = $state(false)
@@ -80,9 +80,10 @@
   afterNavigate(() => {
     const next = normalize(location.pathname)
     if (next !== path) {
-      // Otra página: arranca quieta en su escena; del caso al showcase, en la card del caso.
+      // Otra página: arranca quieta en su escena; del caso al showcase o a la
+      // home, en la card del caso.
       const left = caseOf(path)
-      returnCase = left && pageOf(next) === 'showcase' ? SHOWCASE.projects.indexOf(left) : null
+      returnCase = left && pageOf(next) !== 'case' ? SHOWCASE.projects.indexOf(left) : null
       path = next
       transition.placed = null
       deck.reset(scenesOf(next).length, Math.max(0, sceneIndex(scenesOf(next), location.hash)))
@@ -134,12 +135,14 @@
       return
     }
     const next = `${url.pathname}${url.hash}`
-    // De un caso al showcase (el botón de volver o la navbar), la misma
+    // De un caso al showcase (el botón de volver o la navbar), o a los casos
+    // de la home (el botón de volver, si se abrió desde ahí), la misma
     // transición que al abrirlo, de vuelta. Con «la card se abre», la
-    // previsualización queda sola bajo el velo y viaja hasta su card en el
-    // showcase; con «los bordes se tragan», los del caso se tragan la página
-    // y el showcase aparece cuando las franjas se retiran.
-    if (page === 'case' && target === '/showcase' && !reducedMotion && !transition.active) {
+    // previsualización queda sola bajo el velo y viaja hasta su card; con
+    // «los bordes se tragan», los del caso se tragan la página y la otra
+    // aparece cuando las franjas se retiran.
+    const back = target === '/showcase' || next === CASE_PAGE.backHome.href
+    if (page === 'case' && back && !reducedMotion && !transition.active) {
       if (transitionKind === 'swallow') {
         transition.start('swallow', target, () => void goto(next))
         return

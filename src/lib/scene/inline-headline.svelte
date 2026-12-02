@@ -6,6 +6,7 @@
   // título entero.
   import { headlineTokens } from '$lib/inline-headline.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
+  import { ENTRANCE_LOOK } from './entrance.js'
   import { flow } from './layout.js'
   import MeasuredText from './measured-text.svelte'
 
@@ -23,10 +24,15 @@
     y?: number
     z?: number
     opacity?: number
+    /**
+     * Cuánto entró cada palabra (0 a 1, por su índice en `headlineTokens`):
+     * sube `wordRise` y se enciende (`entrance.ts`). Sin esto, todas están en su lugar.
+     */
+    enter?: (word: number) => number
     onmeasure?: (width: number, height: number) => void
   }
 
-  let { text, fontSize, maxWidth, lineHeight = 1.1, letterSpacing = 0, alignment = 'center', x = 0, y = 0, z = 0, opacity = 1, onmeasure }: Props = $props()
+  let { text, fontSize, maxWidth, lineHeight = 1.1, letterSpacing = 0, alignment = 'center', x = 0, y = 0, z = 0, opacity = 1, enter, onmeasure }: Props = $props()
 
   const words = $derived(headlineTokens(text))
   /** Ancho medido de cada tramo, por `palabra:tramo`. */
@@ -68,6 +74,7 @@
 </script>
 
 {#each words as pieces, w (`${w}:${pieces.map((piece) => piece.text).join('')}`)}
+  {@const k = enter ? enter(w) : 1}
   {#each pieces as piece, p (p)}
     <MeasuredText
       text={piece.text}
@@ -77,9 +84,9 @@
       {lineHeight}
       {letterSpacing}
       x={pieceX(w, p)}
-      y={y - (layout.row[w] ?? 0) * lineStep}
+      y={y - (layout.row[w] ?? 0) * lineStep - (1 - k) * ENTRANCE_LOOK.wordRise}
       {z}
-      opacity={ready ? opacity : 0}
+      opacity={ready ? opacity * k : 0}
       onmeasure={(pw) => (widths[key(w, p)] = pw)}
     />
   {/each}

@@ -53,6 +53,8 @@ export class Deck {
   moving = $state(false)
   /** `true` si el último arrastre superó el umbral de tap. */
   dragged = $state(false)
+  /** Píxeles de scroll que faltan para el final de la página (0 = está al final). */
+  remaining = $state(0)
   /** Dónde queda el contenido de cada escena: su tope en la ventana y su alto. */
   frames = $state<{ top: number; height: number }[]>([])
   /** Alto de la ventana, en píxeles CSS. */
@@ -237,6 +239,21 @@ export class Deck {
     this.velocity = drag.velocity / this.viewport
   }
 
+  /**
+   * Otro gesto se quedó con el arrastre (las cards de Casos de éxito, de
+   * costado): la página vuelve adonde estaba y deja de seguir al puntero.
+   * `dragged` queda en verdadero, así el click del final no abre nada.
+   */
+  cancelDrag(): void {
+    const drag = this._drag
+    if (!drag) return
+    this._drag = null
+    this.dragged = true
+    this._scroll.set(drag.startScroll)
+    this.sync()
+    this.velocity = 0
+  }
+
   /** Suelta el arrastre; `timeStamp` (ms) descarta la velocidad de un dedo que ya se había quedado quieto. */
   dragEnd(timeStamp?: number): void {
     const drag = this._drag
@@ -299,6 +316,7 @@ export class Deck {
     else if (value > layout.total) position = spot.position + (value - layout.total) / this.viewport
     this.position = position
     this.index = clamp(Math.round(position), 0, this.count - 1)
+    this.remaining = Math.max(0, layout.total - value)
     for (let j = 0; j < this.count; j++) {
       const inner = j < spot.scene ? (this._overflow[j] ?? 0) : j === spot.scene ? spot.inner : 0
       if (this.inner[j] !== inner) this.inner[j] = inner

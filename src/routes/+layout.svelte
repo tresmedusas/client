@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount, type Component, type Snippet } from 'svelte'
+  import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
-  import { FOOTER, NAV, SHOWCASE, SITE } from '$lib/content.js'
+  import { caseOrigin } from '$lib/case-origin.svelte.js'
+  import { FOOTER, NAV, SHOWCASE, SITE, pageOf } from '$lib/content.js'
   import { FONT, LOGO, TOKENS_CSS } from '$lib/tokens.js'
   import '../app.css'
 
@@ -23,6 +25,12 @@
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     return gl !== null
   }
+
+  // Al llegar a un caso, volver lleva a la página de la que se vino: los
+  // casos de la home o el showcase. Acá y no en el stage, así vale también sin WebGL.
+  afterNavigate(({ from, to }) => {
+    if (to && pageOf(to.url.pathname) === 'case') caseOrigin.from = from && pageOf(from.url.pathname) === 'home' ? 'home' : 'showcase'
+  })
 
   onMount(async () => {
     if (!canCreateContext()) {
@@ -80,23 +88,16 @@
     {@render children()}
   </main>
 
-  <!-- El pie de la última escena: el logo; «Powered by Essentia», el copyright y los términos. -->
+  <!-- El pie de la última escena: «Powered by Essentia», el copyright y los términos. -->
   <footer class="site-footer">
-    <div class="footer-main">
-      <a class="footer-brand" href="/">
-        <img src={LOGO.completo.src} alt={SITE.name} width="188" height="32" />
-      </a>
-    </div>
-    <div class="footer-legal">
-      <p class="powered">
-        {FOOTER.poweredBy}
-        <img src={LOGO.essentia.src} alt={FOOTER.essentia} width="91" height="18" />
-      </p>
-      <p class="legal">
-        <span>{FOOTER.copyright(YEAR)}</span>
-        <a href={FOOTER.terms.href} aria-current={page.url.pathname === FOOTER.terms.href ? 'page' : undefined}>{FOOTER.terms.label}</a>
-      </p>
-    </div>
+    <p class="powered">
+      {FOOTER.poweredBy}
+      <img src={LOGO.essentia.src} alt={FOOTER.essentia} width="122" height="25" />
+    </p>
+    <p class="legal">
+      <span>{FOOTER.copyright(YEAR)}</span>
+      <a href={FOOTER.terms.href} aria-current={page.url.pathname === FOOTER.terms.href ? 'page' : undefined}>{FOOTER.terms.label}</a>
+    </p>
   </footer>
 </div>
 

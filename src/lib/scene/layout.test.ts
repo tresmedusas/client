@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerBands, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -106,19 +106,17 @@ describe('flow', () => {
 })
 
 describe('footerTop', () => {
-  const { top, bottom } = footerBands(false)
-
   it('con el contenido entero en la ventana, el pie queda pegado abajo', () => {
     // Contenido de 200 px con el tope a 100 px del borde, en una ventana de 900.
-    expect(footerTop(-200, 100, 900, false)).toBe(100 - 900 + SCENE_BOTTOM + top + bottom)
+    expect(footerTop(-200, 100, 900, false)).toBe(100 - 900 + SCENE_BOTTOM + footerHeight(false))
   })
 
   it('si el contenido no entra, va FOOTER_GAP debajo de él', () => {
     expect(footerTop(-1200, 48, 700, false)).toBe(-1200 - FOOTER_GAP)
   })
 
-  it('la reserva es el aire más las dos franjas: con el scroll interno al máximo, el pie termina en el borde de abajo', () => {
-    expect(footerReserve(true)).toBe(FOOTER_GAP + footerBands(true).top + footerBands(true).bottom)
+  it('la reserva es el aire más el alto del pie: con el scroll interno al máximo, el pie termina en el borde de abajo', () => {
+    expect(footerReserve(true)).toBe(FOOTER_GAP + footerHeight(true))
   })
 })
 
@@ -129,8 +127,8 @@ describe('caseCard', () => {
   })
 
   it('no pasa del ancho máximo ni de su fracción de la ventana', () => {
-    expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(990)
-    expect(caseCard(1000, 2000, false)).toEqual({ width: 900, height: 600 })
+    expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(CASE_LOOK.maxWidth)
+    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 540 })
   })
 
   it('en un teléfono, 4:5 y hasta el 84 % de la ventana', () => {
@@ -139,7 +137,7 @@ describe('caseCard', () => {
 
   it('la card centrada queda afuera de las franjas de los costados', () => {
     expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + 12))
-    expect(caseCard(1280, 2000, false, 150).width).toBe(1280 - 2 * (150 + 12))
+    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + 12))
   })
 
   it('nunca menos de 120 px de alto', () => {
@@ -160,13 +158,13 @@ describe('showcaseBand', () => {
   })
 
   it('en una ventana más angosta, se achican para que la card no pierda ancho', () => {
-    expect(band(1280, 800)).toBe(Math.round((1280 - CASE_LOOK.maxWidth) / 2 - 12))
-    const card = caseCard(1280, 800 - NAV_SPACE - SCENE_BOTTOM, false, band(1280, 800))
+    expect(band(1120, 800)).toBe(Math.round((1120 - CASE_LOOK.maxWidth) / 2 - 12))
+    const card = caseCard(1120, 800 - NAV_SPACE - SCENE_BOTTOM, false, band(1120, 800))
     expect(card.width).toBe(CASE_LOOK.maxWidth)
   })
 
   it('nunca menos del mínimo: ahí la card se achica', () => {
-    expect(band(1024, 768)).toBe(SHOWCASE_WARP.minHeight)
+    expect(band(960, 768)).toBe(SHOWCASE_WARP.minHeight)
     expect(band(375, 812, true)).toBe(SHOWCASE_WARP.minHeight)
   })
 })
