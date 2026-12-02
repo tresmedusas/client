@@ -244,21 +244,21 @@ export interface CaseLook {
 
 /**
  * Apaisadas en escritorio (3:2); 4:5 en un teléfono. Al entrar arrancan al
- * 62 % del alto de la ventana (unos 100 px más abajo que la mitad, pedido del
- * usuario, 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la
- * ventana una vez que el título se fue (pedido del usuario, 2026-11-25), con
- * tope en 990 px de ancho. Valores ajustados por el usuario en el banco de
- * pruebas (2026-11-25).
+ * 60 % del alto de la ventana (por debajo de la mitad, pedido del usuario,
+ * 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la ventana
+ * una vez que el título se fue (pedido del usuario, 2026-11-25), con tope en
+ * 860 px de ancho. Valores ajustados por el usuario en el banco de pruebas
+ * (2026-11-25; ancho y arranque, 2026-12-02).
  */
 export const CASE_LOOK: CaseLook = {
   aspect: 1.5,
   compactAspect: 0.8,
-  maxWidth: 990,
+  maxWidth: 860,
   maxFraction: 0.9,
   compactFraction: 0.84,
   gap: 94,
   compactGap: 16,
-  start: 0.62,
+  start: 0.6,
 }
 
 /**

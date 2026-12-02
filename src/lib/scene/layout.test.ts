@@ -127,8 +127,8 @@ describe('caseCard', () => {
   })
 
   it('no pasa del ancho máximo ni de su fracción de la ventana', () => {
-    expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(990)
-    expect(caseCard(1000, 2000, false)).toEqual({ width: 900, height: 600 })
+    expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(CASE_LOOK.maxWidth)
+    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 540 })
   })
 
   it('en un teléfono, 4:5 y hasta el 84 % de la ventana', () => {
@@ -137,7 +137,7 @@ describe('caseCard', () => {
 
   it('la card centrada queda afuera de las franjas de los costados', () => {
     expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + 12))
-    expect(caseCard(1280, 2000, false, 150).width).toBe(1280 - 2 * (150 + 12))
+    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + 12))
   })
 
   it('nunca menos de 120 px de alto', () => {
@@ -158,13 +158,13 @@ describe('showcaseBand', () => {
   })
 
   it('en una ventana más angosta, se achican para que la card no pierda ancho', () => {
-    expect(band(1280, 800)).toBe(Math.round((1280 - CASE_LOOK.maxWidth) / 2 - 12))
-    const card = caseCard(1280, 800 - NAV_SPACE - SCENE_BOTTOM, false, band(1280, 800))
+    expect(band(1120, 800)).toBe(Math.round((1120 - CASE_LOOK.maxWidth) / 2 - 12))
+    const card = caseCard(1120, 800 - NAV_SPACE - SCENE_BOTTOM, false, band(1120, 800))
     expect(card.width).toBe(CASE_LOOK.maxWidth)
   })
 
   it('nunca menos del mínimo: ahí la card se achica', () => {
-    expect(band(1024, 768)).toBe(SHOWCASE_WARP.minHeight)
+    expect(band(960, 768)).toBe(SHOWCASE_WARP.minHeight)
     expect(band(375, 812, true)).toBe(SHOWCASE_WARP.minHeight)
   })
 })
