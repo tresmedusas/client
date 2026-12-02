@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -189,6 +189,28 @@ describe('showcaseIntro', () => {
 
   it('un título alto empuja las cards', () => {
     expect(showcaseIntro(600, 300, 400, 0.5).cardTop).toBe(300 + 2 * INTRO_PAD)
+  })
+})
+
+describe('introScale', () => {
+  it('arranca en magnify y vuelve a 1 al terminar el scroll vertical', () => {
+    expect(introScale(1.2, 0)).toBeCloseTo(1.2)
+    expect(introScale(1.2, 0.5)).toBeCloseTo(1.1)
+    expect(introScale(1.2, 1)).toBe(1)
+    expect(introScale(1.2, 1.5)).toBe(1)
+  })
+
+  it('nunca achica la card', () => {
+    expect(introScale(0.8, 0)).toBe(1)
+  })
+})
+
+describe('introBands', () => {
+  it('apagados con el título, encendidos al llegar a la fila', () => {
+    expect(introBands(0)).toBe(0)
+    expect(introBands(0.7)).toBe(0)
+    expect(introBands(0.85)).toBeCloseTo(0.5)
+    expect(introBands(1)).toBe(1)
   })
 })
 

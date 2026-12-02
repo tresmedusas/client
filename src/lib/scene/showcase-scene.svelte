@@ -41,9 +41,11 @@
     onanchor: (rect: ScreenRect) => void
     /** Cuánto se enciende el reflejo (0 a 1): un caso en el centro de la ventana. */
     onfocus: (focus: number) => void
+    /** Cuánto se encienden los bordes (0 a 1): nada con el título, enteros al llegar a la fila. */
+    onbands: (bands: number) => void
   }
 
-  let { deck, width, viewportWidth, viewportHeight, compact, band, look, motion, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, onfocus }: Props = $props()
+  let { deck, width, viewportWidth, viewportHeight, compact, band, look, motion, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, onfocus, onbands }: Props = $props()
 
   let height = $state(0)
   let track = $state(0)
@@ -87,6 +89,7 @@
         step = s
       }}
       {onfocus}
+      {onbands}
     />
   {/snippet}
 </SceneSlot>
