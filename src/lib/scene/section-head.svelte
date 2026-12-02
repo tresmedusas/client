@@ -2,6 +2,8 @@
   import { untrack } from 'svelte'
   import type { Section } from '$lib/content.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
+  import { ENTRANCE_LOOK as ENTER, headTimeline } from './entrance.js'
+  import { useEntrance } from './entrance.svelte.js'
   import InlineHeadline from './inline-headline.svelte'
   import LeadInText from './lead-in-text.svelte'
   import MeasuredText from './measured-text.svelte'
@@ -48,6 +50,13 @@
   const titleY = $derived(labelHeight > 0 ? -(labelHeight + LABEL_GAP) : 0)
   const introY = $derived(titleY - titleHeight - TITLE_GAP)
 
+  // La entrada (DESIGN.md §5): el título palabra por palabra, la etiqueta y la intro en bloque.
+  const entrance = useEntrance()
+  const timeline = $derived(headTimeline(section))
+  const labelIn = $derived(entrance.at(timeline.label, ENTER.duration))
+  const introIn = $derived(entrance.at(timeline.intro, ENTER.duration))
+  const wordIn = (w: number) => entrance.at(timeline.words[w] ?? timeline.label, ENTER.wordDuration)
+
   $effect(() => {
     if (labelHeight === 0 || titleHeight === 0 || introHeight === 0) return
     onmeasure(introHeight < 0 ? -titleY + titleHeight : -introY + introHeight)
@@ -69,7 +78,8 @@
     {x}
     {anchorX}
     {alignment}
-    {opacity}
+    y={-(1 - labelIn) * ENTER.rise}
+    opacity={opacity * labelIn}
     onmeasure={(_, h) => (labelHeight = h)}
   />
 {/if}
@@ -84,6 +94,7 @@
   y={titleY}
   alignment={centered ? 'center' : 'left'}
   {opacity}
+  enter={wordIn}
   onmeasure={(w, h) => {
     titleWidth = w
     titleHeight = h
@@ -96,10 +107,10 @@
     lineHeight={1.55}
     maxWidth={Math.min(width, 640)}
     {x}
-    y={introY}
+    y={introY - (1 - introIn) * ENTER.rise}
     {anchorX}
     {alignment}
-    {opacity}
+    opacity={opacity * introIn}
     onmeasure={(_, h) => (introHeight = h)}
   />
 {/if}

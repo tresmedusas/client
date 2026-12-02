@@ -6,6 +6,8 @@
   import { LOOK as FIGURE_LOOK, figureAt } from './figures/hero.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
   import type { SceneFrame } from './deck-logic.js'
+  import { ENTRANCE_LOOK as ENTER, wordsTimeline } from './entrance.js'
+  import { useEntrance } from './entrance.svelte.js'
   import { HEADLINE_TIMING, headlineAt, headlineWords, stepOf, widestHeadline, type HeadlineWord } from './headline.js'
   import { HERO_LOOK } from './hero-look.js'
   import HeroFigure from './hero-figure.svelte'
@@ -22,6 +24,10 @@
    * `muted` y regular, y las palabras que rotan, en `ink` y black. Cada
    * palabra es un texto aparte, acomodado como texto centrado (`flow`); al
    * cambiar una, el resto se corre suave a su nuevo lugar.
+   *
+   * Al llegar, el titular entra palabra por palabra y la figura después, en
+   * bloque (`entrance.ts`); el botón es vidrio y ya está. La rotación espera
+   * a que termine la entrada.
    */
   interface Props {
     width: number
@@ -47,8 +53,11 @@
   const figureLook = $derived(heroLab?.figure ?? FIGURE_LOOK)
   const timing = $derived(heroLab?.timing ?? HEADLINE_TIMING)
 
-  // Reloj del titular, la figura y el botón: corre solo con el hero a la vista.
+  // Reloj del botón: corre solo con el hero a la vista.
   let time = $state(0)
+  // Reloj de la rotación del titular y de la figura: arranca cuando terminó la entrada.
+  let rotation = $state(0)
+  const entrance = useEntrance()
 
   // Banco de pruebas: «Siguiente combinación» adelanta el reloj al próximo paso.
   let skipped = heroLab?.skips ?? 0
@@ -58,13 +67,13 @@
     skipped = skips
     untrack(() => {
       const step = stepOf(timing)
-      time = (Math.floor(time / step) + 1) * step
+      rotation = (Math.floor(rotation / step) + 1) * step
     })
   })
 
   // ── Titular ──────────────────────────────────────────────────────
   // Con movimiento reducido, quieto en la primera combinación.
-  const now = $derived<HeadlineWord[]>(motion ? headlineAt(H, time, timing) : headlineWords(H))
+  const now = $derived<HeadlineWord[]>(motion ? headlineAt(H, rotation, timing) : headlineWords(H))
   // Las palabras cambian de texto cada tanto, la opacidad en cada frame: por
   // separado, para que el texto no se vuelva a maquetar en cada frame.
   const signature = $derived(now.map((w) => w.text).join(' '))
@@ -133,7 +142,10 @@
   useTask(
     (delta) => {
       // El banco de pruebas puede frenar la rotación para mirar una combinación.
-      if (!heroLab?.paused) time += delta
+      if (!heroLab?.paused) {
+        time += delta
+        if (entrance.done) rotation += delta
+      }
       settle(delta)
     },
     { running: () => motion && Math.abs(d) < 1 },
@@ -153,7 +165,12 @@
 
   // ── Figura ───────────────────────────────────────────────────────
   // Sigue al titular: cambia cuando cambia «qué construimos».
-  const figure = $derived(motion ? figureAt(H, time, timing, figureLook.wipe) : { from: 0, to: 0, p: 1 })
+  const figure = $derived(motion ? figureAt(H, rotation, timing, figureLook.wipe) : { from: 0, to: 0, p: 1 })
+  // La entrada: cada palabra en su orden de lectura, y la figura cuando la última va por la mitad.
+  const enterTimes = $derived(wordsTimeline(words.length))
+  const wordIn = (i: number) => entrance.at(enterTimes.words[i] ?? 0, ENTER.wordDuration)
+  const figureIn = $derived(entrance.at(enterTimes.after, ENTER.duration))
+
   const figureY = $derived(ctaY - CTA_HEIGHT - layout.figureGap - layout.figureHeight / 2)
 
   $effect(() => {
@@ -161,8 +178,9 @@
   })
 </script>
 
-{#each words as w (w.key)}
+{#each words as w, i (w.key)}
   {@const at = shown[w.key] ?? target.at[w.key]}
+  {@const k = wordIn(i)}
   <MeasuredText
     text={w.text}
     fontSize={layout.titleSize}
@@ -171,8 +189,8 @@
     lineHeight={TITLE_LINE}
     letterSpacing={-layout.titleSize * look.tracking}
     x={at?.x ?? 0}
-    y={titleY - (at?.row ?? 0) * lineStep}
-    opacity={ready ? (opacity[w.key] ?? 1) : 0}
+    y={titleY - (at?.row ?? 0) * lineStep - (1 - k) * ENTER.wordRise}
+    opacity={ready ? (opacity[w.key] ?? 1) * k : 0}
     onmeasure={(wd) => (widths[w.key] = wd)}
   />
 {/each}
@@ -184,8 +202,8 @@
     width={layout.figureWidth}
     height={layout.figureHeight}
     x={width / 2}
-    y={figureY}
-    opacity={ready ? 1 : 0}
+    y={figureY - (1 - figureIn) * ENTER.rise}
+    opacity={ready ? figureIn : 0}
     look={figureLook}
   />
 {/if}

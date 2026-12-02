@@ -172,11 +172,12 @@
       {year}
       hideCard={landing}
       {focusedHref}
+      {motion}
       {onnavigate}
       onanchor={(rect) => transition.anchor(rect, 'case')}
     />
   {:else}
-    <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} />
+    <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {motion} {onnavigate} />
   {/if}
 {/key}
 

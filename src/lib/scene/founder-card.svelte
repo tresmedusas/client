@@ -30,11 +30,13 @@
     compact: boolean
     /** Tiene el foco del teclado (el link del nombre en la capa semántica). */
     focused: boolean
+    /** Opacidad de la card entera, con su sombra (la entrada de la escena). @default 1 */
+    opacity?: number
     /** Abre el modal, desde donde está la card en la ventana. */
     onopen: (id: string, from: ViewportRect | null) => void
   }
 
-  let { person, x, y, width, height, compact, focused, onopen }: Props = $props()
+  let { person, x, y, width, height, compact, focused, opacity = 1, onopen }: Props = $props()
 
   /** Margen del quad alrededor de la card, para la sombra y el anillo de foco. */
   const MARGIN = 28
@@ -145,6 +147,7 @@
     u_hasPhoto: { value: 0 },
     /** La foto queda al 70 % de su brillo para que el texto se lea. */
     u_dim: { value: 0.3 },
+    u_opacity: { value: 1 },
   }
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false })
 
@@ -172,6 +175,12 @@
     uniforms.u_quad.value.set(width + MARGIN * 2, height + MARGIN * 2)
     uniforms.u_card.value.set(width, height)
     uniforms.u_focus.value = focused ? 1 : 0
+    invalidate()
+  })
+
+  // Aparte: cambia en cada frame de la entrada.
+  $effect(() => {
+    uniforms.u_opacity.value = opacity
     invalidate()
   })
 

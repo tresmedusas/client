@@ -60,7 +60,7 @@
     const inner = overflow + startCase * step
     untrack(() => deck.jump(0, inner))
   })
-  const common = $derived({ deck, width, viewportHeight })
+  const common = $derived({ deck, width, viewportHeight, motion })
 </script>
 
 <SceneSlot i={0} {...common} {height} {track}>

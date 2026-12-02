@@ -35,7 +35,7 @@
   let heights = $state(HOME_SCENES.map(() => 0))
   /** El recorrido de «Cómo trabajamos»: lo que mueve su figura con la escena quieta. */
   let howTrack = $state(0)
-  const common = $derived({ deck, width, viewportHeight })
+  const common = $derived({ deck, width, viewportHeight, motion })
 </script>
 
 <SceneSlot i={0} {...common} height={heights[0]!}>
@@ -89,7 +89,8 @@
   {/snippet}
 </SceneSlot>
 
-<SceneSlot i={4} {...common} height={heights[4]!}>
+<!-- Contacto llega desempañándose (`CONTACT_FROST`): su contenido no entra aparte. -->
+<SceneSlot i={4} {...common} height={heights[4]!} entrance={false}>
   {#snippet children(d)}
     <Closing
       section={CONTACT_SECTION.section}
