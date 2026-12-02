@@ -159,6 +159,21 @@ describe('Arrastre de costado (swipeX)', () => {
   })
 })
 
+describe('cancelDrag', () => {
+  it('la página vuelve adonde estaba, no sigue al puntero y no tira inercia', () => {
+    const deck = deckOf(3)
+    deck.dragStart(600, 0)
+    deck.dragMove(580, 16)
+    deck.cancelDrag()
+    expect(deck.position).toBe(0)
+    expect(deck.dragged).toBe(true)
+    deck.dragMove(200, 32)
+    deck.dragEnd(48)
+    run(deck)
+    expect(deck.position).toBe(0)
+  })
+})
+
 describe('Recorrido horizontal de una escena', () => {
   it('el alto y el scroll interno extra no cambian dónde termina la escena en pantalla', () => {
     const plain = deckOf(2)

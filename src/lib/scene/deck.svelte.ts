@@ -239,6 +239,21 @@ export class Deck {
     this.velocity = drag.velocity / this.viewport
   }
 
+  /**
+   * Otro gesto se quedó con el arrastre (las cards de Casos de éxito, de
+   * costado): la página vuelve adonde estaba y deja de seguir al puntero.
+   * `dragged` queda en verdadero, así el click del final no abre nada.
+   */
+  cancelDrag(): void {
+    const drag = this._drag
+    if (!drag) return
+    this._drag = null
+    this.dragged = true
+    this._scroll.set(drag.startScroll)
+    this.sync()
+    this.velocity = 0
+  }
+
   /** Suelta el arrastre; `timeStamp` (ms) descarta la velocidad de un dedo que ya se había quedado quieto. */
   dragEnd(timeStamp?: number): void {
     const drag = this._drag
