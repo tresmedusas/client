@@ -1,6 +1,7 @@
 <script lang="ts">
   import { T } from '@threlte/core'
-  import { CASE_PAGE, SHOWCASE, caseSection, type Project } from '$lib/content.js'
+  import { SHOWCASE, caseSection, type Project } from '$lib/content.js'
+  import { caseOrigin } from '$lib/case-origin.svelte.js'
   import BackButton from './back-button.svelte'
   import CaseCard from './case-card.svelte'
   import type { ScreenRect } from './case-transition.js'
@@ -77,7 +78,8 @@
 <SectionHead {section} {width} {compact} align="center" {titleMaxWidth} onmeasure={(h) => (headHeight = h)} ontitle={(t) => (title = t)} />
 
 {#if back}
-  <BackButton link={CASE_PAGE.back} x={back.x} y={back.y} focused={focusedHref === CASE_PAGE.back.href} {onnavigate} />
+  <!-- Vuelve a la página de la que se vino: los casos de la home o el showcase. -->
+  <BackButton link={caseOrigin.back} x={back.x} y={back.y} focused={focusedHref === caseOrigin.back.href} {onnavigate} />
 {/if}
 
 {#if !hideCard}

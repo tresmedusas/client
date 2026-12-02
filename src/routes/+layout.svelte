@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount, type Component, type Snippet } from 'svelte'
+  import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
-  import { FOOTER, NAV, SHOWCASE, SITE } from '$lib/content.js'
+  import { caseOrigin } from '$lib/case-origin.svelte.js'
+  import { FOOTER, NAV, SHOWCASE, SITE, pageOf } from '$lib/content.js'
   import { FONT, LOGO, TOKENS_CSS } from '$lib/tokens.js'
   import '../app.css'
 
@@ -23,6 +25,12 @@
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
     return gl !== null
   }
+
+  // Al llegar a un caso, volver lleva a la página de la que se vino: los
+  // casos de la home o el showcase. Acá y no en el stage, así vale también sin WebGL.
+  afterNavigate(({ from, to }) => {
+    if (to && pageOf(to.url.pathname) === 'case') caseOrigin.from = from && pageOf(from.url.pathname) === 'home' ? 'home' : 'showcase'
+  })
 
   onMount(async () => {
     if (!canCreateContext()) {

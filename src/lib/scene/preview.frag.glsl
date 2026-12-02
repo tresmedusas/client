@@ -1,7 +1,9 @@
 // La previsualización de un caso: una imagen en un rectángulo redondeado,
 // encajada como `object-fit` (cover o contain) y anclada arriba o al centro.
 // Con contain, lo que no cubre la imagen es el fondo (`u_background`), y la
-// imagen va con un margen (`u_padding`, fracción del lado corto).
+// imagen va con un margen (`u_padding`, fracción del lado corto). Con
+// `u_zoom`, la imagen se agranda hacia `u_focus` sin salir del marco (la lupa
+// de los casos de la home).
 
 uniform sampler2D u_texture;
 uniform vec2 u_size;          // px CSS
@@ -13,6 +15,8 @@ uniform float u_contain;      // 1 = contain, 0 = cover
 uniform float u_top;          // 1 = anclada arriba, 0 = al centro
 uniform float u_padding;
 uniform vec3 u_background;
+uniform float u_zoom;         // 1 = sin aumento
+uniform vec2 u_focus;         // px CSS desde el centro, y hacia arriba
 
 varying vec2 v_uv;
 
@@ -27,6 +31,8 @@ void main() {
   float alpha = 1.0 - smoothstep(-u_softness, u_softness, d);
 
   vec4 color = vec4(u_background, 1.0);
+  // El punto de la imagen que cae acá: con aumento, más cerca del foco.
+  vec2 q = u_focus + (p - u_focus) / u_zoom;
   if (u_imageAspect > 0.0) {
     // Tamaño de la imagen en px CSS dentro del marco.
     vec2 box = u_size;
@@ -39,7 +45,7 @@ void main() {
     // Centro de la imagen: al centro del marco, o con su borde de arriba en el del marco.
     vec2 center = vec2(0.0, u_top > 0.5 ? (u_size.y - image.y) * 0.5 : 0.0);
     if (u_contain > 0.5 && u_top > 0.5) center.y -= u_padding * min(u_size.x, u_size.y);
-    vec2 uv = (p - center) / image + 0.5;
+    vec2 uv = (q - center) / image + 0.5;
     if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) {
       vec4 tex = texture2D(u_texture, uv);
       color = vec4(mix(color.rgb, tex.rgb, tex.a), 1.0);

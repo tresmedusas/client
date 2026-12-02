@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { CONTACT_SECTION, HOME_SCENES } from '$lib/content.js'
+  import { CONTACT_SECTION, HOME_SCENES, type Project } from '$lib/content.js'
   import About from './about.svelte'
+  import type { ScreenRect } from './case-transition.js'
   import Closing from './closing.svelte'
   import type { Deck } from './deck.svelte.js'
   import Hero from './hero.svelte'
   import HowWork from './how-work.svelte'
   import SceneSlot from './scene-slot.svelte'
+  import SuccessCases from './success-cases.svelte'
 
   /** Las escenas de la home, en el orden de `HOME_SCENES`. */
   interface Props {
@@ -17,11 +19,18 @@
     year: number
     focusedHref: string | null
     onnavigate: (href: string) => void
+    /** Click en un caso de éxito: la transición a la página del caso, desde donde está su card. */
+    onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
+    /** Al volver de un caso: la card de los casos de éxito sobre la que arranca el vidrio. */
+    startCase: number | null
+    /** La card que trae la transición al volver de su caso: no se dibuja, e informa dónde queda (`onanchor`). */
+    landingCase: number | null
+    onanchor: (rect: ScreenRect) => void
     /** El movimiento continuo está permitido. @default true */
     motion?: boolean
   }
 
-  let { deck, width, viewportWidth, viewportHeight, compact, year, focusedHref, onnavigate, motion = true }: Props = $props()
+  let { deck, width, viewportWidth, viewportHeight, compact, year, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, motion = true }: Props = $props()
 
   let heights = $state(HOME_SCENES.map(() => 0))
   /** El recorrido de «Cómo trabajamos»: lo que mueve su figura con la escena quieta. */
@@ -54,12 +63,33 @@
 </SceneSlot>
 
 <SceneSlot i={2} {...common} height={heights[2]!}>
-  {#snippet children()}
-    <About {width} {viewportHeight} {compact} {focusedHref} onmeasure={(h) => (heights[2] = h)} />
+  {#snippet children(_d, frame, _slide, rise)}
+    <SuccessCases
+      {width}
+      {viewportWidth}
+      {viewportHeight}
+      {compact}
+      {motion}
+      {focusedHref}
+      originY={viewportHeight / 2 - frame.top + deck.shift(2) + rise}
+      onmeasure={(h) => (heights[2] = h)}
+      {onopencase}
+      {onnavigate}
+      {startCase}
+      {landingCase}
+      {onanchor}
+      oncapture={() => deck.cancelDrag()}
+    />
   {/snippet}
 </SceneSlot>
 
 <SceneSlot i={3} {...common} height={heights[3]!}>
+  {#snippet children()}
+    <About {width} {viewportHeight} {compact} {focusedHref} onmeasure={(h) => (heights[3] = h)} />
+  {/snippet}
+</SceneSlot>
+
+<SceneSlot i={4} {...common} height={heights[4]!}>
   {#snippet children(d)}
     <Closing
       section={CONTACT_SECTION.section}
@@ -76,7 +106,7 @@
       {compact}
       {year}
       {focusedHref}
-      onmeasure={(h) => (heights[3] = h)}
+      onmeasure={(h) => (heights[4] = h)}
       {onnavigate}
     />
   {/snippet}
