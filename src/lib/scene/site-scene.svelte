@@ -91,8 +91,14 @@
    */
   const cases = $derived(import.meta.env.DEV && lab ? lab.cases : CASE_LOOK)
   const restBand = $derived(page === 'showcase' ? showcaseBand(baseWarp, cases, vw, vh, compact) : bandHeight(baseWarp, vh, compact))
+  /**
+   * Cuánto se encienden las franjas (0 a 1): en el showcase, lo informa la
+   * entrada (nada con el título, enteras al llegar a la fila); en las demás
+   * páginas, siempre enteras.
+   */
+  let bands = $state(1)
   /** Las cards se acomodan a las franjas de siempre; las de la transición solo se ven. */
-  const band = $derived(swallowBand(restBand, axis === 'horizontal' ? vw : vh, view.swallow))
+  const band = $derived(swallowBand(restBand * bands, axis === 'horizontal' ? vw : vh, view.swallow))
   /**
    * La franja de abajo se achica con lo que falta de página: al final no
    * queda contenido por entrar y el pie, pegado al borde, se ve sin deformar.
@@ -101,7 +107,9 @@
   /** Cuánto se enciende el reflejo: lo informa el showcase. */
   let focus = $state(0)
   $effect(() => {
-    if (page !== 'showcase') focus = 0
+    if (page === 'showcase') return
+    focus = 0
+    bands = 1
   })
 
   // ── Logo de la navbar ──────────────────────────────────────────
@@ -161,6 +169,7 @@
       landingCase={landing ? transition.index : null}
       onanchor={(rect) => transition.anchor(rect, 'showcase')}
       onfocus={(f) => (focus = f)}
+      onbands={(b) => (bands = b)}
     />
   {:else if page === 'case' && project}
     <CaseScene

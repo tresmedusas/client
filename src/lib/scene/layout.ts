@@ -240,6 +240,8 @@ export interface CaseLook {
   compactGap: number
   /** Al entrar, a qué altura de la ventana arrancan las cards (fracción): arriba, el título. */
   start: number
+  /** Al entrar, cuánto más grande arranca la card (1 = sin magnify): vuelve a 1 con el scroll, antes del carrusel. */
+  magnify: number
 }
 
 /**
@@ -259,6 +261,7 @@ export const CASE_LOOK: CaseLook = {
   gap: 94,
   compactGap: 16,
   start: 0.6,
+  magnify: 1.25,
 }
 
 /**
@@ -321,6 +324,30 @@ export function showcaseIntro(
   const cardTop = Math.round(Math.max(headHeight + 2 * INTRO_PAD, viewportHeight * start - NAV_SPACE - 8))
   const below = Math.max(0, Math.round((area - cardHeight) / 2))
   return { titleTop: Math.round((cardTop - headHeight) / 2), cardTop, height: cardTop + cardHeight + below }
+}
+
+/**
+ * Escala de la fila de casos durante la entrada del showcase (pedido del
+ * usuario, 2026-12-02): al entrar (`reveal` 0) la card arranca agrandada a
+ * `magnify`, y vuelve a su tamaño con el scroll vertical, suave, hasta
+ * llegar a 1 cuando termina (`reveal` 1) y arranca el carrusel. Mientras
+ * está agrandada puede entrar en las franjas de los costados (excepción
+ * pedida por el usuario, 2026-12-02).
+ */
+export function introScale(magnify: number, reveal: number): number {
+  const t = Math.min(1, Math.max(0, reveal))
+  return 1 + (Math.max(1, magnify) - 1) * (1 - t * t * (3 - 2 * t))
+}
+
+/**
+ * Cuánto se encienden los bordes del showcase durante la entrada (0 a 1):
+ * nada mientras se ve el título, y crecen desde los bordes en el último
+ * tramo del scroll vertical (`reveal` 0.7 → 1), así la fila ya llega con
+ * ellos (pedido del usuario, 2026-12-02).
+ */
+export function introBands(reveal: number): number {
+  const t = Math.min(1, Math.max(0, (reveal - 0.7) / 0.3))
+  return t * t * (3 - 2 * t)
 }
 
 /**
