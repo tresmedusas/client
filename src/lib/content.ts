@@ -139,6 +139,23 @@ export const HOW_WORK = {
   ] satisfies (Item & { figure: string })[],
 } as const
 
+/**
+ * Casos de éxito en la home (pedido del usuario, 2026-12-02: «Lupa», elegida
+ * entre varias propuestas): los casos del showcase a la vista, en cards
+ * apaisadas en 2 × 2 (una columna en un teléfono), sin texto, y un vidrio con la forma de la card que
+ * se pega a la que está bajo el puntero y la agranda hacia donde apunta.
+ * Cada card abre la página del caso. Los casos son los de `SHOWCASE.projects`.
+ */
+export const SUCCESS_CASES = {
+  section: {
+    id: 'casos',
+    // TODO: copy definitivo.
+    title: 'Así se ve un problema **resuelto.**',
+  } satisfies Section,
+  /** Debajo de los casos, el resto en el showcase (pedido del usuario, 2026-12-02). */
+  more: { label: 'Conocer más trabajos', href: '/showcase' } satisfies Link,
+} as const
+
 export interface Person {
   /** Ancla de la persona en la capa semántica y en su modal. */
   id: string
@@ -191,7 +208,7 @@ export const CONTACT_SECTION = {
 } as const
 
 /** Escenas de la home, en orden. */
-export const HOME_SCENES = [HERO.id, HOW_WORK.section.id, ABOUT.section.id, CONTACT_SECTION.section.id] as const
+export const HOME_SCENES = [HERO.id, HOW_WORK.section.id, SUCCESS_CASES.section.id, ABOUT.section.id, CONTACT_SECTION.section.id] as const
 
 // ── Showcase ─────────────────────────────────────────────────────
 
@@ -351,6 +368,11 @@ export const caseHref = (id: string) => `/showcase/${id}`
 export const CASE_PAGE = {
   /** Volver al showcase: en la escena es un botón con una flecha, sin texto (el label es para la capa semántica). */
   back: { label: 'Volver al showcase', href: '/showcase' } satisfies Link,
+  /**
+   * Volver a los casos de la home, si el caso se abrió desde ahí (pedido del
+   * usuario, 2026-12-02): el mismo botón, a otro destino (`case-origin.svelte.ts`).
+   */
+  backHome: { label: 'Volver a los casos', href: `/#${SUCCESS_CASES.section.id}` } satisfies Link,
 } as const
 
 /** El encabezado de la página de un caso: una sección como las demás, sin etiqueta. */

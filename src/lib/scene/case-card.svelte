@@ -23,13 +23,17 @@
     y: number
     cardWidth: number
     cardHeight: number
+    /** Aumento de la previsualización hacia `focusX`/`focusY` (px desde el centro, y hacia arriba): la lupa de la home. @default 1 */
+    zoom?: number
+    focusX?: number
+    focusY?: number
     /** Tiene el foco en la capa semántica: se dibuja el anillo. @default false */
     focused?: boolean
     /** Click en la card: abre el caso. Sin él, la card no se puede clickear. */
     onopen?: () => void
   }
 
-  let { project, index, cx, y, cardWidth, cardHeight, focused = false, onopen }: Props = $props()
+  let { project, index, cx, y, cardWidth, cardHeight, zoom = 1, focusX = 0, focusY = 0, focused = false, onopen }: Props = $props()
 
   const cy = $derived(y - cardHeight / 2)
   // En desarrollo, el banco de pruebas puede cambiar los casos por colores (`$lib/lab`).
@@ -68,6 +72,9 @@
   fit={preview.fit}
   align={preview.align}
   {background}
+  {zoom}
+  {focusX}
+  {focusY}
   radius={FIGURE.radius}
   x={cx}
   y={cy}

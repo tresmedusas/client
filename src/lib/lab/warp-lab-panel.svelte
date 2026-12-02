@@ -16,11 +16,15 @@
   import { ABOUT } from '$lib/content.js'
   import { openFounder } from '$lib/founder-dialog.svelte.js'
   import { founderLab } from './founder-lab.svelte.js'
+  import { CASES_LOOK } from '$lib/scene/success-cases.js'
+  import { CASES_CONTROLS, formatCasesLook } from './cases-lab.js'
+  import { casesLab } from './cases-lab.svelte.js'
 
   /**
    * Banco de pruebas (solo en desarrollo): cada valor de los bordes
    * (`edge-warp.ts`), del tamaño de las cards del showcase (`layout.ts`), del
-   * hero de la home (`hero-look.ts`) y de «Cómo trabajamos», en vivo sobre la
+   * hero de la home (`hero-look.ts`), de «Cómo trabajamos» y de los casos de
+   * éxito de la home (`success-cases.ts`), en vivo sobre la
    * escena, y la apertura del modal de los fundadores (`founder-open.ts`). Es una herramienta de trabajo, no parte del sitio:
    * no se publica en el build.
    */
@@ -36,18 +40,19 @@
 
   type Values = Record<string, number>
 
-  type Tab = LookName | 'hero' | 'how' | 'founders'
+  type Tab = LookName | 'hero' | 'how' | 'cases' | 'founders'
   const TABS: readonly { tab: Tab; label: string }[] = [
     { tab: 'showcase', label: 'Showcase' },
     { tab: 'home', label: 'Bordes home' },
     { tab: 'hero', label: 'Hero' },
     { tab: 'how', label: 'Cómo trabajamos' },
+    { tab: 'cases', label: 'Casos home' },
     { tab: 'founders', label: 'Nosotros' },
   ]
   let picked = $state<Tab | null>(null)
   const tab = $derived<Tab>(picked ?? (page === 'showcase' ? 'showcase' : page === 'home' ? 'hero' : 'home'))
   /** El look de los bordes que se edita: en las pestañas del hero y de Cómo trabajamos, el de la home. */
-  const name = $derived<LookName>(tab === 'how' || tab === 'hero' || tab === 'founders' ? 'home' : tab)
+  const name = $derived<LookName>(tab === 'how' || tab === 'hero' || tab === 'cases' || tab === 'founders' ? 'home' : tab)
 
   // Nosotros: la apertura del modal.
   const founders = founderLab!
@@ -77,6 +82,13 @@
   const sheetChanged = $derived(new Set<string>(changedKeys(sheetDefaults, sheetValues, SHEET_GROUPS)))
   const sheetCode = $derived(formatSheetsLook(how.sheetsLook, how.sheets, how.plate, how.solid))
 
+  // Casos de éxito de la home.
+  const casesHome = casesLab!
+  const casesHomeValues = $derived(casesHome.look as unknown as Values)
+  const casesHomeDefaults = CASES_LOOK as unknown as Values
+  const casesHomeChanged = $derived(new Set<string>(changedKeys(casesHomeDefaults, casesHomeValues, CASES_CONTROLS)))
+  const casesHomeCode = $derived(formatCasesLook(casesHome.look))
+
   // Bordes del look elegido.
   const look = $derived(lab.looks[name] as unknown as Values)
   const lookDefaults = $derived(DEFAULT_LOOKS[name] as unknown as Values)
@@ -90,7 +102,7 @@
   const casesCode = $derived(formatConst('CASE_LOOK', 'CaseLook', cases, CASE_CONTROLS))
 
   const total = $derived(
-    tab === 'founders' ? 0 : tab === 'how' ? (how.variant === 'sheets' ? sheetChanged.size : howChanged.size) : tab === 'hero' ? heroTotal : lookChanged.size + (name === 'showcase' ? casesChanged.size : 0),
+    tab === 'founders' ? 0 : tab === 'cases' ? casesHomeChanged.size : tab === 'how' ? (how.variant === 'sheets' ? sheetChanged.size : howChanged.size) : tab === 'hero' ? heroTotal : lookChanged.size + (name === 'showcase' ? casesChanged.size : 0),
   )
 
   let copied = $state<string | null>(null)
@@ -121,6 +133,11 @@
     void how.plate
     void how.solid
     how.save()
+  })
+
+  $effect(() => {
+    JSON.stringify(casesHome.look)
+    casesHome.save()
   })
 
   $effect(() => {
@@ -199,7 +216,7 @@
           <button role="tab" aria-selected={tab === option.tab} onclick={() => (picked = option.tab)}>{option.label}</button>
         {/each}
       </div>
-      {#if (tab === 'showcase') !== (page === 'showcase') || (tab === 'hero' && page !== 'home')}
+      {#if (tab === 'showcase') !== (page === 'showcase') || ((tab === 'hero' || tab === 'cases') && page !== 'home')}
         <p class="note">Estás editando otra página: vas a ver el cambio cuando la abras.</p>
       {/if}
 
@@ -229,6 +246,25 @@
             <button onclick={() => copy(block.file, block.code)}>{copied === block.file ? 'Copiado' : 'Copiar'}</button>
           </details>
         {/each}
+        <small>La capa semántica (sin WebGL) no sigue al banco: toma los valores al pegarlos.</small>
+      {:else if tab === 'cases'}
+        <fieldset>
+          <legend>Casos de éxito</legend>
+          <label class="check">
+            <input type="checkbox" bind:checked={lab.colorCases} />
+            Casos de colores (los del showcase también)
+          </label>
+          <small>Pasá el puntero por las cards para ver el vidrio. Los casos son los de <code>SHOWCASE.projects</code>.</small>
+        </fieldset>
+        {@render controls(CASES_CONTROLS, casesHomeValues, casesHomeDefaults, casesHomeChanged, 'cases-home')}
+        <div class="actions">
+          <button class="primary" onclick={() => copy('cases-home', casesHomeCode)}>{copied === 'cases-home' ? 'Copiado' : 'Copiar look'}</button>
+          <button onclick={() => casesHome.reset()} disabled={casesHomeChanged.size === 0}>Restablecer</button>
+        </div>
+        <details>
+          <summary>Código para <code>success-cases.ts</code></summary>
+          <pre>{casesHomeCode}</pre>
+        </details>
         <small>La capa semántica (sin WebGL) no sigue al banco: toma los valores al pegarlos.</small>
       {:else if tab === 'founders'}
         <fieldset>

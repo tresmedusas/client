@@ -28,7 +28,7 @@
     project: Project | null
     /** La transición al abrir un caso o al volver de él. */
     transition: CaseTransition
-    /** En el showcase, la card en la que arranca (al volver de su caso); `null`, desde el principio. */
+    /** En el showcase o en los casos de la home, la card en la que arranca (al volver de su caso); `null`, la de siempre. */
     returnCase: number | null
     /** El movimiento continuo (medusas, haces, nieve) está permitido. */
     motion: boolean
@@ -38,7 +38,7 @@
     activeHref: string | null
     year: number
     onnavigate: (href: string) => void
-    /** Click en una card del showcase: `from`, dónde está en la ventana. */
+    /** Click en una card del showcase o de los casos de la home: `from`, dónde está en la ventana. */
     onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
     /** Click en una marca del indicador de escenas. */
     onselect: (index: number) => void
@@ -129,7 +129,21 @@
 -->
 {#key `${page}:${project?.id ?? ''}`}
   {#if home}
-    <HomeScene {deck} {width} viewportWidth={vw} viewportHeight={vh} {compact} {year} {focusedHref} {onnavigate} {motion} />
+    <HomeScene
+      {deck}
+      {width}
+      viewportWidth={vw}
+      viewportHeight={vh}
+      {compact}
+      {year}
+      {focusedHref}
+      {onnavigate}
+      {onopencase}
+      {motion}
+      startCase={returnCase}
+      landingCase={landing ? transition.index : null}
+      onanchor={(rect) => transition.anchor(rect, 'home')}
+    />
   {:else if page === 'showcase'}
     <ShowcaseScene
       {deck}
