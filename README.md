@@ -32,6 +32,7 @@ npm run build
 | Casos de éxito de la home: cards y vidrio | `CASES_LOOK` en `src/lib/scene/success-cases.ts` (layout y vidrio, funciones puras) y `success-cases.svelte`; los casos son los de `SHOWCASE.projects` y el botón, `SUCCESS_CASES.more`, en `content.ts`. Se ajustan en vivo en la pestaña «Casos home» del banco de pruebas (`npm run dev`) |
 | Adónde vuelve la página de un caso (la home o el showcase) | `src/lib/case-origin.svelte.ts`, que fija `src/routes/+layout.svelte` |
 | Logo animado del hero, lente del botón, franja de luz y grano | `src/lib/scene/hero-logo.svelte` (anima `static/brand/medusa-s.svg`), `prism-beams.glsl` (los haces), `prism-ring.frag.glsl` (lente del botón, con la flecha y el aro) y `hero-edge.svelte` + `prism-edge.frag.glsl` (franja de arriba y grano) |
+| Modal de un fundador: bio y empresas donde trabajó | La bio y las empresas, `ABOUT.founders` y `COMPANIES` en `content.ts`; los íconos, `static/companies/`; el modal, `src/lib/founder-dialog.svelte`, y su haz, `light-beam.ts` |
 | Estilo sin WebGL | `src/app.css` |
 
 ## Páginas
