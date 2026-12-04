@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Modal de un fundador (primera versión): pantalla completa, fondo oscuro y
-  // un haz de luz. Es un <dialog> nativo en la capa semántica, así que el foco,
+  // Modal de un fundador (primera versión): pantalla completa, papel con el
+  // texto en tinta y un haz de luz (pedido del usuario, 2026-12-03; antes,
+  // oscuro). Es un <dialog> nativo en la capa semántica, así que el foco,
   // Escape y el lector de pantalla funcionan igual con o sin la escena; queda
   // en la capa superior del navegador, por encima del canvas.
   //
@@ -44,6 +45,8 @@
   const chosen = $derived<FounderOpen>(import.meta.env.DEV && founderLab ? founderLab.kind : FOUNDER_OPEN)
   const stagger = $derived(import.meta.env.DEV && founderLab ? founderLab.stagger : FOUNDER_STAGGER)
   const speed = $derived(import.meta.env.DEV && founderLab?.slow ? 0.2 : 1)
+  /** El fondo del modal (el esmerilado lo necesita como color). */
+  const background = PALETTE.paper
 
   const wanted = $derived(ABOUT.founders.find((f) => f.id === founderDialog.id) ?? null)
   /**
@@ -90,21 +93,22 @@
     const t = OPEN_TIMING[kind]
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const ink = PALETTE.ink
-    const clear = `${PALETTE.ink}00`
+    const solid = background
+    const clear = `${background}00`
     if (kind === 'card' && from) {
       const full = { left: 0, top: 0, width: vw, height: vh }
       run(dialog, [{ clipPath: cardClip(from, vw, vh, CARD_RADIUS) }, { clipPath: cardClip(full, vw, vh, 0) }], { duration: t.main }, back)
-      // La foto de la card crece con el recorte y se apaga en la tinta.
+      // La foto de la card crece con el recorte y se funde en el papel.
       const box = (r: ViewportRect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` })
       run(photo, [{ ...box(from), opacity: 1 }, { ...box(full), opacity: 0 }], { duration: t.main }, back)
     } else if (kind === 'slit') {
       run(dialog, [{ clipPath: slitClip(BEAM_TOP, false) }, { clipPath: slitClip(BEAM_TOP, true) }], { duration: t.main, delay: t.mainDelay, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' }, back)
     } else if (kind === 'frost') {
-      // La página se esmerila y se oscurece; el modal llega transparente.
-      run(dialog, [{ backdropFilter: 'blur(0px)', backgroundColor: clear }, { backdropFilter: 'blur(24px)', backgroundColor: `${PALETTE.ink}99` }], { duration: t.main, pseudoElement: '::backdrop' }, back)
-      run(dialog, [{ backgroundColor: clear }, { backgroundColor: ink }], { duration: t.main, delay: t.mainDelay }, back)
-      run(canvas, [{ opacity: 0 }, { opacity: 1 }], { duration: t.main, delay: t.mainDelay }, back)
+      // La página se esmerila y se aclara; el modal llega transparente.
+      run(dialog, [{ backdropFilter: 'blur(0px)', backgroundColor: clear }, { backdropFilter: 'blur(24px)', backgroundColor: `${background}99` }], { duration: t.main, pseudoElement: '::backdrop' }, back)
+      run(dialog, [{ backgroundColor: clear }, { backgroundColor: solid }], { duration: t.main, delay: t.mainDelay }, back)
+      // El nombre gigante (en tinta, se vería sobre la página) llega con el haz.
+      for (const el of [canvas, ghost]) run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: t.main, delay: t.mainDelay }, back)
       run(content, [{ filter: 'blur(14px)', scale: '1.06', opacity: 0 }, { filter: 'blur(0px)', scale: '1', opacity: 1 }], { duration: t.main, delay: t.content }, back)
     } else {
       // `fade` y `type`: el fundido de siempre (al cerrar, también se va el fondo).
@@ -115,8 +119,9 @@
       run(ghost, [{ strokeDashoffset: GHOST_DASH, strokeOpacity: 0.7 }, { strokeDashoffset: 0, strokeOpacity: 0.16 }], { duration: t.main, delay: 0.1, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }, back)
     }
     if (back) {
-      // El contenido y la cruz se apagan primero.
-      for (const el of [content, closer]) run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 }, true)
+      // El contenido, la cruz y el nombre gigante se apagan primero: en tinta,
+      // el nombre quedaría a la vista mientras se va el fondo.
+      for (const el of [content, closer, ghost]) run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 0.2 }, true)
       return
     }
     // La cruz entra con el fundido del contenido (o con el del modal, si el contenido no llega tarde).
@@ -187,7 +192,7 @@
   // El haz corre solo mientras el modal está abierto.
   $effect(() => {
     if (!active || !canvas) return
-    const beam: LightBeam | null = lightBeam(canvas, PALETTE.ink)
+    const beam: LightBeam | null = lightBeam(canvas)
     if (!beam) return
     const still = reduced()
     const { delay, duration } = beamStart
@@ -230,11 +235,12 @@
   onwheel={(e) => e.stopPropagation()}
 >
   {#if shown}
-    {#key opened}<canvas bind:this={canvas} class="beam" aria-hidden="true"></canvas>{/key}
-    {#if shown.photo}<img bind:this={photo} class="photo" src={shown.photo} alt="" aria-hidden="true" />{/if}
+    <!-- El nombre gigante va detrás del haz: se desvanece donde la luz es más intensa. -->
     <svg class="ghost" style:top="{Math.round(BEAM_TOP * 1000) / 10}%" aria-hidden="true">
       <text bind:this={ghost} x="50%" y="0" text-anchor="middle" dominant-baseline="central" stroke-dasharray={GHOST_DASH}>{shown.name}</text>
     </svg>
+    {#key opened}<canvas bind:this={canvas} class="beam" aria-hidden="true"></canvas>{/key}
+    {#if shown.photo}<img bind:this={photo} class="photo" src={shown.photo} alt="" aria-hidden="true" />{/if}
     <!-- La cruz, arriba a la derecha (pedido del usuario, 2026-11-27; DESIGN.md §6). -->
     <button bind:this={closer} class="close" type="button" aria-label={ABOUT.card.close} onclick={closeFounder}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -262,14 +268,14 @@
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: var(--color-ink);
-    color: var(--color-white);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     text-align: center;
   }
 
   .founder-dialog::backdrop {
-    background: var(--color-ink);
+    background: var(--color-paper);
   }
 
   /* Estas aperturas dejan ver la página alrededor del recorte o a través del esmerilado. */
@@ -311,7 +317,7 @@
 
   .ghost text {
     fill: none;
-    stroke: var(--color-white);
+    stroke: var(--color-ink);
     stroke-opacity: 0.16;
     stroke-width: 1px;
   }
@@ -328,18 +334,18 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 8%, transparent);
-    color: var(--color-white);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
     cursor: pointer;
     transition: background-color 0.2s ease-out;
   }
 
   .close:hover {
-    background: color-mix(in srgb, var(--color-white) 16%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 16%, transparent);
   }
 
   .close:focus-visible {
-    outline: 2px solid var(--color-white);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
 
@@ -364,7 +370,7 @@
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-white) 55%, transparent);
+    color: color-mix(in srgb, var(--color-ink) 55%, transparent);
   }
 
   h2 {
@@ -378,7 +384,7 @@
   .role {
     margin: 0.75rem 0 1.5rem;
     font-size: 0.95rem;
-    color: color-mix(in srgb, var(--color-white) 60%, transparent);
+    color: color-mix(in srgb, var(--color-ink) 60%, transparent);
   }
 
   .bio {
@@ -387,12 +393,12 @@
     line-height: 1.6;
   }
 
-  /* Lead-in sobre el fondo oscuro: la primera oración en blanco, el resto apagado. */
+  /* Lead-in: la primera oración en tinta, el resto apagado. */
   .bio :global(.lead-in) {
-    color: var(--color-white);
+    color: var(--color-ink);
   }
 
   .bio :global(.lead-in-rest) {
-    color: color-mix(in srgb, var(--color-white) 60%, transparent);
+    color: color-mix(in srgb, var(--color-ink) 60%, transparent);
   }
 </style>
