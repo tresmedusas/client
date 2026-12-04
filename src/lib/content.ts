@@ -185,12 +185,12 @@ export const ABOUT = {
   card: {
     close: 'Cerrar',
   },
-  // TODO: bios reales. El equipo actual no se muestra por ahora.
+  // Bios elegidas por el usuario, 2026-12-03. El equipo actual no se muestra por ahora.
   // Cada bio abre con una oración corta (2 a 6 palabras) que hace de lead-in.
   founders: [
-    { id: 'sofia-dome', name: 'Sofia Dome', label: 'Fundadora', role: 'Sr Designer', bio: 'Bio por definir. De dónde viene y qué hace en Tres Medusas.', photo: '/founders/sofia-dome.jpg' },
-    { id: 'uriel-rivero', name: 'Uriel Rivero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Bio por definir. De dónde viene y qué hace en Tres Medusas.', photo: '/founders/uriel-rivero.jpg' },
-    { id: 'matias-caballero', name: 'Matias Caballero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Bio por definir. De dónde viene y qué hace en Tres Medusas.', photo: '/founders/matias-caballero.jpg' },
+    { id: 'sofia-dome', name: 'Sofia Dome', label: 'Fundadora', role: 'Sr Designer', bio: 'Diseño marcas hace siete años. Me gusta que una marca se reconozca antes de leer su nombre.', photo: '/founders/sofia-dome.jpg' },
+    { id: 'uriel-rivero', name: 'Uriel Rivero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Velocidad con control. Lo busco bajando la montaña en bici, y también en cada sistema que construyo.', photo: '/founders/uriel-rivero.jpg' },
+    { id: 'matias-caballero', name: 'Matias Caballero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Automatizo lo repetitivo. Armo sistemas que responden cada consulta al instante, para que ningún cliente quede esperando.', photo: '/founders/matias-caballero.jpg' },
   ] satisfies Person[] as readonly Person[],
 } as const
 
