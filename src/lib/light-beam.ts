@@ -1,7 +1,11 @@
 /**
  * Haz de luz del modal de un fundador (pedido del usuario, ver DESIGN.md §6):
  * dos haces que cruzan la pantalla, cálido a la izquierda y frío a la derecha,
- * con los canales apenas separados en los bordes, sobre un fondo oscuro.
+ * con los canales apenas separados en los bordes. Va sobre el papel (pedido del
+ * usuario, 2026-12-03; antes, sobre un fondo oscuro): la luz sumada no se vería,
+ * así que el canvas es transparente y el haz se pinta encima de lo que tenga
+ * detrás, con su intensidad como opacidad. El núcleo blanco del cruce se funde
+ * con el papel, y tapa el nombre gigante del modal, que va detrás.
  *
  * WebGL 2 crudo en su propio canvas: el modal es HTML (foco, Escape y lector de
  * pantalla nativos) y queda por encima de la escena.
@@ -26,7 +30,6 @@ precision highp float;
 uniform vec2 u_res;
 uniform float u_time;
 uniform float u_open;   // 0 → 1 al abrir: el haz se enciende desde el centro
-uniform vec3 u_bg;
 out vec4 outColor;
 
 // Un haz: núcleo fino que se abre hacia los costados, con halo.
@@ -71,16 +74,12 @@ void main() {
   float reach = u_open * (aspect * 0.5 + 0.4);
   float mask = 1.0 - smoothstep(reach - 0.35, reach, abs(x));
 
-  // La luz satura suave (sin quemar a blanco plano); el fondo queda como está.
-  vec3 color = u_bg + (1.0 - exp(-light * mask * 1.4));
-  outColor = vec4(min(color, 1.0), 1.0);
+  // La luz satura suave (sin quemar a blanco plano) y se pinta sobre lo de
+  // atrás: su color, con la intensidad como opacidad (alfa premultiplicado).
+  vec3 glow = 1.0 - exp(-light * mask * 1.4);
+  float alpha = max(glow.r, max(glow.g, glow.b));
+  outColor = vec4(glow, alpha);
 }`
-
-/** «#111111» → [r, g, b] en 0..1 (sRGB: el canvas no gestiona color). */
-function rgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16)
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
-}
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type)!
@@ -96,9 +95,9 @@ export interface LightBeam {
   destroy(): void
 }
 
-/** Prepara el haz en `canvas`; null si no hay WebGL 2 (el modal queda solo oscuro). */
-export function lightBeam(canvas: HTMLCanvasElement, background: string): LightBeam | null {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+/** Prepara el haz en `canvas`; null si no hay WebGL 2 (el modal queda solo con el fondo). */
+export function lightBeam(canvas: HTMLCanvasElement): LightBeam | null {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true })
   if (!gl) return null
   const program = gl.createProgram()!
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
@@ -108,7 +107,6 @@ export function lightBeam(canvas: HTMLCanvasElement, background: string): LightB
   const res = gl.getUniformLocation(program, 'u_res')
   const time = gl.getUniformLocation(program, 'u_time')
   const open = gl.getUniformLocation(program, 'u_open')
-  gl.uniform3fv(gl.getUniformLocation(program, 'u_bg'), rgb(background))
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
 
