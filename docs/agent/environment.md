@@ -63,6 +63,6 @@ Cualquier cambio en `package.json`, `package-lock.json`, `svelte.config.js`, `vi
 ## Assets
 
 - **Qué está en `.gitignore`:** `node_modules`, `.svelte-kit`, `build` y los `.env` (menos `.env.example`).
-- **Dónde va cada asset:** todo en `static/`: fuentes en `fonts/`, logo en `brand/`, íconos en `icons/`, figuras en `figures/`, previsualizaciones de los casos en `casos/` y fotos en `founders/`.
+- **Dónde va cada asset:** todo en `static/`: fuentes en `fonts/`, logo en `brand/`, íconos en `icons/`, figuras en `figures/`, previsualizaciones de los casos en `casos/`, fotos en `founders/` e íconos de las empresas de los fundadores en `companies/`.
 - **Imágenes:** comprimilas al tamaño de uso antes de commitear. Las figuras estáticas van en SVG; las exportadas de la escena, en WebP con fondo transparente (formato en `DESIGN.md`, sección 4).
 - **Videos:** todavía no hay. Antes de sumar uno, preguntá dónde se aloja: no va en el repo.

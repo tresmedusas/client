@@ -167,7 +167,28 @@ export interface Person {
   bio: string
   /** Foto cuadrada en `static/founders/` (512 px, sin metadatos); sin ella se dibujan las iniciales. */
   photo?: string
+  /** Dónde trabajó, por `id` de `COMPANIES`, en orden; en el modal, debajo de la bio. */
+  companies?: readonly CompanyId[]
 }
+
+/** Una empresa en la que trabajó un fundador: su ícono, cuadrado, en `static/companies/`. */
+export interface Company {
+  name: string
+  logo: string
+}
+
+/** Las empresas de los fundadores (íconos que pasó el usuario, 2026-12-04). */
+export const COMPANIES = {
+  'brown-bee': { name: 'Brown Bee', logo: '/companies/brown-bee.png' },
+  'wonder-studio': { name: 'Wonder Studio', logo: '/companies/wonder-studio.png' },
+  konabos: { name: 'Konabos', logo: '/companies/konabos.png' },
+  'mercado-libre': { name: 'Mercado Libre', logo: '/companies/mercado-libre.png' },
+  telecom: { name: 'Telecom', logo: '/companies/telecom.png' },
+  hydra: { name: 'Hydra', logo: '/companies/hydra.png' },
+  frelo: { name: 'Frelo', logo: '/companies/frelo.png' },
+} as const satisfies Record<string, Company>
+
+export type CompanyId = keyof typeof COMPANIES
 
 export const ABOUT = {
   section: {
@@ -184,13 +205,15 @@ export const ABOUT = {
    */
   card: {
     close: 'Cerrar',
+    // TODO: copy definitivo.
+    companies: 'Trabajó en',
   },
   // Bios elegidas por el usuario, 2026-12-03. El equipo actual no se muestra por ahora.
   // Cada bio abre con una oración corta (2 a 6 palabras) que hace de lead-in.
   founders: [
-    { id: 'sofia-dome', name: 'Sofia Dome', label: 'Fundadora', role: 'Sr Designer', bio: 'Diseño marcas hace siete años. Me gusta que una marca se reconozca antes de leer su nombre.', photo: '/founders/sofia-dome.jpg' },
-    { id: 'uriel-rivero', name: 'Uriel Rivero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Velocidad con control. Lo busco bajando la montaña en bici, y también en cada sistema que construyo.', photo: '/founders/uriel-rivero.jpg' },
-    { id: 'matias-caballero', name: 'Matias Caballero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Automatizo lo repetitivo. Armo sistemas que responden cada consulta al instante, para que ningún cliente quede esperando.', photo: '/founders/matias-caballero.jpg' },
+    { id: 'sofia-dome', name: 'Sofia Dome', label: 'Fundadora', role: 'Sr Designer', bio: 'Diseño marcas hace siete años. Me gusta que una marca se reconozca antes de leer su nombre.', photo: '/founders/sofia-dome.jpg', companies: ['brown-bee', 'wonder-studio'] },
+    { id: 'uriel-rivero', name: 'Uriel Rivero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Velocidad con control. Lo busco bajando la montaña en bici, y también en cada sistema que construyo.', photo: '/founders/uriel-rivero.jpg', companies: ['konabos', 'mercado-libre', 'telecom', 'frelo'] },
+    { id: 'matias-caballero', name: 'Matias Caballero', label: 'Fundador', role: 'Sr Software Engineer', bio: 'Automatizo lo repetitivo. Armo sistemas que responden cada consulta al instante, para que ningún cliente quede esperando.', photo: '/founders/matias-caballero.jpg', companies: ['konabos', 'hydra', 'frelo'] },
   ] satisfies Person[] as readonly Person[],
 } as const
 

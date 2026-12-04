@@ -9,7 +9,7 @@
   // desarrollo, la del banco de pruebas), con Web Animations: al cerrar, la
   // misma al revés, y el <dialog> se cierra cuando termina.
   import { tick, untrack } from 'svelte'
-  import { ABOUT, type Person } from '$lib/content.js'
+  import { ABOUT, COMPANIES, type Person } from '$lib/content.js'
   import { closeFounder, founderDialog } from '$lib/founder-dialog.svelte.js'
   import {
     CLOSE_SPEED,
@@ -252,6 +252,16 @@
       <h2 id="founder-dialog-name">{shown.name}</h2>
       <p class="role">{shown.role}</p>
       <p class="bio"><LeadIn text={shown.bio} /></p>
+      {#if shown.companies?.length}
+        <div class="companies">
+          <p class="companies-label" id="founder-dialog-companies">{ABOUT.card.companies}</p>
+          <ul aria-labelledby="founder-dialog-companies">
+            {#each shown.companies as id (id)}
+              <li><img src={COMPANIES[id].logo} alt={COMPANIES[id].name} title={COMPANIES[id].name} width="64" height="64" /></li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
     </div>
   {/if}
 </dialog>
@@ -391,6 +401,39 @@
     margin: 0;
     font-size: 1.05rem;
     line-height: 1.6;
+  }
+
+  /* Las empresas: una fila de íconos de 64 px en grises (sin color, DESIGN.md §1; pedido del usuario, 2026-12-04). */
+  .companies {
+    margin-top: 2.25rem;
+  }
+
+  .companies-label {
+    margin: 0 0 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+
+  .companies ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .companies img {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    filter: grayscale(1);
   }
 
   /* Lead-in: la primera oración en tinta, el resto apagado. */
