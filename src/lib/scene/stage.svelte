@@ -48,6 +48,17 @@
     transition.speed = import.meta.env.DEV && lab?.slowTransition ? 0.2 : 1
   })
 
+  // ── Resolución ─────────────────────────────────────────────────
+  /**
+   * Tope del device pixel ratio en un teléfono. Cada frame dibuja la pantalla
+   * entera de 3 a 4 veces (una por nivel de vidrio): 1.5 son un 44 % menos de
+   * píxeles que 2, el tope de Essentia, a cambio de algo de nitidez.
+   */
+  const PHONE_MAX_DPR = 1.5
+  // Por el lado corto de la pantalla: girar el teléfono no cambia la resolución.
+  const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
+  const maxDpr = phone ? PHONE_MAX_DPR : undefined
+
   // ── Movimiento ─────────────────────────────────────────────────
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reducedMotion = $state(reduced.matches)
@@ -272,7 +283,7 @@
 <!-- Sin aria-hidden: la capa del bridge de Essentia vive acá adentro. -->
 <div class="stage" class:behind-bars={behindBars} style:height={behindBars ? `${stageHeight}px` : undefined} role="presentation" onwheel={onWheel} onpointerdown={onPointerDown}>
   <!-- Luz global (la del preset del lente de la navbar): azimut −57°, elevación −83°. -->
-  <EssentiaRoot background={PALETTE.paper} light={{ direction: [0.0664, -0.1022, -0.9925], intensity: 0.7 }}>
+  <EssentiaRoot {maxDpr} background={PALETTE.paper} light={{ direction: [0.0664, -0.1022, -0.9925], intensity: 0.7 }}>
     <SiteScene
       {deck}
       {page}
