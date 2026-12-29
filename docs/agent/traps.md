@@ -15,7 +15,7 @@ Detalles no obvios que ya costaron tiempo. Sumá uno solo cuando lo descubras de
 
 ## Escena (three, Threlte, Essentia)
 
-<!-- Vacío hasta que aparezca la primera. -->
+- **En Safari de iPhone la escena se corta antes de la barra de estado y de la del navegador (al 28/12/2026, iOS 27).** Safari dibuja la página detrás de sus barras, pero recorta lo `fixed` en la zona libre; `viewport-fit=cover` no lo cambia y `env(safe-area-inset-top)` da 0. Por eso ahí `.stage` es `absolute`, cubre `outerHeight` y el documento queda scrolleado lo que mide la barra de estado (`scene/window-insets.ts` y «Ventana» en `scene/stage.svelte`). El alto de la barra de estado sale de una medida fija, `MINIMIZED_BAR`: revisala con cada iOS nuevo. Si queda mal, el contenido sigue en su lugar y solo se corren los bordes.
 
 ## Capa semántica y SvelteKit
 

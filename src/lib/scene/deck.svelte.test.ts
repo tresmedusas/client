@@ -223,3 +223,19 @@ describe('jump', () => {
     expect(deck.innerOf(0)).toBe(0)
   })
 })
+
+describe('ventana detrás de las barras del navegador', () => {
+  // 874 px de ventana: 62 bajo la barra de estado, 714 libres y 98 bajo la de Safari.
+  it('en reposo, la escena de al lado queda fuera de la pantalla', () => {
+    const deck = new Deck()
+    deck.reset(2)
+    deck.setViewport(874, 62)
+    deck.setFrame(0, 0, 714 + 98, 0)
+    deck.setFrame(1, 0, 714, 0)
+    // La de abajo arranca en el borde de abajo o más allá.
+    expect(62 - deck.shift(1)).toBeGreaterThanOrEqual(874)
+    deck.goTo(1, true)
+    // La de arriba termina en el borde de arriba o más allá.
+    expect(62 + 714 + 98 - deck.shift(0)).toBeLessThanOrEqual(0)
+  })
+})

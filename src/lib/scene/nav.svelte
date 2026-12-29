@@ -2,7 +2,7 @@
   import { T, useTask } from '@threlte/core'
   import { useCursor } from '@threlte/extras'
   import { prefersReducedMotion } from 'svelte/motion'
-  import { Spring, useEngine } from 'essentia-core'
+  import { Spring } from 'essentia-core'
   import { Glass } from 'essentia-crystal'
   import { Image, Rect } from 'essentia-primitives'
   import type { Link } from '$lib/content.js'
@@ -15,6 +15,8 @@
   interface Props {
     /** Ancho de la columna: la pastilla nunca lo pasa. */
     width: number
+    /** Alto de la zona libre de la ventana, con el origen en su centro. */
+    viewportHeight: number
     compact: boolean
     /** Cuánto se ve el logo (0..1): en 0 la pastilla envuelve solo los links. */
     logo?: number
@@ -29,9 +31,8 @@
     onnavigate: (href: string) => void
   }
 
-  let { width, compact, logo = 1, focusedHref, activeHref, cta, onnavigate }: Props = $props()
+  let { width, viewportHeight, compact, logo = 1, focusedHref, activeHref, cta, onnavigate }: Props = $props()
 
-  const engine = useEngine()
   const { onPointerEnter, onPointerLeave } = useCursor()
 
   const HEIGHT = 58
@@ -91,7 +92,7 @@
   /** Lo que ocupan los links juntos, con su aire. */
   const linksWidth = $derived(links.reduce((sum, l) => sum + (itemWidths[l.href] ?? 0), 0) + LINK_GAP * (links.length - 1))
   /** Pegada al borde de arriba de la ventana. */
-  const y = $derived(engine.viewport.height / 2 - NAV_MARGIN - HEIGHT / 2)
+  const y = $derived(viewportHeight / 2 - NAV_MARGIN - HEIGHT / 2)
 
   // ── Islas ──────────────────────────────────────────────────────
   // El logo va en su propia burbuja de vidrio, a la izquierda de la pastilla de
@@ -398,6 +399,17 @@
     </T.Group>
   </T.Group>
 {/if}
+
+<!--
+  Lo que recién se monta al navegar (el ícono blanco del activo y, en el hero, el
+  logo) se descarga desde el arranque: sin esto, el ícono falta hasta que llega.
+  No se dibuja: solo deja las texturas en el cache que comparten los `<Image>`.
+-->
+<T.Group visible={false}>
+  {#each [LOGO.isotipoNegro.src, ...links.map((l) => navIcon(l.href, 'paper'))] as src (src)}
+    <Image {src} width={1} height={1} />
+  {/each}
+</T.Group>
 
 {#each links as link, i (link.href)}
   <NavLink

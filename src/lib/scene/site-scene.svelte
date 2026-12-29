@@ -19,6 +19,7 @@
   import SceneDots from './scene-dots.svelte'
   import ShowcaseScene from './showcase-scene.svelte'
   import TermsScene from './terms-scene.svelte'
+  import type { WindowInsets } from './window-insets.js'
 
   interface Props {
     deck: Deck
@@ -37,6 +38,8 @@
     focusInNav: boolean
     activeHref: string | null
     year: number
+    /** Lo que tapan las barras del navegador: el contenido se acomoda en lo que queda libre. */
+    insets: WindowInsets
     onnavigate: (href: string) => void
     /** Click en una card del showcase o de los casos de la home: `from`, dónde está en la ventana. */
     onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
@@ -44,7 +47,7 @@
     onselect: (index: number) => void
   }
 
-  let { deck, page, project, transition, returnCase, motion, focusedHref: focused, focusInNav, activeHref, year, onnavigate, onopencase, onselect }: Props = $props()
+  let { deck, page, project, transition, returnCase, motion, focusedHref: focused, focusInNav, activeHref, year, insets, onnavigate, onopencase, onselect }: Props = $props()
 
   const engine = useEngine()
 
@@ -53,11 +56,15 @@
   const navFocusedHref = $derived(focusInNav ? focused : null)
 
   const vw = $derived(engine.viewport.width)
-  const vh = $derived(engine.viewport.height)
+  /** La ventana entera, también detrás de las barras del navegador: el fondo, el velo y los bordes. */
+  const fullHeight = $derived(engine.viewport.height)
+  /** La zona libre: el contenido y la navbar, en un grupo con el origen en su centro. */
+  const vh = $derived(Math.max(1, fullHeight - insets.top - insets.bottom))
+  const freeY = $derived((insets.bottom - insets.top) / 2)
   const compact = $derived(isCompact(vw))
   const width = $derived(columnWidth(vw))
 
-  $effect(() => deck.setViewport(vh))
+  $effect(() => deck.setViewport(fullHeight, insets.top))
 
   // ── Reloj ──────────────────────────────────────────────────────
   // Corre solo mientras el hero está en pantalla y el movimiento está
@@ -90,7 +97,7 @@
    * la ventana: le dejan lugar a la card centrada (`showcaseBand`).
    */
   const cases = $derived(import.meta.env.DEV && lab ? lab.cases : CASE_LOOK)
-  const restBand = $derived(page === 'showcase' ? showcaseBand(baseWarp, cases, vw, vh, compact) : bandHeight(baseWarp, vh, compact))
+  const restBand = $derived(page === 'showcase' ? showcaseBand(baseWarp, cases, vw, vh, compact) : bandHeight(baseWarp, fullHeight, compact))
   /**
    * Cuánto se encienden las franjas (0 a 1): en el showcase, lo informa la
    * entrada (nada con el título, enteras al llegar a la fila); en las demás
@@ -98,12 +105,12 @@
    */
   let bands = $state(1)
   /** Las cards se acomodan a las franjas de siempre; las de la transición solo se ven. */
-  const band = $derived(swallowBand(restBand * bands, axis === 'horizontal' ? vw : vh, view.swallow))
+  const band = $derived(swallowBand(restBand * bands, axis === 'horizontal' ? vw : fullHeight, view.swallow))
   /**
    * La franja de abajo se achica con lo que falta de página: al final no
    * queda contenido por entrar y el pie, pegado al borde, se ve sin deformar.
    */
-  const endBand = $derived(axis === 'horizontal' ? band : swallowBand(Math.min(restBand, deck.remaining), vh, view.swallow))
+  const endBand = $derived(axis === 'horizontal' ? band : swallowBand(Math.min(restBand, deck.remaining), fullHeight, view.swallow))
   /** Cuánto se enciende el reflejo: lo informa el showcase. */
   let focus = $state(0)
   $effect(() => {
@@ -135,68 +142,71 @@
   10    navbar fija (pastilla y burbuja del logo) → nivel 2; indicador de escenas
   11    lente del link activo de la navbar y vidrio de su botón → nivel 3 (el último)
 -->
-{#key `${page}:${project?.id ?? ''}`}
-  {#if home}
-    <HomeScene
-      {deck}
-      {width}
-      viewportWidth={vw}
-      viewportHeight={vh}
-      {compact}
-      {year}
-      {focusedHref}
-      {onnavigate}
-      {onopencase}
-      {motion}
-      startCase={returnCase}
-      landingCase={landing ? transition.index : null}
-      onanchor={(rect) => transition.anchor(rect, 'home')}
-    />
-  {:else if page === 'showcase'}
-    <ShowcaseScene
-      {deck}
-      {width}
-      viewportWidth={vw}
-      viewportHeight={vh}
-      {compact}
-      band={restBand}
-      look={baseWarp}
-      {motion}
-      {focusedHref}
-      {onnavigate}
-      {onopencase}
-      startCase={returnCase}
-      landingCase={landing ? transition.index : null}
-      onanchor={(rect) => transition.anchor(rect, 'showcase')}
-      onfocus={(f) => (focus = f)}
-      onbands={(b) => (bands = b)}
-    />
-  {:else if page === 'case' && project}
-    <CaseScene
-      {deck}
-      {project}
-      {width}
-      viewportHeight={vh}
-      {compact}
-      {year}
-      hideCard={landing}
-      {focusedHref}
-      {motion}
-      {onnavigate}
-      onanchor={(rect) => transition.anchor(rect, 'case')}
-    />
-  {:else}
-    <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {motion} {onnavigate} />
-  {/if}
-{/key}
+<T.Group position.y={freeY}>
+  {#key `${page}:${project?.id ?? ''}`}
+    {#if home}
+      <HomeScene
+        {deck}
+        {width}
+        viewportWidth={vw}
+        viewportHeight={vh}
+        {insets}
+        {compact}
+        {year}
+        {focusedHref}
+        {onnavigate}
+        {onopencase}
+        {motion}
+        startCase={returnCase}
+        landingCase={landing ? transition.index : null}
+        onanchor={(rect) => transition.anchor(rect, 'home')}
+      />
+    {:else if page === 'showcase'}
+      <ShowcaseScene
+        {deck}
+        {width}
+        viewportWidth={vw}
+        viewportHeight={vh}
+        {compact}
+        band={restBand}
+        look={baseWarp}
+        {motion}
+        {focusedHref}
+        {onnavigate}
+        {onopencase}
+        startCase={returnCase}
+        landingCase={landing ? transition.index : null}
+        onanchor={(rect) => transition.anchor(rect, 'showcase')}
+        onfocus={(f) => (focus = f)}
+        onbands={(b) => (bands = b)}
+      />
+    {:else if page === 'case' && project}
+      <CaseScene
+        {deck}
+        {project}
+        {width}
+        viewportHeight={vh}
+        {compact}
+        {year}
+        hideCard={landing}
+        {focusedHref}
+        {motion}
+        {onnavigate}
+        onanchor={(rect) => transition.anchor(rect, 'case')}
+      />
+    {:else}
+      <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {motion} {onnavigate} />
+    {/if}
+  {/key}
+</T.Group>
 
 <!-- La transición a un caso (o de vuelta al showcase): el velo de papel tapa el contenido (z 5) y la card viaja sobre él (z 6), debajo de los bordes. -->
 {#if view.veil > 0}
-  <Rect width={vw + 2} height={vh + 2} color={PALETTE.paper} opacity={view.veil} z={5} />
+  <Rect width={vw + 2} height={fullHeight + 2} color={PALETTE.paper} opacity={view.veil} z={5} />
 {/if}
 {#if view.card && transition.project}
   {@const r = view.card}
-  <T.Group position.z={6}>
+  <T.Group position.y={freeY} position.z={6}>
     <CaseCard project={transition.project} index={transition.index} cx={r.x} y={r.y + r.height / 2} cardWidth={r.width} cardHeight={r.height} />
   </T.Group>
 {/if}
@@ -204,7 +214,9 @@
 <!-- La fase del líquido sigue al contenido: el paso de escena, el scroll interno y el reloj del hero. -->
 <EdgeWarp look={warp} {axis} {band} {endBand} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
 
-<Nav {width} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} {onnavigate} />
-{#if !compact && deck.count > 1}
-  <SceneDots count={deck.count} position={deck.position} x={vw / 2 - 22} {onselect} />
-{/if}
+<T.Group position.y={freeY}>
+  <Nav {width} viewportHeight={vh} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} {onnavigate} />
+  {#if !compact && deck.count > 1}
+    <SceneDots count={deck.count} position={deck.position} x={vw / 2 - 22} {onselect} />
+  {/if}
+</T.Group>

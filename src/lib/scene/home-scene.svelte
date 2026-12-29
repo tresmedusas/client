@@ -8,13 +8,17 @@
   import HowWork from './how-work.svelte'
   import SceneSlot from './scene-slot.svelte'
   import SuccessCases from './success-cases.svelte'
+  import type { WindowInsets } from './window-insets.js'
 
   /** Las escenas de la home, en el orden de `HOME_SCENES`. */
   interface Props {
     deck: Deck
     width: number
     viewportWidth: number
+    /** Alto de la zona libre de la ventana. */
     viewportHeight: number
+    /** Lo que sigue de ventana detrás de las barras del navegador. */
+    insets: WindowInsets
     compact: boolean
     year: number
     focusedHref: string | null
@@ -30,7 +34,7 @@
     motion?: boolean
   }
 
-  let { deck, width, viewportWidth, viewportHeight, compact, year, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, motion = true }: Props = $props()
+  let { deck, width, viewportWidth, viewportHeight, insets, compact, year, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, motion = true }: Props = $props()
 
   let heights = $state(HOME_SCENES.map(() => 0))
   /** El recorrido de «Cómo trabajamos»: lo que mueve su figura con la escena quieta. */
@@ -40,7 +44,7 @@
 
 <SceneSlot i={0} {...common} height={heights[0]!}>
   {#snippet children(d, frame)}
-    <Hero {width} {viewportHeight} {compact} {d} {frame} {focusedHref} {motion} onmeasure={(h) => (heights[0] = h)} {onnavigate} />
+    <Hero {width} {viewportHeight} insetBottom={insets.bottom} {compact} {d} {frame} {focusedHref} {motion} onmeasure={(h) => (heights[0] = h)} {onnavigate} />
   {/snippet}
 </SceneSlot>
 
@@ -104,6 +108,7 @@
       {width}
       {viewportWidth}
       {viewportHeight}
+      {insets}
       {compact}
       {year}
       {focusedHref}

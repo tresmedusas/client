@@ -61,6 +61,12 @@ describe('heroLayout', () => {
     }
   })
 
+  it('con ventana detrás de la barra del navegador, la figura llega hasta ese borde', () => {
+    const text = 150
+    const h = heroLayout(columnWidth(402), 714, true, TITLE, text, undefined, undefined, 98)
+    expect(h.textTop + text + h.gap + CTA_HEIGHT + h.figureGap + h.figureHeight).toBeCloseTo(714 + 98)
+  })
+
   it('con poco alto recorta la figura por abajo, y si queda muy baja no la muestra', () => {
     const text = 150
     const short = heroLayout(columnWidth(1280), 560, false, TITLE, text)

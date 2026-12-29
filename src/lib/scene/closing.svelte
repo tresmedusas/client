@@ -8,6 +8,7 @@
   import Footer from './footer.svelte'
   import { FOOTER_GAP, NAV_SPACE, footerHeight } from './layout.js'
   import SectionHead from './section-head.svelte'
+  import { NO_INSETS, type WindowInsets } from './window-insets.js'
 
   /**
    * Escena de cierre: título grande y botones (el primero, el principal). La
@@ -30,6 +31,8 @@
     width: number
     viewportWidth: number
     viewportHeight: number
+    /** Lo que sigue de ventana detrás de las barras del navegador: `fullscreen` lo cubre también. @default NO_INSETS */
+    insets?: WindowInsets
     compact: boolean
     /**
      * `center`: encabezado y botones centrados (DESIGN.md §6), como Contacto.
@@ -56,7 +59,7 @@
     onnavigate: (href: string) => void
   }
 
-  let { section, links, width, viewportWidth, viewportHeight, compact, align = 'start', size = 'display', year, fullscreen = false, prism = false, d = 0, motion = true, focusedHref, onmeasure, onnavigate }: Props = $props()
+  let { section, links, width, viewportWidth, viewportHeight, insets = NO_INSETS, compact, align = 'start', size = 'display', year, fullscreen = false, prism = false, d = 0, motion = true, focusedHref, onmeasure, onnavigate }: Props = $props()
 
   const ACTION_GAP = 36
 
@@ -73,11 +76,12 @@
    */
   const base = $derived(viewportHeight - NAV_SPACE - 8)
   const fits = $derived(block + FOOTER_GAP <= base)
-  const fill = $derived(fits ? base : block + FOOTER_GAP)
+  /** Dónde arranca el pie: debajo del borde de la pantalla, no detrás de la barra del navegador. */
+  const fill = $derived((fits ? base : block + FOOTER_GAP) + insets.bottom)
   /** Lo que el componente sube detrás de la navbar: con `fullscreen`, hasta el borde de la ventana. */
-  const lift = $derived(fullscreen ? NAV_SPACE + 8 : 0)
+  const lift = $derived(fullscreen ? NAV_SPACE + 8 + insets.top : 0)
   /** Cuánto baja el bloque para quedar centrado en el componente (0 sin pie o si no entra). */
-  const offset = $derived(year !== undefined && fits ? Math.max(0, (base - lift - block) / 2) : 0)
+  const offset = $derived(year !== undefined && fits ? Math.max(0, (base - (fullscreen ? NAV_SPACE + 8 : 0) - block) / 2) : 0)
 
   /** El vidrio esmerilado va en el nivel de la navbar (z 10, como los bordes que deforman): Essentia tiene tres niveles y los otros dos los usan los botones (z 1) y el lente del link activo (z 11). */
   const FROST_Z = 9.9995
