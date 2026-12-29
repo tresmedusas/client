@@ -205,8 +205,8 @@ export const ABOUT = {
    */
   card: {
     close: 'Cerrar',
-    // TODO: copy definitivo.
-    companies: 'Trabajó en',
+    /** Sobre las empresas de cada fundador (pedido del usuario, 2026-12-04). */
+    companies: 'Dejó su huella en',
   },
   // Bios elegidas por el usuario, 2026-12-03. El equipo actual no se muestra por ahora.
   // Cada bio abre con una oración corta (2 a 6 palabras) que hace de lead-in.
