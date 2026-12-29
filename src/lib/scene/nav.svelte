@@ -400,6 +400,17 @@
   </T.Group>
 {/if}
 
+<!--
+  Lo que recién se monta al navegar (el ícono blanco del activo y, en el hero, el
+  logo) se descarga desde el arranque: sin esto, el ícono falta hasta que llega.
+  No se dibuja: solo deja las texturas en el cache que comparten los `<Image>`.
+-->
+<T.Group visible={false}>
+  {#each [LOGO.isotipoNegro.src, ...links.map((l) => navIcon(l.href, 'paper'))] as src (src)}
+    <Image {src} width={1} height={1} />
+  {/each}
+</T.Group>
+
 {#each links as link, i (link.href)}
   <NavLink
     {link}
