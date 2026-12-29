@@ -55,6 +55,15 @@ Referencia: el deck, en `scene/deck-logic.ts` (puro), `scene/deck.svelte.ts` (es
 - **Lógica testeable fuera del componente:** si un cálculo se puede probar sin canvas, va en el `.ts` puro.
 - **Los valores de un look salen del banco de pruebas** (`src/lib/lab/`): el usuario los ajusta en vivo y pega el resultado en el archivo del look. No los cambies por tu cuenta.
 
+## Zona libre y ventana entera
+
+En Safari de iPhone el canvas llega también detrás de las barras del navegador (ver [`traps.md`](./traps.md#escena-three-threlte-essentia)), así que hay dos altos:
+
+- **`viewportHeight`** es la zona libre. Ahí se acomoda todo lo que se lee o se toca: la navbar, los textos, los botones y el pie. Su grupo, en `site-scene.svelte`, tiene el origen en el centro de esa zona.
+- **`engine.viewport.height`** es la ventana entera: solo para lo que cubre la pantalla de borde a borde (fondo, velo, franjas de los bordes). Lo que tiene que llegar al borde desde una escena suma `insets`.
+
+En los demás navegadores los dos son iguales: un error acá solo se ve en un iPhone.
+
 ## Performance
 
 - **Si una decisión tiene costo de performance,** cuantificalo al proponerla: frames que se redibujan, capturas de vidrio, render targets, peso del primer JS.
