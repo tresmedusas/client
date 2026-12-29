@@ -142,6 +142,9 @@ const TITLE_CHAR = 0.56
  * del titular y entre el botón y la figura. Sin figura, el titular y el botón
  * quedan centrados en el alto libre, entre la navbar y el margen de abajo.
  *
+ * `insetBottom` es lo que sigue de ventana debajo de `vh`, detrás de la barra
+ * del navegador (`window-insets.ts`): la figura llega hasta ese borde.
+ *
  * Las medidas salen de `look` (`hero-look.ts`) y la proporción del marco de
  * la figura (ancho / alto), de `figureAspect` (`figures/hero.ts`): el banco
  * de pruebas pasa las suyas.
@@ -154,6 +157,7 @@ export function heroLayout(
   textHeight?: number,
   look: HeroLook = HERO_LOOK,
   figureAspect: number = FIGURE_ASPECT,
+  insetBottom = 0,
 ): HeroLayout {
   const textWidth = compact ? width : Math.min(width, look.textMax)
   const lines = title.split('\n')
@@ -170,7 +174,7 @@ export function heroLayout(
 
   // La figura llega hasta el borde de abajo de la ventana (pasa el margen de abajo).
   const figureWidth = Math.floor(Math.min(look.figureMax, width))
-  const below = vh - NAV_SPACE - text - look.figureGap
+  const below = vh + insetBottom - NAV_SPACE - text - look.figureGap
   const figureHeight = Math.min(Math.floor(figureWidth / figureAspect), below)
   if (figureHeight >= look.figureMinHeight) {
     const spare = below - figureHeight

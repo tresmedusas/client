@@ -7,6 +7,7 @@
   import { Deck } from './deck.svelte.js'
   import { sceneIndex } from './deck-logic.js'
   import SiteScene from './site-scene.svelte'
+  import { NO_INSETS, drawsBehindBars, windowInsets, type WindowInsets } from './window-insets.js'
   import { CASE_TRANSITION, type ScreenRect } from './case-transition.js'
   import { CaseTransition } from './case-transition.svelte.js'
   import PrismLabPanel from '$lib/lab/prism-lab-panel.svelte'
@@ -47,6 +48,17 @@
     transition.speed = import.meta.env.DEV && lab?.slowTransition ? 0.2 : 1
   })
 
+  // ── Resolución ─────────────────────────────────────────────────
+  /**
+   * Tope del device pixel ratio en un teléfono. Cada frame dibuja la pantalla
+   * entera de 3 a 4 veces (una por nivel de vidrio): 1.5 son un 44 % menos de
+   * píxeles que 2, el tope de Essentia, a cambio de algo de nitidez.
+   */
+  const PHONE_MAX_DPR = 1.5
+  // Por el lado corto de la pantalla: girar el teléfono no cambia la resolución.
+  const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
+  const maxDpr = phone ? PHONE_MAX_DPR : undefined
+
   // ── Movimiento ─────────────────────────────────────────────────
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reducedMotion = $state(reduced.matches)
@@ -68,6 +80,37 @@
     const onChange = () => (reducedMotion = reduced.matches)
     reduced.addEventListener('change', onChange)
     return () => reduced.removeEventListener('change', onChange)
+  })
+
+  // ── Ventana ────────────────────────────────────────────────────
+  // En Safari de iPhone, el stage cubre también lo que queda detrás de las
+  // barras (`window-insets.ts`): el documento queda scrolleado `insets.top`,
+  // siempre. En los demás navegadores, el stage es la ventana.
+  const behindBars = drawsBehindBars(navigator.userAgent)
+  let insets = $state<WindowInsets>(NO_INSETS)
+  let stageHeight = $state(0)
+  /** Mide `100lvh`, que no se puede leer de otra forma. */
+  let ruler = $state<HTMLElement>()
+
+  function measureWindow() {
+    if (!ruler) return
+    const free = document.documentElement.clientHeight
+    const next = windowInsets(window.outerHeight, free, ruler.offsetHeight, window.innerWidth > window.innerHeight)
+    if (next.top !== insets.top || next.bottom !== insets.bottom) insets = next
+    stageHeight = free + next.top + next.bottom
+  }
+
+  /** El router, el foco o un toque en la barra de estado mueven el documento: vuelve a su lugar. */
+  function holdScroll() {
+    if (behindBars && Math.abs(window.scrollY - insets.top) > 0.5) window.scrollTo({ top: insets.top, behavior: 'instant' })
+  }
+
+  $effect(() => untrack(measureWindow))
+  // Con el alto nuevo ya en el DOM: antes, el documento no tiene adónde scrollear.
+  $effect(() => {
+    void insets
+    void stageHeight
+    holdScroll()
   })
 
   // ── Escenas, anclas y rutas ────────────────────────────────────
@@ -227,6 +270,8 @@
 </script>
 
 <svelte:window
+  onresize={measureWindow}
+  onscroll={holdScroll}
   onhashchange={onHashChange}
   onkeydown={onKeyDown}
   onpointermove={(e) => deck.dragMove(e.clientY, e.timeStamp, e.clientX)}
@@ -236,9 +281,9 @@
 <svelte:document onvisibilitychange={() => (pageVisible = document.visibilityState === 'visible')} />
 
 <!-- Sin aria-hidden: la capa del bridge de Essentia vive acá adentro. -->
-<div class="stage" role="presentation" onwheel={onWheel} onpointerdown={onPointerDown}>
+<div class="stage" class:behind-bars={behindBars} style:height={behindBars ? `${stageHeight}px` : undefined} role="presentation" onwheel={onWheel} onpointerdown={onPointerDown}>
   <!-- Luz global (la del preset del lente de la navbar): azimut −57°, elevación −83°. -->
-  <EssentiaRoot background={PALETTE.paper} light={{ direction: [0.0664, -0.1022, -0.9925], intensity: 0.7 }}>
+  <EssentiaRoot {maxDpr} background={PALETTE.paper} light={{ direction: [0.0664, -0.1022, -0.9925], intensity: 0.7 }}>
     <SiteScene
       {deck}
       {page}
@@ -250,12 +295,17 @@
       {focusInNav}
       {activeHref}
       year={YEAR}
+      {insets}
       onnavigate={onNavigate}
       onopencase={onOpenCase}
       onselect={(i) => deck.goTo(i, reducedMotion)}
     />
   </EssentiaRoot>
 </div>
+
+{#if behindBars}
+  <div bind:this={ruler} class="ruler"></div>
+{/if}
 
 <!-- Bancos de pruebas (solo en desarrollo, no entran al build): el del botón del hero a la izquierda y el de los bordes a la derecha. Afuera del stage: la rueda no cambia de escena. -->
 {#if import.meta.env.DEV}
@@ -269,5 +319,20 @@
     inset: 0;
     /* El gesto lo maneja el deck, no el navegador. */
     touch-action: none;
+  }
+
+  /* Safari recorta lo `fixed` en la zona libre; lo que scrollea sigue detrás de las barras. */
+  .stage.behind-bars {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  .ruler {
+    position: fixed;
+    top: 0;
+    width: 0;
+    height: 100lvh;
+    visibility: hidden;
+    pointer-events: none;
   }
 </style>

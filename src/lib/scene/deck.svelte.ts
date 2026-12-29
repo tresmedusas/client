@@ -57,7 +57,7 @@ export class Deck {
   remaining = $state(0)
   /** Dónde queda el contenido de cada escena: su tope en la ventana y su alto. */
   frames = $state<{ top: number; height: number }[]>([])
-  /** Alto de la ventana, en píxeles CSS. */
+  /** Alto de la ventana entera (lo que se dibuja), en píxeles CSS. */
   viewport = $state(1)
   /** Movimiento reducido: ir a una escena salta sin animar (el scroll sigue siendo scroll). */
   instant = false
@@ -71,6 +71,8 @@ export class Deck {
   /** `true` si el resorte va a una escena o sigue una inercia: la rueda arranca de donde está. */
   private _gliding = false
   private _overflow: number[] = [0]
+  /** Lo que las barras del navegador tapan arriba: los frames se miden desde ahí (ver `window-insets.ts`). */
+  private _insetTop = 0
   private _layout: PageLayout = pageLayout([0], [])
   /** Un `jump` que espera a que la escena mida su scroll interno. */
   private _pending: { scene: number; inner: number } | null = null
@@ -105,10 +107,16 @@ export class Deck {
     this.velocity = 0
   }
 
-  setViewport(height: number): void {
+  /**
+   * Alto de la ventana entera y, de él, lo que tapan arriba las barras del
+   * navegador: una escena que sale recorre también eso, y la que viene
+   * espera debajo del borde de la pantalla.
+   */
+  setViewport(height: number, insetTop = 0): void {
     const next = Math.max(1, height)
-    if (next === this.viewport) return
+    if (next === this.viewport && insetTop === this._insetTop) return
     this.viewport = next
+    this._insetTop = insetTop
     this.relayout()
   }
 
@@ -352,7 +360,7 @@ export class Deck {
       const b = this.frames[i + 1]
       travels.push(
         a && b && a.height > 0 && b.height > 0
-          ? travel(this.viewport, a.top + a.height - (this._overflow[i] ?? 0), b.top)
+          ? travel(this.viewport, this._insetTop + a.top + a.height - (this._overflow[i] ?? 0), this._insetTop + b.top)
           : this.viewport,
       )
     }

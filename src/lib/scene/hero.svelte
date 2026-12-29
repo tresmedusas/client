@@ -32,6 +32,8 @@
   interface Props {
     width: number
     viewportHeight: number
+    /** Lo que sigue de ventana detrás de la barra del navegador: hasta ahí llega la figura. @default 0 */
+    insetBottom?: number
     compact: boolean
     /** Corrimiento de la escena (0 = en pantalla). */
     d: number
@@ -44,7 +46,7 @@
     onnavigate: (href: string) => void
   }
 
-  let { width, viewportHeight, compact, d, focusedHref, motion = true, onmeasure, onnavigate }: Props = $props()
+  let { width, viewportHeight, insetBottom = 0, compact, d, focusedHref, motion = true, onmeasure, onnavigate }: Props = $props()
 
   const H = HERO.headline
 
@@ -89,7 +91,7 @@
   let titleHeight = $state(0)
   let ctaWidth = $state(0)
   const layout = $derived(
-    heroLayout(width, viewportHeight, compact, widestHeadline(H), titleHeight || undefined, look, 1 / figureLook.height),
+    heroLayout(width, viewportHeight, compact, widestHeadline(H), titleHeight || undefined, look, 1 / figureLook.height, insetBottom),
   )
   /** Entre líneas, y entre palabras (el espacio de Lato, con el interletrado). */
   const lineStep = $derived(layout.titleSize * TITLE_LINE)
