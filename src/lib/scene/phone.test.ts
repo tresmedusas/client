@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CASES } from '$lib/cases.js'
 import { SHOWCASE } from '$lib/content.js'
-import { PHONE_MEDIA, forScreen, phoneCover, phoneMedia } from './phone.js'
+import { PHONE_MEDIA, forScreen, phoneCover, phoneHero, phoneMedia } from './phone.js'
 
 const files = Object.keys(import.meta.glob('/static/casos/*.webp'))
 
@@ -30,6 +30,14 @@ describe('phoneMedia', () => {
     expect(phoneMedia(300, 350)).toEqual({ width: 300, height: 350 })
     expect(phoneMedia(300, 900).height).toBe(300 / PHONE_MEDIA.tallest)
     expect(phoneMedia(300, 50).height).toBe(300 / PHONE_MEDIA.widest)
+  })
+})
+
+describe('phoneHero', () => {
+  it('nunca recorta la captura mientras haya lugar para una de las dos', () => {
+    expect(phoneHero(342, 600)).toEqual({ width: 342, height: 428 })
+    expect(phoneHero(342, 380)).toEqual({ width: 304, height: 380 })
+    expect(phoneHero(342, 320)).toEqual({ width: 342, height: 286 })
   })
 })
 

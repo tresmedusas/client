@@ -4,11 +4,11 @@ import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
 import { bandAir, balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
-import { PHONE_MEDIA } from './phone.js'
+import { PHONE_FILE } from './phone.js'
 
 describe('columnWidth', () => {
-  it('deja 16 px de margen en un teléfono', () => {
-    expect(columnWidth(375)).toBe(343)
+  it('deja 24 px de margen en un teléfono', () => {
+    expect(columnWidth(375)).toBe(327)
   })
 
   it('no pasa del máximo en una pantalla ancha', () => {
@@ -153,15 +153,16 @@ describe('caseCard', () => {
     expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 587 })
   })
 
-  it('en un teléfono, el 80 % de la ventana, con la captura vertical y tan alta como entre', () => {
+  it('en un teléfono, el 80 % de la ventana, con la captura entera y sin estirarse', () => {
     for (const [vw, available] of [[375, 2000], [390, 520], [390, 360], [320, 100]] as const) {
       const card = caseCard(vw, available, true)
       expect(card.width).toBe(Math.round(vw * 0.8))
       const { media } = caseCardLayout(card.width, card.height, 1, true)
-      expect(media.width / media.height).toBeGreaterThan(PHONE_MEDIA.tallest - 0.01)
-      expect(media.width / media.height).toBeLessThan(PHONE_MEDIA.widest + 0.01)
+      expect(media.width / media.height).toBeGreaterThan(PHONE_FILE.square - 0.01)
+      expect(media.width / media.height).toBeLessThan(1.41)
     }
-    expect(caseCard(390, 380, true).height).toBe(380)
+    expect(caseCard(390, 900, true)).toEqual(caseCard(390, 500, true))
+    expect(caseCard(390, 350, true).height).toBe(350)
   })
 
   it('la card centrada queda afuera de las franjas de los costados', () => {

@@ -19,19 +19,35 @@ export function forScreen(src: string, phone = isPhone()): string {
   return phone && /^\/casos\/(?!.*-(tall|square)\.)/.test(src) ? src.replace(/\.(webp|mp4)$/, '-small.$1') : src
 }
 
+/** Proporción (ancho / alto) de los dos archivos de teléfono de cada portada. */
+export const PHONE_FILE = { tall: 0.8, square: 1.196 } as const
+
 /**
- * Entre qué proporciones (ancho / alto) queda una previsualización en un
- * teléfono (pedido del usuario, 2026-12-31): vertical, tan alta como la deja
- * la ventana. Apaisada, un sitio de escritorio se veía chico y con aire de sobra.
+ * Entre qué proporciones (ancho / alto) queda una previsualización suelta en
+ * un teléfono (pedido del usuario, 2026-12-31): toma el alto que deja la
+ * ventana, sin pasar de 4:5. Más alargada se ve rara; apaisada, un sitio de
+ * escritorio se veía chico y con aire de sobra.
  */
-export const PHONE_MEDIA = { tallest: 0.75, widest: 1.25, square: 1.196 } as const
+export const PHONE_MEDIA = { tallest: 0.8, widest: 1.25 } as const
 
 /** El tamaño de una previsualización de `width` de ancho con `room` px de alto libres. */
 export function phoneMedia(width: number, room: number, widest: number = PHONE_MEDIA.widest): { width: number; height: number } {
   return { width, height: Math.round(Math.min(width / PHONE_MEDIA.tallest, Math.max(width / widest, room))) }
 }
 
-/** La portada de un caso en un teléfono: `-tall` (3:4) o, en un lugar más bajo que ancho, `-square` (6:5). */
+/**
+ * La portada de la página de un caso, entera: se recorta desde el centro, así
+ * que con otra proporción perdería el encabezado del sitio. La vertical, más
+ * angosta que la columna si hace falta (hasta el 84 %); con menos alto, la
+ * casi cuadrada.
+ */
+export function phoneHero(width: number, room: number): { width: number; height: number } {
+  const tall = Math.min(width, room * PHONE_FILE.tall)
+  if (tall >= width * 0.84) return { width: Math.round(tall), height: Math.round(tall / PHONE_FILE.tall) }
+  return { width, height: Math.round(Math.max(width / 1.4, Math.min(width / PHONE_FILE.square, room))) }
+}
+
+/** La portada de un caso en un teléfono: `-tall` (4:5) o, en un lugar más bajo que ancho, `-square` (6:5). */
 export function phoneCover(src: string, aspect: number): string {
   return src.startsWith('/casos/') ? src.replace(/\.(webp|mp4)$/, `-${aspect < 1 ? 'tall' : 'square'}.$1`) : src
 }

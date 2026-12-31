@@ -38,7 +38,7 @@ export interface CaseStep {
   media: {
     src: string
     /**
-     * En un teléfono va una imagen vertical (`<nombre>-tall`, 3:4), y no la
+     * En un teléfono va una imagen vertical (`<nombre>-tall`, 4:5), y no la
      * apaisada achicada. Si hay que recortarla, qué parte queda.
      */
     tall?: 'top' | 'center'

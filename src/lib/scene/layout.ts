@@ -58,8 +58,8 @@ export const CTA_GAP = 12
 
 export const isCompact = (vw: number) => vw < COMPACT_BELOW
 
-/** Margen lateral de la columna: 16 px en un teléfono, 40 px en escritorio. */
-export const gutter = (vw: number) => (isCompact(vw) ? 16 : 40)
+/** Margen lateral de la columna: 24 px en un teléfono (pedido del usuario, 2026-12-31; antes 16), 40 px en escritorio. */
+export const gutter = (vw: number) => (isCompact(vw) ? 24 : 40)
 
 /** Ancho de la columna de contenido para una ventana de `vw`. */
 export function columnWidth(vw: number): number {
@@ -290,7 +290,7 @@ export const CASE_LOOK: CaseLook = {
 }
 
 /** Aire entre la card centrada y las franjas de los costados (px). */
-export const bandAir = (compact: boolean) => (compact ? 6 : 12)
+export const bandAir = (compact: boolean) => (compact ? 10 : 12)
 
 /**
  * Tamaño de la card de un caso del showcase, que pasan en fila de izquierda a
@@ -309,7 +309,7 @@ export function caseCard(
 ): { width: number; height: number } {
   const clear = viewportWidth - 2 * (band + bandAir(compact))
   const maxWidth = Math.min(clear, compact ? viewportWidth * look.compactFraction : Math.min(look.maxWidth, viewportWidth * look.maxFraction))
-  // En un teléfono manda el ancho: la captura es vertical y toma el alto que haya.
+  // En un teléfono manda el ancho: el alto sale de la captura.
   if (compact) return { width: Math.round(maxWidth), height: compactCardHeight(Math.round(maxWidth), available) }
   const height = Math.round(Math.max(120, Math.min(available, maxWidth / look.aspect)))
   return { width: Math.round(height * look.aspect), height }

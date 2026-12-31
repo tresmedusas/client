@@ -6,7 +6,7 @@
  * card enmarcada (1: el showcase); la transición pasa por el medio.
  */
 import { FIGURE } from '$lib/tokens.js'
-import { phoneMedia } from './phone.js'
+import { PHONE_FILE } from './phone.js'
 
 export interface CaseFrameLook {
   /** Del borde del marco a la previsualización (px), arriba y a los costados. */
@@ -21,6 +21,8 @@ export interface CaseFrameLook {
   /** De la ficha al texto (px): en un teléfono, al nombre y a la línea, que va debajo. */
   markGap: number
   compactMarkGap: number
+  /** En un teléfono, cuánto entra el texto desde el borde de la previsualización (px): alineado con donde termina su esquina redondeada. */
+  compactInset: number
   /** Cuerpo del nombre y de la línea (px). */
   name: number
   compactName: number
@@ -34,13 +36,14 @@ export interface CaseFrameLook {
 
 export const CASE_FRAME: CaseFrameLook = {
   pad: 10,
-  compactPad: 8,
+  compactPad: 12,
   band: 88,
-  compactBand: 104,
+  compactBand: 112,
   mark: 44,
   compactMark: 32,
   markGap: 14,
   compactMarkGap: 10,
+  compactInset: 4,
   name: 18,
   compactName: 17,
   line: 16,
@@ -74,8 +77,14 @@ export function caseCardLayout(width: number, height: number, frame: number, com
   }
 }
 
-/** El alto de la card de un teléfono: el marco, la franja y una captura vertical, que toma lo que queda de `available`. */
+/**
+ * El alto de la card de un teléfono: el marco, la franja y la captura entera,
+ * casi cuadrada (`-square`). Es la misma en todas las ventanas: estirada hasta
+ * llenar la pantalla se veía rara (pedido del usuario, 2026-12-31). Solo cede
+ * si en `available` no entra, y nunca más apaisada que 1.4.
+ */
 export function compactCardHeight(width: number, available: number, look: CaseFrameLook = CASE_FRAME): number {
   const chrome = look.compactPad + look.compactBand
-  return Math.round(phoneMedia(width - 2 * look.compactPad, available - chrome).height + chrome)
+  const media = width - 2 * look.compactPad
+  return Math.round(Math.max(media / 1.4, Math.min(media / PHONE_FILE.square, available - chrome)) + chrome)
 }

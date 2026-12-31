@@ -17,7 +17,7 @@ describe('caseHeroLayout', () => {
     expect(l.mediaWidth / l.mediaHeight).toBeCloseTo(1.6)
     expect(l.bandBottom).toBeGreaterThan(l.mediaTop + l.mediaHeight / 2)
     expect(l.bandBottom).toBeLessThan(l.height)
-    expect(caseHeroLayout(358, 160, true, 716).mediaWidth).toBe(358)
+    expect(caseHeroLayout(342, 120, true, 760).mediaWidth).toBe(342)
   })
 
   it('entra entera en la ventana: la previsualización toma lo que queda', () => {

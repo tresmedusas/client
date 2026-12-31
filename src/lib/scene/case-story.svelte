@@ -6,7 +6,7 @@
   import { STAGE_LOOK, fitMedia, planePose, stageLayout, type PlanePose } from './case-stage.js'
   import { howState, howTrack, stillState, type HowWorkLook } from './how-work-look.js'
   import { NAV_SPACE, SCENE_BOTTOM } from './layout.js'
-  import { PHONE_MEDIA, phoneCover, phoneMedia } from './phone.js'
+  import { PHONE_FILE, phoneCover, phoneMedia } from './phone.js'
   import StepCaptions from './step-captions.svelte'
 
   /**
@@ -94,7 +94,7 @@
     <CasePlane
       src={tall ? phoneCover(media.src, 0) : media.src}
       crop={tall ? undefined : media.crop}
-      cover={tall ? PHONE_MEDIA.tallest : undefined}
+      cover={tall ? PHONE_FILE.tall : undefined}
       align={tall}
       width={size.width}
       height={size.height}

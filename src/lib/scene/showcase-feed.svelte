@@ -90,7 +90,8 @@
    * arriba de la card centrada y vuelve a su tamaño con el scroll vertical,
    * antes del carrusel. Sin él con movimiento reducido.
    */
-  const scale = $derived(motion ? introScale(cases.magnify, reveal) : 1)
+  // En un teléfono, sin pasar de la columna: agrandada como en escritorio, la card tocaba los bordes.
+  const scale = $derived(motion ? introScale(compact ? Math.min(cases.magnify, width / card.width) : cases.magnify, reveal) : 1)
   const step = $derived(card.width + CASE_GAP)
   const track = $derived(caseTrack(count, card.width, CASE_GAP))
 

@@ -8,7 +8,7 @@
   import type { ScreenRect } from './case-transition.js'
   import Cta from './cta.svelte'
   import { CTA_HEIGHT, NAV_SPACE, SCENE_BOTTOM } from './layout.js'
-  import { PHONE_MEDIA, phoneCover, phoneMedia } from './phone.js'
+  import { PHONE_FILE, phoneCover, phoneMedia } from './phone.js'
   import SectionHead from './section-head.svelte'
 
   /**
@@ -48,7 +48,9 @@
   /** En un teléfono, la imagen y el texto van juntos, centrados en la ventana. */
   const GAP = 32
   const free = $derived(viewportHeight - NAV_SPACE - SCENE_BOTTOM)
-  const size = $derived(compact ? phoneMedia(width, free - GAP - block, 1.4) : fitMedia(1.6, layout.media))
+  const room = $derived(free - GAP - block)
+  // Entre las dos proporciones, la casi cuadrada entera: más alta, se recortaría a los costados.
+  const size = $derived(compact ? phoneMedia(width, room < width ? Math.min(room, width / PHONE_FILE.square) : room, 1.4) : fitMedia(1.6, layout.media))
   const aspect = $derived(size.width / size.height)
   const mediaTop = $derived(compact ? NAV_SPACE + Math.max(0, (free - size.height - GAP - block) / 2) : layout.media.y - size.height / 2)
   const mediaY = $derived(mediaTop + size.height / 2)
@@ -77,7 +79,7 @@
   <Rect width={size.width + 12} height={size.height + 12} radius={FIGURE.radius + 6} color={tone.ink} opacity={0.5} x={layout.media.x} y={at(mediaY)} z={-0.001} />
 {/if}
 {#if near && headHeight > 0}
-  <CasePlane src={compact ? phoneCover(next.project.preview.src, aspect) : next.project.preview.src} cover={compact ? (aspect < 1 ? PHONE_MEDIA.tallest : PHONE_MEDIA.square) : undefined} width={size.width} height={size.height} radius={FIGURE.radius} {pose} stage={tone.color} x={layout.media.x} y={at(mediaY)} z={0} />
+  <CasePlane src={compact ? phoneCover(next.project.preview.src, aspect) : next.project.preview.src} cover={compact ? (aspect < 1 ? PHONE_FILE.tall : PHONE_FILE.square) : undefined} align={compact && aspect < 1 ? 'top' : undefined} width={size.width} height={size.height} radius={FIGURE.radius} {pose} stage={tone.color} x={layout.media.x} y={at(mediaY)} z={0} />
 {/if}
 <!-- Zona del click: invisible, sobre la imagen. -->
 <Rect

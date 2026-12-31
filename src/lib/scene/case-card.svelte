@@ -89,7 +89,8 @@
   const mark = $derived(compact ? CASE_FRAME.compactMark : CASE_FRAME.mark)
   const gap = $derived(compact ? CASE_FRAME.compactMarkGap : CASE_FRAME.markGap)
   const bandY = $derived(y - layout.band.center)
-  const left = $derived(cx - layout.media.width / 2)
+  const inset = $derived(compact ? CASE_FRAME.compactInset : 0)
+  const left = $derived(cx - layout.media.width / 2 + inset)
   const place = $derived.by(() => {
     if (compact) {
       const top = bandY + (mark + gap + lineSize.height) / 2
@@ -99,7 +100,7 @@
     return { markY: bandY, nameY: top, lineX: left + mark + gap, lineY: top - nameSize.height - CASE_FRAME.textGap }
   })
   const nameX = $derived(left + mark + gap)
-  const right = $derived(left + layout.media.width)
+  const right = $derived(cx + layout.media.width / 2 - inset)
   const textOpacity = $derived(nameSize.width > 0 && lineSize.width > 0 ? layout.text * opacity : 0)
 </script>
 
