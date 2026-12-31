@@ -177,8 +177,6 @@ export const buildPieces: BuildFigure = (kit, look, compact) => {
   const draftSide = kit.face(kit.top.color.clone())
   const draftFront = kit.face(kit.top.color.clone())
   const draftLine = kit.line(FIGURE.strokeWidth, tint(0))
-  const deepLine = kit.line(FIGURE.strokeWidth, kit.deep.color.clone().lerp(kit.top.color, 0.3))
-  const deepTop = kit.face(kit.deep.color.clone().lerp(kit.top.color, 0.02))
   const plain = [kit.side, kit.side, kit.top, kit.top, kit.front, kit.front]
   const draft = [draftSide, draftSide, kit.top, kit.top, draftFront, draftFront]
   const fading = (width: number) => {
@@ -191,7 +189,7 @@ export const buildPieces: BuildFigure = (kit, look, compact) => {
   const data = pieces(compact)
   const meshes = data.map((_, i) => {
     const dark = i === DARK
-    const g = dark ? kit.box(1, 1, 1, { line: deepLine, top: deepTop, side: kit.deep, front: kit.deep }) : kit.box(1, 1, 1)
+    const g = dark ? kit.box(1, 1, 1, kit.accentBox) : kit.box(1, 1, 1)
     const [mesh, lines] = g.children as [Mesh, LineSegments2]
     g.rotation.order = 'ZYX'
     root.add(g)

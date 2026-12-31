@@ -2,11 +2,12 @@
   import { T } from '@threlte/core'
   import { HERO, SHOWCASE, caseHref, type Project } from '$lib/content.js'
   import type { ScreenRect } from './case-transition.js'
-  import CaseCard from './case-card.svelte'
+  import CaseRow from './case-row.svelte'
+  import { centeredCase, rowOffsets, rowPresence, rowRect } from './case-row.js'
   import { reflectFocus, type WarpLook } from './edge-warp.js'
   import { widestHeadline } from './headline.js'
   import RotatingHeadline from './rotating-headline.svelte'
-  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
+  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, bandAir, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
 
   /**
@@ -16,7 +17,7 @@
    * scroll primero sube todo (el scroll interno vertical): el título se va
    * por arriba y las cards, del tamaño de la ventana, la llenan. Después las
    * corre de derecha a izquierda (el recorrido horizontal), una card por
-   * caso, sin texto, de la primera centrada a la última; las vecinas asoman
+   * caso, en el color de su cliente (`case-card.svelte`), de la primera centrada a la última; las vecinas asoman
    * por los costados, donde las franjas de los bordes las estiran.
    */
   interface Props {
@@ -39,6 +40,8 @@
     onmeasure: (height: number, track: number, step: number) => void
     /** La palabra del título rota. */
     motion: boolean
+    /** El video de la card centrada puede correr (uno solo a la vez). */
+    playing: boolean
     /** El link con el foco en la capa semántica: la card de ese caso lleva el anillo. */
     focusedHref: string | null
     /** La y en la ventana (origen en el centro, hacia arriba) del tope del contenido: dónde está cada card. */
@@ -54,7 +57,7 @@
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, focusedHref, originY, onopencase, onmeasure, onfocus, onbands, landingCase, onanchor }: Props = $props()
+  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, playing, focusedHref, originY, onopencase, onmeasure, onfocus, onbands, landingCase, onanchor }: Props = $props()
 
   /** El tamaño de las cards: en desarrollo, el del banco de pruebas (`$lib/lab`). */
   const cases = $derived(import.meta.env.DEV && lab ? lab.cases : CASE_LOOK)
@@ -81,18 +84,19 @@
     return 1 - t * t * (3 - 2 * t)
   })
   /** El título, centrado y afuera de las franjas de los costados. */
-  const headWidth = $derived(Math.min(width, viewportWidth - 2 * (band + 12)))
+  const headWidth = $derived(Math.min(width, viewportWidth - 2 * (band + bandAir(compact))))
   /**
    * El magnify de la entrada: la fila arranca agrandada desde el borde de
    * arriba de la card centrada y vuelve a su tamaño con el scroll vertical,
    * antes del carrusel. Sin él con movimiento reducido.
    */
-  const scale = $derived(motion ? introScale(cases.magnify, reveal) : 1)
+  // En un teléfono, sin pasar de la columna: agrandada como en escritorio, la card tocaba los bordes.
+  const scale = $derived(motion ? introScale(compact ? Math.min(cases.magnify, width / card.width) : cases.magnify, reveal) : 1)
   const step = $derived(card.width + CASE_GAP)
   const track = $derived(caseTrack(count, card.width, CASE_GAP))
 
   /** Distancia de cada card al centro de la ventana (px, + a la derecha). */
-  const offsets = $derived(SHOWCASE.projects.map((_, i) => i * step - slide))
+  const offsets = $derived(rowOffsets(count, step, slide))
 
   $effect(() => {
     if (headHeight === 0) return
@@ -101,23 +105,18 @@
 
   // El reflejo se enciende cuando un caso pasa por el centro de la ventana, y
   // se apaga cuando la escena se va (al cierre).
-  const presence = $derived.by(() => {
-    const t = Math.min(1, Math.abs(d) / 0.5)
-    return 1 - t * t * (3 - 2 * t)
-  })
+  const presence = $derived(rowPresence(d))
   /** Los bordes se encienden recién al entrar a la fila: con el título, la card agrandada no se estira. */
   const bands = $derived(introBands(reveal))
   const focus = $derived(headHeight === 0 ? 0 : reflectFocus(offsets, card.width, look) * presence * bands)
   $effect(() => onfocus(focus))
   $effect(() => onbands(bands))
 
+  /** La card que corre su video: la que pasa por el centro, con el título ya ido; -1, ninguna. */
+  const playingCase = $derived(playing && reveal > 0.5 && Math.abs(d) < 0.5 ? centeredCase(offsets, step) : -1)
+
   /** Dónde está la card `i` en la ventana: de dónde sale la transición al abrirla, y adónde llega al volver. */
-  const rectOf = (i: number): ScreenRect => ({
-    x: offsets[i]! * scale,
-    y: originY - intro.cardTop - (card.height * scale) / 2,
-    width: card.width * scale,
-    height: card.height * scale,
-  })
+  const rectOf = (i: number): ScreenRect => rowRect(offsets[i]!, originY - intro.cardTop, card, scale)
 
   $effect(() => {
     if (landingCase !== null && headHeight > 0) onanchor(rectOf(landingCase))
@@ -140,20 +139,18 @@
 <!-- La fila, escalada desde el centro del borde de arriba de la card centrada (el magnify de la entrada). -->
 <T.Group position.x={cx} position.y={-intro.cardTop} scale.x={scale} scale.y={scale}>
   <T.Group position.x={-cx}>
-    {#each SHOWCASE.projects as project, i (project.id)}
-      {@const href = caseHref(project.id)}
-      {#if i !== landingCase}
-        <CaseCard
-          {project}
-          index={i}
-          cx={cx + offsets[i]!}
-          y={0}
-          cardWidth={card.width}
-          cardHeight={card.height}
-          focused={focusedHref === href}
-          onopen={() => onopencase(project, i, href, rectOf(i))}
-        />
-      {/if}
-    {/each}
+    <CaseRow
+      {cx}
+      {card}
+      {offsets}
+      {compact}
+      {playingCase}
+      {focusedHref}
+      {landingCase}
+      onopen={(i) => {
+        const project = SHOWCASE.projects[i]
+        if (project) onopencase(project, i, caseHref(project.id), rectOf(i))
+      }}
+    />
   </T.Group>
 </T.Group>

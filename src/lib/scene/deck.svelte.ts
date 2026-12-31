@@ -22,6 +22,21 @@ const RELEASE_STALE = 90
 const BOUNCE_STIFFNESS = 12
 
 /**
+ * Algo de la escena que se mueve de costado (la fila de casos de la home): el
+ * deck le pasa los gestos de costado enteros, y la página no scrollea con ellos.
+ */
+export interface SideScroll {
+  /** Está en pantalla: los gestos de costado son suyos. */
+  readonly active: boolean
+  /** Un evento de rueda (px): se queda con lo suyo y devuelve lo que le toca a la página. */
+  wheel(dx: number, dy: number, now: number): number
+  /** Un arrastre ya decidido de costado (px CSS de la ventana, ms). */
+  dragStart(clientX: number, now: number): void
+  dragMove(clientX: number, now: number): void
+  dragEnd(now?: number): void
+}
+
+/**
  * Deck de escenas a pantalla completa, que se scrollea como una página: la
  * rueda, el trackpad y el dedo mueven el contenido 1:1 y al soltar sigue con
  * inercia, sin encajar en ninguna escena.
@@ -66,6 +81,8 @@ export class Deck {
    * abajo de la página): para el showcase, donde los casos pasan en fila.
    */
   swipeX = false
+  /** Lo que se mueve de costado en la página, si hay algo (ver `SideScroll`). */
+  side: SideScroll | null = null
 
   private readonly _scroll = new Spring({ stiffness: SCROLL_STIFFNESS, precision: 0.1 })
   /** `true` si el resorte va a una escena o sigue una inercia: la rueda arranca de donde está. */
@@ -79,7 +96,8 @@ export class Deck {
   /**
    * El arrastre en curso. `axis` se decide al pasar el umbral de tap: `x`
    * solo con `swipeX` y un gesto más de costado que vertical. `last` es la
-   * última posición en ese eje.
+   * última posición en ese eje. Con `side` en pantalla, el gesto de costado
+   * pasa a ser suyo (`_sideDrag`) y la página no lo sigue.
    */
   private _drag: {
     startY: number
@@ -90,6 +108,7 @@ export class Deck {
     lastT: number
     velocity: number
   } | null = null
+  private _sideDrag: SideScroll | null = null
 
   /** Cambia de página: otra cantidad de escenas, y arranca quieta en `start`. */
   reset(count: number, start = 0): void {
@@ -215,18 +234,33 @@ export class Deck {
     this.moving = false
     this.velocity = 0
     this.dragged = false
+    this._sideDrag = null
     this._drag = { startY: clientY, startX: clientX, axis: null, startScroll: this._scroll.value, last: clientY, lastT: timeStamp, velocity: 0 }
   }
 
   dragMove(clientY: number, timeStamp: number, clientX?: number): void {
+    if (this._sideDrag) {
+      if (clientX !== undefined) this._sideDrag.dragMove(clientX, timeStamp)
+      return
+    }
     const drag = this._drag
     if (!drag) return
     if (drag.axis === null) {
       const dy = Math.abs(clientY - drag.startY)
-      const dx = this.swipeX && clientX !== undefined ? Math.abs(clientX - drag.startX) : 0
+      const side = this.side?.active ? this.side : null
+      const dx = (this.swipeX || side) && clientX !== undefined ? Math.abs(clientX - drag.startX) : 0
       if (Math.max(dx, dy) > TAP_SLOP) {
         this.dragged = true
         drag.axis = dx > dy ? 'x' : 'y'
+        if (drag.axis === 'x' && side && clientX !== undefined) {
+          // La página vuelve adonde estaba y deja de seguir al puntero.
+          this._drag = null
+          this._scroll.set(drag.startScroll)
+          this.sync()
+          this._sideDrag = side
+          side.dragStart(clientX, timeStamp)
+          return
+        }
         if (drag.axis === 'x') drag.last = drag.startX
       }
     }
@@ -247,23 +281,13 @@ export class Deck {
     this.velocity = drag.velocity / this.viewport
   }
 
-  /**
-   * Otro gesto se quedó con el arrastre (las cards de Casos de éxito, de
-   * costado): la página vuelve adonde estaba y deja de seguir al puntero.
-   * `dragged` queda en verdadero, así el click del final no abre nada.
-   */
-  cancelDrag(): void {
-    const drag = this._drag
-    if (!drag) return
-    this._drag = null
-    this.dragged = true
-    this._scroll.set(drag.startScroll)
-    this.sync()
-    this.velocity = 0
-  }
-
   /** Suelta el arrastre; `timeStamp` (ms) descarta la velocidad de un dedo que ya se había quedado quieto. */
   dragEnd(timeStamp?: number): void {
+    if (this._sideDrag) {
+      this._sideDrag.dragEnd(timeStamp)
+      this._sideDrag = null
+      return
+    }
     const drag = this._drag
     if (!drag) return
     this._drag = null
@@ -373,7 +397,6 @@ export class Deck {
  * la pone en 0. Con la solución cerrada del resorte, basta con escribirla.
  * TODO: reemplazar por `spring.set(value, velocity)` cuando Essentia lo tenga.
  */
-function launch(spring: Spring, velocity: number): void {
-  if (velocity === 0) return
+export function launch(spring: Spring, velocity: number): void {
   ;(spring as unknown as { _velocity: number })._velocity = velocity
 }

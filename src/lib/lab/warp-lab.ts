@@ -75,7 +75,6 @@ export const CASE_CONTROLS: readonly ControlGroup<keyof CaseLook>[] = [
       { key: 'maxWidth', label: 'Ancho máximo (px)', min: 200, max: 2400, step: 10 },
       { key: 'maxFraction', label: 'Ancho máximo (fracción de la ventana)', min: 0.2, max: 1, step: 0.01, hint: 'La card centrada nunca entra en las franjas.' },
       { key: 'gap', label: 'Separación (px)', min: 0, max: 200, step: 1 },
-      { key: 'compactAspect', label: 'Teléfono: proporción ancho / alto', min: 0.5, max: 2.5, step: 0.01 },
       { key: 'compactFraction', label: 'Teléfono: ancho máximo (fracción)', min: 0.2, max: 1, step: 0.01 },
       { key: 'compactGap', label: 'Teléfono: separación (px)', min: 0, max: 100, step: 1 },
     ],

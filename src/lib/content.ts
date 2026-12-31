@@ -140,11 +140,9 @@ export const HOW_WORK = {
 } as const
 
 /**
- * Casos de éxito en la home (pedido del usuario, 2026-12-02: «Lupa», elegida
- * entre varias propuestas): los casos del showcase a la vista, en cards
- * apaisadas en 2 × 2 (una columna en un teléfono), sin texto, y un vidrio con la forma de la card que
- * se pega a la que está bajo el puntero y la agranda hacia donde apunta.
- * Cada card abre la página del caso. Los casos son los de `SHOWCASE.projects`.
+ * Casos de éxito en la home: la misma fila de casos del showcase, entera y en
+ * su orden (`SHOWCASE.projects`; pedido del usuario, 2026-12-31), con su
+ * título arriba y el botón al showcase debajo.
  */
 export const SUCCESS_CASES = {
   section: {
@@ -236,9 +234,10 @@ export const HOME_SCENES = [HERO.id, HOW_WORK.section.id, SUCCESS_CASES.section.
 // ── Showcase ─────────────────────────────────────────────────────
 
 /**
- * La previsualización de un caso: una captura o una imagen (por ahora, sin
- * video). Los casos van de una landing a un manual de marca, un logo o una
- * app, así que cada uno dice cómo encaja en su card (3:2; 4:5 en un teléfono).
+ * La previsualización de un caso: una captura o una imagen de 16:10 y, si
+ * tiene, un video que se mueve sobre ella. Los casos van de una landing a un
+ * manual de marca, un logo o una app, así que cada uno dice cómo encaja en
+ * su card.
  */
 export interface CasePreview {
   /** Imagen en `static/casos/`. Un SVG va con `width`/`height` a 3× de su `viewBox` (DESIGN.md §4). */
@@ -252,18 +251,39 @@ export interface CasePreview {
   fit?: 'cover' | 'contain'
   /** `top`: una captura alta (una landing entera) se ve desde arriba. @default 'center' */
   align?: 'top' | 'center'
-  /** Fondo de la card detrás de la imagen: el papel o `brandDeep`. @default 'paper' */
-  background?: 'paper' | 'deep'
+  /**
+   * Fondo de la card detrás de la imagen: el papel, `brandDeep` o el color del
+   * cliente (`client`), cuando la imagen ya viene sobre él: sin borde, se
+   * funde con el marco y con la portada. @default 'paper'
+   */
+  background?: 'paper' | 'deep' | 'client'
+  /**
+   * Video en `static/casos/video/`, de la misma proporción que la imagen y con
+   * ella como primer cuadro. Si no llega, queda la imagen.
+   */
+  video?: string
+}
+
+/** La marca del cliente, que va en una ficha cuadrada (`scene/case-mark.svelte`). */
+export interface CaseLogo {
+  /** Imagen en `static/casos/logos/`. Un SVG va con `width`/`height` a 3× (DESIGN.md §4). */
+  src: string
+  /** Ancho / alto. */
+  aspect: number
 }
 
 export interface Project {
   id: string
   /** Titular inline (DESIGN.md §3): sin `**…**`, va entero destacado. */
   name: string
-  /** Qué es: «Landing», «Manual de marca», «Logo», «App». */
+  /** Qué es: «Software», «Web», «Marca». */
   kind: string
-  /** El contexto del caso, para su página (con lead-in). */
-  summary: string
+  /** Qué hicimos, en una línea: en su card y en la portada de su página. */
+  line: string
+  /** Titular inline de su página (DESIGN.md §3). */
+  headline: string
+  /** Sin logo, la ficha lleva la inicial. */
+  logo?: CaseLogo
   preview: CasePreview
 }
 
@@ -293,38 +313,63 @@ export const SHOWCASE = {
   description: 'Landings, identidades, logos y aplicaciones construidos por Tres Medusas.',
   /**
    * Los casos, en fila (pedido del usuario, 2026-11-25): cada card es la
-   * previsualización del caso, sin texto, y abre la página del caso
-   * (`/showcase/{id}`), con `kind`, `name` y `summary`.
-   * TODO: casos reales; por ahora, una previsualización de ejemplo de cada tipo.
+   * previsualización en un marco del color del cliente, con su marca, su
+   * nombre y una línea (pedido del usuario, 2026-12-30), y abre la página del
+   * caso (`/showcase/{id}`). El color está en `CASE_COLOR` (`tokens.ts`) y el
+   * cuerpo de la página, en `cases.ts`.
    */
   projects: [
     {
-      id: 'proyecto-1',
-      name: 'Proyecto de ejemplo 1',
-      kind: 'Landing',
-      summary: 'Texto de ejemplo. Aquí va el contexto del caso: qué necesitaba el cliente y qué construimos juntos.',
-      preview: { src: '/casos/ejemplo-landing.svg', alt: 'Captura de ejemplo de una landing.', align: 'top' },
+      id: 'aplynaut',
+      name: 'Aplynaut',
+      kind: 'Software',
+      line: 'Tu búsqueda de trabajo, revisada cada mañana',
+      headline: 'Buscas trabajo, **llega el paquete armado.**',
+      logo: { src: '/casos/logos/aplynaut.svg', aspect: 1 },
+      preview: { src: '/casos/aplynaut.webp', alt: 'Portada de Aplynaut, con sus astronautas.', video: '/casos/video/aplynaut.mp4' },
     },
     {
-      id: 'proyecto-2',
-      name: 'Proyecto de ejemplo 2',
-      kind: 'Manual de marca',
-      summary: 'Texto de ejemplo. Aquí va el contexto del caso: qué necesitaba el cliente y qué construimos juntos.',
-      preview: { src: '/casos/ejemplo-marca.svg', alt: 'Página de ejemplo de un manual de marca.' },
+      id: 'colegio-marin',
+      name: 'Colegio Marín',
+      kind: 'Web',
+      line: 'El sitio de un colegio de Beccar fundado en 1912',
+      headline: 'Un colegio entero, **en un solo sitio.**',
+      logo: { src: '/casos/logos/colegio-marin.webp', aspect: 2134 / 2481 },
+      preview: { src: '/casos/colegio-marin.webp', alt: 'Portada del sitio, con el frente del colegio.', video: '/casos/video/colegio-marin.mp4' },
     },
     {
-      id: 'proyecto-3',
-      name: 'Proyecto de ejemplo 3',
-      kind: 'Logo',
-      summary: 'Texto de ejemplo. Aquí va el contexto del caso: qué necesitaba el cliente y qué construimos juntos.',
-      preview: { src: '/casos/ejemplo-logo.svg', alt: 'Logo de ejemplo.', fit: 'contain', background: 'deep' },
+      id: 'pulso',
+      name: 'Pulso',
+      kind: 'Software',
+      line: 'App de entrenamiento para un coach y sus alumnos',
+      headline: 'Un coach, **todos sus alumnos a la vista.**',
+      preview: { src: '/casos/pulso.webp', alt: 'Tres pantallas de la app del alumno.', background: 'client', video: '/casos/video/pulso.mp4' },
     },
     {
-      id: 'proyecto-4',
-      name: 'Proyecto de ejemplo 4',
-      kind: 'App',
-      summary: 'Texto de ejemplo. Aquí va el contexto del caso: qué necesitaba el cliente y qué construimos juntos.',
-      preview: { src: '/casos/ejemplo-app.svg', alt: 'Pantallas de ejemplo de una app.' },
+      id: 'carpinteria-ranch',
+      name: 'Carpintería Ranch',
+      kind: 'Web',
+      line: 'Cocinas, placards y muebles de living en Caballito',
+      headline: 'Un mueble a medida, **del ancho de tu pared.**',
+      logo: { src: '/casos/logos/carpinteria-ranch.svg', aspect: 720 / 356 },
+      preview: { src: '/casos/carpinteria-ranch.webp', alt: 'Portada del sitio, con una cocina y su medida.', video: '/casos/video/carpinteria-ranch.mp4' },
+    },
+    {
+      id: 'rezuma',
+      name: 'Rezuma',
+      kind: 'Marca',
+      line: 'Marca y packaging para sopas caseras congeladas',
+      headline: 'Unas sopas caseras, **con marca propia.**',
+      preview: { src: '/casos/rezuma.webp', alt: 'Las bolsas de sopa, el folleto y el stand de la marca.', background: 'client' },
+    },
+    {
+      id: 'coque',
+      name: 'Coque',
+      kind: 'Marca',
+      line: 'Identidad, manual de marca y flyers',
+      headline: 'Una marca con voz, **en cada pieza.**',
+      logo: { src: '/casos/logos/coque.svg', aspect: 1 },
+      preview: { src: '/casos/coque.webp', alt: 'El flyer y el wordmark naranja sobre negro.', background: 'client' },
     },
   ] satisfies Project[] as readonly Project[],
   /** El cierre: por ahora no se muestra (pedido del usuario, 2026-11-25). */
@@ -384,9 +429,11 @@ export const caseHref = (id: string) => `/showcase/${id}`
 
 /**
  * La página de un caso, que abre su card en el showcase (pedido del usuario,
- * 2026-11-25): el nombre (el título), con el botón de volver al showcase al
- * costado, el contexto y la previsualización grande. Sin etiqueta y sin
- * «Agendar reunión» (pedido del usuario, 2026-11-26).
+ * 2026-11-25): la portada sobre el color del cliente (la marca, el titular,
+ * una línea y la previsualización, entre el color y el papel; pedido del
+ * usuario, 2026-12-30), con el botón de volver al costado, y después el cuerpo
+ * (`cases.ts`), una escena por parte (`CASE_SCENES`). Sin etiqueta y sin «Agendar reunión» (pedido del usuario,
+ * 2026-11-26).
  */
 export const CASE_PAGE = {
   /** Volver al showcase: en la escena es un botón con una flecha, sin texto (el label es para la capa semántica). */
@@ -396,15 +443,31 @@ export const CASE_PAGE = {
    * usuario, 2026-12-02): el mismo botón, a otro destino (`case-origin.svelte.ts`).
    */
   backHome: { label: 'Volver a los casos', href: `/#${SUCCESS_CASES.section.id}` } satisfies Link,
+  /**
+   * El cierre, después del siguiente caso (pedido del usuario, 2026-12-30): el
+   * de la home, con el texto del showcase y sus mismos botones.
+   */
+  closing: {
+    section: {
+      id: CONTACT_SECTION.section.id,
+      title: SHOWCASE.closing.section.title,
+      intro: SHOWCASE.closing.section.intro,
+    } satisfies Section,
+    links: [CONTACT_SECTION.primary, CONTACT_SECTION.secondary] satisfies Link[] as readonly Link[],
+  },
 } as const
 
 /** El encabezado de la página de un caso: una sección como las demás, sin etiqueta. */
 export function caseSection(project: Project): Section {
-  return { id: 'caso', title: project.name, intro: project.summary }
+  return { id: 'caso', title: project.headline, intro: project.line }
 }
 
-/** Escenas de la página de un caso: una sola. */
-export const CASE_SCENES = ['caso'] as const
+/**
+ * Escenas de la página de un caso, en orden (pedido del usuario, 2026-12-30:
+ * un deck como el de la home): la portada, el resumen, la historia, el
+ * proceso, las preguntas, el siguiente caso y el cierre.
+ */
+export const CASE_SCENES = ['caso', 'resumen', 'historia', 'proceso', 'preguntas', 'siguiente-caso', CASE_PAGE.closing.section.id] as const
 
 /** El caso de una ruta `/showcase/{id}`, si existe. */
 export function caseOf(path: string): Project | undefined {
@@ -425,6 +488,11 @@ export function pageOf(path: string): Page {
 /** Escenas de cada página, por ruta. */
 export function scenesOf(path: string): readonly string[] {
   return { home: HOME_SCENES, showcase: SHOWCASE_SCENES, case: CASE_SCENES, terms: TERMS_SCENES }[pageOf(path)]
+}
+
+/** El lugar de un caso en la fila de casos, la misma en la home y en el showcase. */
+export function caseIndex(project: Project): number {
+  return SHOWCASE.projects.indexOf(project)
 }
 
 /** Pie de todas las páginas: «Powered by Essentia», copyright y términos. */

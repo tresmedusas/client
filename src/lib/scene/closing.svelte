@@ -44,6 +44,8 @@
      * pedido del usuario, 2026-11-25); `display`, el grande. @default 'display'
      */
     size?: 'section' | 'display'
+    /** El título reparte sus líneas parejas (`section-head.svelte`). @default false */
+    balance?: boolean
     /** Año del build, para el pie; sin él no hay pie. */
     year?: number
     /** El componente llena toda la ventana (también detrás de la navbar) y el contenido va centrado en ella. @default false */
@@ -59,7 +61,7 @@
     onnavigate: (href: string) => void
   }
 
-  let { section, links, width, viewportWidth, viewportHeight, insets = NO_INSETS, compact, align = 'start', size = 'display', year, fullscreen = false, prism = false, d = 0, motion = true, focusedHref, onmeasure, onnavigate }: Props = $props()
+  let { section, links, width, viewportWidth, viewportHeight, insets = NO_INSETS, compact, align = 'start', size = 'display', balance = false, year, fullscreen = false, prism = false, d = 0, motion = true, focusedHref, onmeasure, onnavigate }: Props = $props()
 
   const ACTION_GAP = 36
 
@@ -110,7 +112,7 @@
 
 <T.Group position.x={width / 2} position.y={blockCenter} scale.x={zoom} scale.y={zoom}>
   <T.Group position.x={-width / 2} position.y={-blockCenter - offset}>
-    <SectionHead {section} {width} {compact} {size} {align} onmeasure={(h) => (headHeight = h)} />
+    <SectionHead {section} {width} {compact} {size} {align} {balance} onmeasure={(h) => (headHeight = h)} />
     <CtaGroup {links} {width} y={ctaY} {focusedHref} {align} {prism} {time} {motion} onmeasure={(h) => (ctaHeight = h)} {onnavigate} />
   </T.Group>
 </T.Group>

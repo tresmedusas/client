@@ -9,7 +9,7 @@
   import { LOGO, PALETTE } from '$lib/tokens.js'
   import { CTA_HEIGHT } from './layout.js'
   import NavLink from './nav-link.svelte'
-  import { NAV_GLASS, NAV_MARGIN, clamp01, navIcon, navLinks, stepOsc, still, type Osc } from './nav-parts.js'
+  import { NAV_GLASS, NAV_MARGIN, NAV_OVER_COLOR, clamp01, navIcon, navLinks, stepOsc, still, type Osc } from './nav-parts.js'
   import PrismCta from './prism-cta.svelte'
 
   interface Props {
@@ -28,10 +28,15 @@
      * showcase: «Agendar reunión»). Si no entra en `width`, no se muestra.
      */
     cta?: Link
+    /**
+     * Detrás de la navbar hay color (la portada de un caso): el vidrio va casi
+     * de papel, para que no se tiña y los links se lean igual. @default false
+     */
+    overColor?: boolean
     onnavigate: (href: string) => void
   }
 
-  let { width, viewportHeight, compact, logo = 1, focusedHref, activeHref, cta, onnavigate }: Props = $props()
+  let { width, viewportHeight, compact, logo = 1, focusedHref, activeHref, cta, overColor = false, onnavigate }: Props = $props()
 
   const { onPointerEnter, onPointerLeave } = useCursor()
 
@@ -158,6 +163,8 @@
     },
     { running: () => dropMoving },
   )
+
+  const glass = $derived(overColor ? { ...NAV_GLASS, ...NAV_OVER_COLOR } : NAV_GLASS)
 
   /** Dónde va cada cosa: la pastilla, la burbuja con el logo y los items. */
   const layout = $derived.by(() => {
@@ -339,7 +346,7 @@
   Sin los anchos medidos la pastilla no sabe cuánto mide: aparece con el texto.
 -->
 {#if measured}
-  <Glass {...NAV_GLASS} width={pillWidth} height={HEIGHT} radius={HEIGHT / 2} x={layout.barX} {y}
+  <Glass {...glass} width={pillWidth} height={HEIGHT} radius={HEIGHT / 2} x={layout.barX} {y}
     z={10}
     wobble={barWobble > 0.002 ? { amplitude: barWobble, frequency: 0.6, phase: dropPhase } : null}
     onclick={stop}
@@ -347,7 +354,7 @@
   />
   {#if layout.bubble}
     <!-- La burbuja del logo, del mismo vidrio que la barra. -->
-    <Glass {...NAV_GLASS} width={layout.bubble.size} height={layout.bubble.size} radius={layout.bubble.size / 2} x={layout.bubble.x} {y}
+    <Glass {...glass} width={layout.bubble.size} height={layout.bubble.size} radius={layout.bubble.size / 2} x={layout.bubble.x} {y}
       z={10}
       wobble={bubbleWobble > 0.002 ? { amplitude: bubbleWobble, frequency: 0.6, phase: dropPhase + 1.7 } : null}
       onclick={(e: { stopPropagation: () => void }) => {
@@ -380,7 +387,11 @@
     x={lensX}
     {y}
     z={11}
-    onclick={stop}
+    onclick={(e: { stopPropagation: () => void }) => {
+      // El lente tapa el link activo: el click es para él (en un caso, Showcase vuelve a la fila).
+      stop(e)
+      if (active) choose(active)
+    }}
     onpointermove={stop}
   />
 {/if}

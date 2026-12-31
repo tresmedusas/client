@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 45" width="270" height="135" fill="#571306">
+  <g transform="translate(0 .25) scale(.125) translate(-140 -321)">
+      <path
+        fill-rule="evenodd"
+        d="M503 322H628C697 322 734 362 734 428C734 460 717 481 689 489C718 496 734 512 734 537V671H677V532H529V671H503Z M529 373V483H622A55 55 0 0 0 622 373Z"
+      />
+      <path
+        fill-rule="evenodd"
+        transform="translate(998 0) scale(-1 1)"
+        d="M503 322H628C697 322 734 362 734 428C734 460 717 481 689 489C718 496 734 512 734 537V671H677V532H529V671H503Z M529 373V483H622A55 55 0 0 0 622 373Z"
+      />
+      <circle cx="179.5" cy="638" r="38" />
+      <circle cx="819.5" cy="638" r="38" />
+  </g>
+</svg>

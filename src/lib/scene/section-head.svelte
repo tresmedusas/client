@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Section } from '$lib/content.js'
+  import { PARAGRAPH_TAIL_MIN, bindTail } from '$lib/line-breaks.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
   import { ENTRANCE_LOOK as ENTER, headTimeline } from './entrance.js'
   import { useEntrance } from './entrance.svelte.js'
@@ -18,6 +19,13 @@
     align?: 'start' | 'center'
     /** Ancho máximo del título, si tiene que dejar lugar (al botón de volver de la página de un caso). */
     titleMaxWidth?: number
+    /**
+     * Sobre una superficie de color (la portada de un caso): los dos tonos del
+     * título. La intro va entera en `ink`: el apagado no contrasta en un texto chico.
+     */
+    tone?: { ink: string; muted: string }
+    /** El título reparte sus líneas parejas y la intro no deja una palabra sola al final. @default false */
+    balance?: boolean
     /** Fundido del encabezado entero. @default 1 */
     opacity?: number
     /** Alto del encabezado (etiqueta, título e intro) cuando está medido. */
@@ -26,7 +34,7 @@
     ontitle?: (title: { width: number; top: number; line: number }) => void
   }
 
-  let { section, width, compact, size = 'section', align = 'start', titleMaxWidth = Infinity, opacity = 1, onmeasure, ontitle }: Props = $props()
+  let { section, width, compact, size = 'section', align = 'start', titleMaxWidth = Infinity, tone, balance = false, opacity = 1, onmeasure, ontitle }: Props = $props()
 
   const LABEL_SIZE = 13
   const LABEL_GAP = 18
@@ -71,7 +79,7 @@
   <MeasuredText
     text={section.label.toUpperCase()}
     fontSize={LABEL_SIZE}
-    color={PALETTE.brandInk}
+    color={tone ? tone.ink : PALETTE.brandInk}
     font={FONT.bold}
     letterSpacing={1.6}
     lineHeight={1.2}
@@ -94,6 +102,8 @@
   y={titleY}
   alignment={centered ? 'center' : 'left'}
   {opacity}
+  {tone}
+  {balance}
   enter={wordIn}
   onmeasure={(w, h) => {
     titleWidth = w
@@ -102,7 +112,8 @@
 />
 {#if section.intro}
   <LeadInText
-    text={section.intro}
+    text={balance ? bindTail(section.intro, PARAGRAPH_TAIL_MIN) : section.intro}
+    tone={tone ? { ink: tone.ink, muted: tone.ink } : undefined}
     fontSize={introSize}
     lineHeight={1.55}
     maxWidth={Math.min(width, 640)}

@@ -8,6 +8,7 @@
  */
 
 import { bandHeight, type WarpLook } from './edge-warp.js'
+import { compactCardHeight } from './case-card.js'
 import { ASPECT as FIGURE_ASPECT } from './figures/hero.js'
 import { HERO_LOOK, type HeroLook } from './hero-look.js'
 
@@ -57,8 +58,8 @@ export const CTA_GAP = 12
 
 export const isCompact = (vw: number) => vw < COMPACT_BELOW
 
-/** Margen lateral de la columna: 16 px en un teléfono, 40 px en escritorio. */
-export const gutter = (vw: number) => (isCompact(vw) ? 16 : 40)
+/** Margen lateral de la columna: 24 px en un teléfono (pedido del usuario, 2026-12-31; antes 16), 40 px en escritorio. */
+export const gutter = (vw: number) => (isCompact(vw) ? 24 : 40)
 
 /** Ancho de la columna de contenido para una ventana de `vw`. */
 export function columnWidth(vw: number): number {
@@ -227,13 +228,30 @@ export function flow(
 }
 
 /**
+ * El ancho más angosto en el que `widths` ocupa las mismas filas que en
+ * `maxWidth`: las líneas de un título quedan parejas, sin una palabra sola al
+ * final (el `text-wrap: balance` de la capa semántica).
+ */
+export function balancedWidth(widths: readonly number[], maxWidth: number, gap: number): number {
+  const { rows } = flow(widths, maxWidth, gap)
+  if (rows <= 1) return maxWidth
+  let low = Math.min(maxWidth, Math.max(...widths))
+  let high = maxWidth
+  while (high - low > 1) {
+    const mid = (low + high) / 2
+    if (flow(widths, mid, gap).rows > rows) low = mid
+    else high = mid
+  }
+  return high
+}
+
+/**
  * Tamaño de las cards del showcase (pedido del usuario, 2026-11-25: más
  * anchas). Se ajusta con el banco de pruebas (`src/lib/lab/`).
  */
 export interface CaseLook {
-  /** Proporción ancho / alto en escritorio (1.5 = 3:2) y en un teléfono. */
+  /** Proporción ancho / alto de la card entera, con su marco, en escritorio. En un teléfono sale de la captura (`compactCardHeight`). */
   aspect: number
-  compactAspect: number
   /** Ancho máximo en escritorio (px), y como mucho esta fracción de la ventana. */
   maxWidth: number
   maxFraction: number
@@ -249,7 +267,11 @@ export interface CaseLook {
 }
 
 /**
- * Apaisadas en escritorio (3:2); 4:5 en un teléfono. Al entrar arrancan al
+ * Apaisadas en escritorio; en un teléfono, el alto es el de la captura entera
+ * más el de la franja (2026-12-30; antes, 4:5 sin marco). La proporción es la de la card
+ * con su marco y su franja (`CASE_FRAME`): 1.38 en escritorio (antes, 3:2 sin
+ * marco) deja la previsualización en 16:10, la de las capturas (pedido del
+ * usuario, 2026-12-30). Al entrar arrancan al
  * 60 % del alto de la ventana (por debajo de la mitad, pedido del usuario,
  * 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la ventana
  * una vez que el título se fue (pedido del usuario, 2026-11-25), con tope en
@@ -257,16 +279,18 @@ export interface CaseLook {
  * (2026-11-25; ancho y arranque, 2026-12-02).
  */
 export const CASE_LOOK: CaseLook = {
-  aspect: 1.5,
-  compactAspect: 0.8,
+  aspect: 1.38,
   maxWidth: 860,
   maxFraction: 0.9,
-  compactFraction: 0.84,
+  compactFraction: 0.8,
   gap: 94,
   compactGap: 16,
   start: 0.6,
   magnify: 1.25,
 }
+
+/** Aire entre la card centrada y las franjas de los costados (px). */
+export const bandAir = (compact: boolean) => (compact ? 10 : 12)
 
 /**
  * Tamaño de la card de un caso del showcase, que pasan en fila de izquierda a
@@ -283,11 +307,12 @@ export function caseCard(
   band = 0,
   look: CaseLook = CASE_LOOK,
 ): { width: number; height: number } {
-  const aspect = compact ? look.compactAspect : look.aspect
-  const clear = viewportWidth - 2 * (band + 12)
+  const clear = viewportWidth - 2 * (band + bandAir(compact))
   const maxWidth = Math.min(clear, compact ? viewportWidth * look.compactFraction : Math.min(look.maxWidth, viewportWidth * look.maxFraction))
-  const height = Math.round(Math.max(120, Math.min(available, maxWidth / aspect)))
-  return { width: Math.round(height * aspect), height }
+  // En un teléfono manda el ancho: el alto sale de la captura.
+  if (compact) return { width: Math.round(maxWidth), height: compactCardHeight(Math.round(maxWidth), available) }
+  const height = Math.round(Math.max(120, Math.min(available, maxWidth / look.aspect)))
+  return { width: Math.round(height * look.aspect), height }
 }
 
 /**
@@ -301,7 +326,9 @@ export function caseCard(
 export function showcaseBand(look: WarpLook, cases: CaseLook, viewportWidth: number, viewportHeight: number, compact: boolean): number {
   const max = bandHeight(look, viewportWidth, compact)
   const card = caseCard(viewportWidth, viewportHeight - NAV_SPACE - SCENE_BOTTOM, compact, 0, cases)
-  const room = (viewportWidth - card.width) / 2 - 12
+  const room = (viewportWidth - card.width) / 2 - bandAir(compact)
+  // En un teléfono las franjas ceden: con su mínimo, la card quedaba en menos de dos tercios de la ventana.
+  if (compact) return Math.round(Math.max(0, Math.min(max, room)))
   return Math.round(Math.max(0, Math.min(look.minHeight, max), Math.min(max, room)))
 }
 

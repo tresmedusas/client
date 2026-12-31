@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { caseCardLayout } from './case-card.js'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { bandAir, balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { PHONE_FILE } from './phone.js'
 
 describe('columnWidth', () => {
-  it('deja 16 px de margen en un teléfono', () => {
-    expect(columnWidth(375)).toBe(343)
+  it('deja 24 px de margen en un teléfono', () => {
+    expect(columnWidth(375)).toBe(327)
   })
 
   it('no pasa del máximo en una pantalla ancha', () => {
@@ -126,24 +128,46 @@ describe('footerTop', () => {
   })
 })
 
+describe('balancedWidth', () => {
+  it('reparte las líneas parejas sin sumar filas', () => {
+    // Cuatro palabras de 100 con 10 de espacio: en 330 caben tres y sobra una.
+    const words = [100, 100, 100, 100]
+    const width = balancedWidth(words, 330, 10)
+    expect(flow(words, 330, 10).row).toEqual([0, 0, 0, 1])
+    expect(flow(words, width, 10).row).toEqual([0, 0, 1, 1])
+  })
+
+  it('en una sola línea, el ancho no cambia', () => {
+    expect(balancedWidth([100, 100], 330, 10)).toBe(330)
+  })
+})
+
 describe('caseCard', () => {
-  it('en escritorio, apaisada (3:2) y tan alta como entre', () => {
-    expect(caseCard(1280, 500, false)).toEqual({ width: 750, height: 500 })
+  it('en escritorio, apaisada y tan alta como entre', () => {
+    expect(caseCard(1280, 500, false)).toEqual({ width: 690, height: 500 })
     expect(CASE_LOOK.aspect).toBeGreaterThan(1)
   })
 
   it('no pasa del ancho máximo ni de su fracción de la ventana', () => {
     expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(CASE_LOOK.maxWidth)
-    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 540 })
+    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 587 })
   })
 
-  it('en un teléfono, 4:5 y hasta el 84 % de la ventana', () => {
-    expect(caseCard(375, 2000, true)).toEqual({ width: 315, height: 394 })
+  it('en un teléfono, el 80 % de la ventana, con la captura entera y sin estirarse', () => {
+    for (const [vw, available] of [[375, 2000], [390, 520], [390, 360], [320, 100]] as const) {
+      const card = caseCard(vw, available, true)
+      expect(card.width).toBe(Math.round(vw * 0.8))
+      const { media } = caseCardLayout(card.width, card.height, 1, true)
+      expect(media.width / media.height).toBeGreaterThan(PHONE_FILE.square - 0.01)
+      expect(media.width / media.height).toBeLessThan(1.41)
+    }
+    expect(caseCard(390, 900, true)).toEqual(caseCard(390, 500, true))
+    expect(caseCard(390, 350, true).height).toBe(350)
   })
 
   it('la card centrada queda afuera de las franjas de los costados', () => {
-    expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + 12))
-    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + 12))
+    expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + bandAir(true)))
+    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + bandAir(false)))
   })
 
   it('nunca menos de 120 px de alto', () => {
@@ -171,7 +195,13 @@ describe('showcaseBand', () => {
 
   it('nunca menos del mínimo: ahí la card se achica', () => {
     expect(band(960, 768)).toBe(SHOWCASE_WARP.minHeight)
-    expect(band(375, 812, true)).toBe(SHOWCASE_WARP.minHeight)
+  })
+
+  it('en un teléfono ceden ellas: la card conserva su ancho', () => {
+    for (const [vw, vh] of [[375, 812], [390, 664], [320, 568]] as const) {
+      expect(band(vw, vh, true)).toBeGreaterThan(20)
+      expect(caseCard(vw, vh, true, band(vw, vh, true)).width).toBeGreaterThanOrEqual(Math.floor(vw * 0.8) - 1)
+    }
   })
 })
 

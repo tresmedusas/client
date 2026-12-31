@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABOUT, CASE_SCENES, CONTACT_SECTION, HOME_SCENES, caseHref, caseOf, caseSection, HOW_WORK, pageOf, scenesOf, SHOWCASE, SHOWCASE_SCENES, TERMS_SCENES, type Section } from './content.js'
+import { ABOUT, CASE_PAGE, CASE_SCENES, CONTACT_SECTION, HOME_SCENES, caseHref, caseIndex, caseOf, caseSection, HOW_WORK, pageOf, scenesOf, SHOWCASE, SHOWCASE_SCENES, TERMS_SCENES, type Section } from './content.js'
 import { headlineParts } from './inline-headline.js'
 import { leadIn } from './lead-in.js'
 
@@ -29,6 +29,13 @@ describe('scenesOf', () => {
   })
 })
 
+describe('CASE_SCENES', () => {
+  it('termina en el cierre y no repite anclas', () => {
+    expect(CASE_SCENES.at(-1)).toBe(CASE_PAGE.closing.section.id)
+    expect(new Set(CASE_SCENES).size).toBe(CASE_SCENES.length)
+  })
+})
+
 describe('encabezados de sección', () => {
   const sections: Section[] = [HOW_WORK.section, ABOUT.section, CONTACT_SECTION.section, SHOWCASE.section, SHOWCASE.closing.section]
 
@@ -41,16 +48,25 @@ describe('encabezados de sección', () => {
     }
   })
 
-  it('la página de un caso: el nombre como título (entero destacado) y el contexto con lead-in', () => {
+  it('la página de un caso: titular inline en dos tonos y una sola línea, sin etiqueta', () => {
     for (const project of SHOWCASE.projects) {
       const section = caseSection(project)
       expect(section.label).toBeUndefined()
-      expect(headlineParts(section.title).every((p) => p.accent || p.text.trim() === '')).toBe(true)
-      expect(leadIn(section.intro!).lead).not.toBe('')
+      const parts = headlineParts(section.title)
+      expect(parts.some((p) => p.accent), section.title).toBe(true)
+      expect(parts.some((p) => !p.accent && p.text.trim() !== ''), section.title).toBe(true)
+      // Una sola oración, sin lead-in: va en un solo tono sobre el color.
+      expect(leadIn(section.intro!).lead).toBe('')
     }
   })
 
   it('los pasos de Cómo trabajamos destacan una parte del título', () => {
     for (const step of HOW_WORK.steps) expect(step.title, step.title).toMatch(/\*\*.+\*\*/)
+  })
+})
+
+describe('casos de éxito', () => {
+  it('caseIndex da el lugar del caso en la fila, la misma en la home y en el showcase', () => {
+    SHOWCASE.projects.forEach((project, i) => expect(caseIndex(project)).toBe(i))
   })
 })

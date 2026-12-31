@@ -4,6 +4,7 @@
   import { Color, SRGBColorSpace, ShaderMaterial, TextureLoader, Vector2, type Texture } from 'three'
   import vertexShader from './quad.vert.glsl'
   import fragmentShader from './preview.frag.glsl'
+  import { forScreen } from './phone.js'
 
   /**
    * Una imagen encajada en un rectángulo redondeado, como `object-fit`: la
@@ -33,9 +34,14 @@
     x?: number
     y?: number
     z?: number
+    /**
+     * Al desmontarse, la textura suelta la memoria de la GPU: para una imagen
+     * que nadie más dibuja. Queda en el cache: si vuelve, se sube de nuevo. @default false
+     */
+    release?: boolean
   }
 
-  let { src, width, height, fit = 'cover', align = 'center', background, padding = 0.18, radius = 0, zoom = 1, focusX = 0, focusY = 0, opacity = 1, x = 0, y = 0, z = 0 }: Props = $props()
+  let { src, width, height, fit = 'cover', align = 'center', background, padding = 0.18, radius = 0, zoom = 1, focusX = 0, focusY = 0, opacity = 1, x = 0, y = 0, z = 0, release = false }: Props = $props()
 
   const { invalidate } = useThrelte()
   const loader = useLoader(TextureLoader)
@@ -56,21 +62,26 @@
   }
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false })
 
-  // La textura sale del cache de useLoader (compartida por URL): no se dispone acá.
+  // La textura sale del cache de useLoader (compartida por URL): solo se suelta con `release`.
   $effect(() => {
-    const store = loader.load(src, {
+    const file = forScreen(src)
+    const store = loader.load(file, {
       transform: (texture) => {
         texture.colorSpace = SRGBColorSpace
         texture.needsUpdate = true
         return texture
       },
     })
-    return store.subscribe((texture) => {
+    const unsubscribe = store.subscribe((texture) => {
       uniforms.u_texture.value = texture ?? null
       const image = texture?.image as { width?: number; height?: number } | undefined
       uniforms.u_imageAspect.value = image?.width && image.height ? image.width / image.height : 0
       if (texture) invalidate()
     })
+    return () => {
+      unsubscribe()
+      if (release) uniforms.u_texture.value?.dispose()
+    }
   })
 
   $effect(() => {

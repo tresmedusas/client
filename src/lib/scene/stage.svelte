@@ -2,14 +2,15 @@
   import { untrack } from 'svelte'
   import { EssentiaRoot } from 'essentia-core'
   import { afterNavigate, goto, replaceState } from '$app/navigation'
-  import { CASE_PAGE, NAV, SHOWCASE, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
+  import { CASE_PAGE, NAV, caseIndex, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
   import { PALETTE } from '$lib/tokens.js'
   import { Deck } from './deck.svelte.js'
   import { sceneIndex } from './deck-logic.js'
   import SiteScene from './site-scene.svelte'
   import { NO_INSETS, drawsBehindBars, windowInsets, type WindowInsets } from './window-insets.js'
-  import { CASE_TRANSITION, type ScreenRect } from './case-transition.js'
+  import { CASE_TRANSITION, nearWindow, type ScreenRect } from './case-transition.js'
   import { CaseTransition } from './case-transition.svelte.js'
+  import { isPhone } from './phone.js'
   import PrismLabPanel from '$lib/lab/prism-lab-panel.svelte'
   import WarpLabPanel from '$lib/lab/warp-lab-panel.svelte'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
@@ -36,7 +37,7 @@
   untrack(() => deck.reset(scenes.length, Math.max(0, sceneIndex(scenes, location.hash))))
 
   let focusedHref = $state<string | null>(null)
-  /** Al volver de un caso al showcase o a la home: el lugar de ese caso en la fila, para arrancar en su card. */
+  /** Al volver de un caso al showcase o a la home: el lugar de ese caso en sus cards, para arrancar en la suya. */
   let returnCase = $state<number | null>(null)
   /** El foco está en la navbar (el `header` de la capa semántica): un link del contenido con el mismo href no lleva el anillo, y al revés. */
   let focusInNav = $state(false)
@@ -55,15 +56,16 @@
    * píxeles que 2, el tope de Essentia, a cambio de algo de nitidez.
    */
   const PHONE_MAX_DPR = 1.5
-  // Por el lado corto de la pantalla: girar el teléfono no cambia la resolución.
-  const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
-  const maxDpr = phone ? PHONE_MAX_DPR : undefined
+  const maxDpr = isPhone() ? PHONE_MAX_DPR : undefined
 
   // ── Movimiento ─────────────────────────────────────────────────
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   let reducedMotion = $state(reduced.matches)
   let pageVisible = $state(document.visibilityState === 'visible')
   const motion = $derived(!reducedMotion && pageVisible)
+
+  /** El visitante pidió ahorrar datos (Chrome en Android): los casos quedan en su imagen. */
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
 
   // Con movimiento reducido, la rueda, el arrastre y las teclas cambian de
   // escena sin transición.
@@ -126,7 +128,7 @@
       // Otra página: arranca quieta en su escena; del caso al showcase o a la
       // home, en la card del caso.
       const left = caseOf(path)
-      returnCase = left && pageOf(next) !== 'case' ? SHOWCASE.projects.indexOf(left) : null
+      returnCase = left && pageOf(next) !== 'case' ? caseIndex(left) : null
       path = next
       transition.placed = null
       deck.reset(scenesOf(next).length, Math.max(0, sceneIndex(scenesOf(next), location.hash)))
@@ -192,14 +194,14 @@
       }
       const from = transition.placed
       if (project && from) {
-        transition.start('open', target, () => void goto(next), { project, index: SHOWCASE.projects.indexOf(project), from })
+        transition.start('open', target, () => void goto(next), { project, index: caseIndex(project), from: nearWindow(from, window.innerHeight) })
         return
       }
     }
     void goto(next)
   }
 
-  /** Click en una card del showcase: la transición y, a mitad de ella, la página del caso. */
+  /** Click en una card del showcase o de la home: la transición y, a mitad de ella, la página del caso. */
   function onOpenCase(project: Project, index: number, href: string, from: ScreenRect) {
     if (deck.dragged || transition.active) return
     if (reducedMotion) {
@@ -242,6 +244,13 @@
     if (transition.active) return
     // deltaMode 1 = líneas, 2 = páginas (algunos mouse y Firefox).
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1
+    // Con la fila de casos de la home en pantalla, ella decide de quién es cada gesto.
+    if (deck.side?.active) {
+      // Mayúsculas y la rueda es de costado: algunos navegadores ya la mandan así.
+      const sideways = e.shiftKey && e.deltaX === 0
+      deck.wheel(deck.side.wheel((sideways ? e.deltaY : e.deltaX) * unit, sideways ? 0 : e.deltaY * unit, e.timeStamp), e.timeStamp)
+      return
+    }
     // Un trackpad de costado no cambia de escena, salvo donde los casos pasan en fila.
     if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
       if (deck.swipeX) deck.wheel(e.deltaX * unit, e.timeStamp)
@@ -258,10 +267,14 @@
   function onKeyDown(e: KeyboardEvent) {
     const target = e.target as Element
     if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON') return
+    // El espacio abre y cierra una pregunta de un caso (`<details>`), no scrollea.
+    if (e.key === ' ' && target.tagName === 'SUMMARY') return
     if (transition.active) return
     const pageStep = window.innerHeight * 0.8
     const steps: Record<string, number> = { ArrowDown: 80, ArrowUp: -80, PageDown: pageStep, PageUp: -pageStep, ' ': pageStep }
     if (e.key === 'Home') deck.goTo(0)
+    // Una página de una sola escena (un caso, el showcase) termina con su scroll interno.
+    else if (e.key === 'End' && deck.count === 1) deck.step(deck.remaining)
     else if (e.key === 'End') deck.goTo(deck.count - 1)
     else if (e.key in steps) deck.step(e.shiftKey && e.key === ' ' ? -pageStep : (steps[e.key] as number))
     else return
@@ -291,6 +304,7 @@
       {transition}
       {returnCase}
       {motion}
+      videos={motion && !saveData}
       {focusedHref}
       {focusInNav}
       {activeHref}

@@ -86,9 +86,11 @@ export interface KitStyle {
   dark?: boolean
   /** El acento de la figura es un sólido `deep` (en lugar de solo un trazo destacado). @default false */
   solid?: boolean
+  /** El color de un cliente, para la pieza que es el problema (`accentBox`). @default `deep` */
+  accent?: string
 }
 
-interface BoxOptions {
+export interface BoxOptions {
   line?: LineMaterial
   top?: Material
   side?: Material
@@ -110,6 +112,8 @@ export class Kit {
   readonly side: MeshBasicMaterial
   readonly front: MeshBasicMaterial
   readonly deep: MeshBasicMaterial
+  /** La pieza que es el problema: un sólido `deep` o, en un caso, del color de su cliente. */
+  readonly accentBox: BoxOptions
   /** El acento es un sólido `deep`. */
   readonly solid: boolean
   /** Sobre una placa oscura. */
@@ -118,7 +122,7 @@ export class Kit {
   readonly mix: (a: number) => Color
   private readonly disposables: { dispose(): void }[] = []
 
-  constructor({ ink = 1, stroke = FIGURE.strokeOpacity, dark = false, solid = false }: KitStyle = {}) {
+  constructor({ ink = 1, stroke = FIGURE.strokeOpacity, dark = false, solid = false, accent }: KitStyle = {}) {
     this.solid = solid
     this.dark = dark
     // Sobre la placa oscura la tinta es la luz: el blanco mezclado con `brandDeep`.
@@ -131,6 +135,34 @@ export class Kit {
     this.front = this.face(this.mix(dark ? 0.06 * ink : 0.09 * ink))
     // El acento: oscuro sobre el papel, luz sobre la placa oscura.
     this.deep = this.face(new Color(dark ? PALETTE.brand : PALETTE.brandDeep))
+    this.accentBox = accent ? this.tinted(new Color(accent)) : this.solidBox(this.deep)
+  }
+
+  /** Un volumen `deep`: todas las caras iguales, la de arriba apenas más clara, y los bordes de luz. */
+  private solidBox(deep: MeshBasicMaterial): BoxOptions {
+    return {
+      line: this.line(FIGURE.strokeWidth, deep.color.clone().lerp(this.top.color, 0.3)),
+      top: this.face(deep.color.clone().lerp(this.top.color, 0.02)),
+      side: deep,
+      front: deep,
+    }
+  }
+
+  /**
+   * Un volumen de un color: la luz viene de arriba y el frente es la cara más
+   * oscura, como en los demás. Los bordes se separan de las caras: de tinta
+   * sobre un color claro (un amarillo) y de luz sobre uno oscuro (un azul).
+   */
+  private tinted(color: Color): BoxOptions {
+    const paper = new Color(PALETTE.paper)
+    const ink = new Color(PALETTE.ink)
+    const light = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b > 0.18
+    return {
+      line: this.line(FIGURE.strokeWidth, color.clone().lerp(light ? ink : paper, light ? 0.55 : 0.4)),
+      top: this.face(color.clone().lerp(paper, light ? 0.1 : 0.06)),
+      side: this.face(color.clone()),
+      front: this.face(color.clone().lerp(ink, 0.22)),
+    }
   }
 
   private track<T extends { dispose(): void }>(item: T): T {

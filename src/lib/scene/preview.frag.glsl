@@ -46,8 +46,10 @@ void main() {
     vec2 center = vec2(0.0, u_top > 0.5 ? (u_size.y - image.y) * 0.5 : 0.0);
     if (u_contain > 0.5 && u_top > 0.5) center.y -= u_padding * min(u_size.x, u_size.y);
     vec2 uv = (q - center) / image + 0.5;
+    // Se lee antes de la condición: adentro, las derivadas del borde no valen y la
+    // GPU elige el mipmap más chico, que se ve como una línea del color promedio.
+    vec4 tex = texture2D(u_texture, clamp(uv, 0.0, 1.0));
     if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) {
-      vec4 tex = texture2D(u_texture, uv);
       color = vec4(mix(color.rgb, tex.rgb, tex.a), 1.0);
     }
   }
