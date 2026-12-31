@@ -7,6 +7,7 @@
   import { caseOrigin } from '$lib/case-origin.svelte.js'
   import { caseToneCss } from '$lib/tokens.js'
   import type { PageProps } from './$types'
+  import { SMALL_SCREEN, forScreen } from '$lib/scene/phone.js'
 
   let { data }: PageProps = $props()
 
@@ -35,14 +36,17 @@
     <h1 id="{section.id}-title"><InlineHeadline text={section.title} /></h1>
     <p class="lead">{section.intro}</p>
     <div class="media">
-      <img
-        src={preview.src}
-        alt={preview.alt}
-        class:contain={preview.fit === 'contain'}
-        class:top={preview.align === 'top'}
-        class:deep={preview.background === 'deep'}
-        class:client={preview.background === 'client'}
-      />
+      <picture>
+        <source media={SMALL_SCREEN} srcset={forScreen(preview.src, true)} />
+        <img
+          src={preview.src}
+          alt={preview.alt}
+          class:contain={preview.fit === 'contain'}
+          class:top={preview.align === 'top'}
+          class:deep={preview.background === 'deep'}
+          class:client={preview.background === 'client'}
+        />
+      </picture>
     </div>
   </div>
 </section>

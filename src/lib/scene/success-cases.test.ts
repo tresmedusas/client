@@ -1,167 +1,72 @@
 import { describe, expect, it } from 'vitest'
-import { CASES_LOOK, PAN_MARGIN, casesWall, cellAt, cellCenter, glassOf, lensSettled, panRange, restLens, stepLens } from './success-cases.js'
+import { CTA_HEIGHT, NAV_SPACE, SCENE_BOTTOM } from './layout.js'
+import { CASES_LOOK, NO_LENS, casesLayout, glassSize, lensSettled, stepLens, type Lens } from './success-cases.js'
 
-/**
- * Un look fijo para los tests, que no cambia con lo que se ajusta en el banco:
- * 2 × 2 en 3:2, 1080 px de ancho máximo y sin ancho mínimo por card.
- */
-const GRID = { ...CASES_LOOK, columns: 2, aspect: 1.5, maxWidth: 1080, widthFraction: 0.9, gap: 20, minCardWidth: 0, magnify: 1.32 }
-/** El mismo, con 600 px de ancho mínimo por card. */
-const MIN = { ...GRID, minCardWidth: 600 }
-
-describe('casesWall', () => {
-  it('en escritorio, 2 × 2 cards apaisadas (3:2) del ancho máximo si entran', () => {
-    const wall = casesWall(1920, 2000, false, 4, GRID)
-    expect(wall.columns).toBe(2)
-    expect(wall.rows).toBe(2)
-    expect(wall.width).toBe(GRID.maxWidth)
-    expect(wall.cardWidth / wall.cardHeight).toBeCloseTo(GRID.aspect)
+describe('casesLayout', () => {
+  it('en escritorio, el título, la card y el botón llenan justo la ventana', () => {
+    const { card, ctaTop, height } = casesLayout(1456, 900, 52, false, 150)
+    expect(height).toBeLessThanOrEqual(900 - NAV_SPACE - SCENE_BOTTOM)
+    expect(height).toBeGreaterThan(900 - NAV_SPACE - SCENE_BOTTOM - 2)
+    expect(ctaTop + CTA_HEIGHT).toBe(height)
+    expect(card.height).toBeGreaterThan(580)
   })
 
-  it('no pasa de su fracción de la ventana', () => {
-    expect(casesWall(1000, 2000, false, 4, GRID).width).toBeCloseTo(1000 * GRID.widthFraction)
+  it('en una ventana baja, la card se achica y todo sigue entrando', () => {
+    expect(casesLayout(1280, 720, 52, false, 150).height).toBeLessThanOrEqual(720 - NAV_SPACE - SCENE_BOTTOM)
   })
 
-  it('cada card mide por lo menos su ancho mínimo (600 px), aunque desborden la ventana', () => {
-    const wall = casesWall(1024, 2000, false, 4, MIN)
-    expect(wall.cardWidth).toBe(600)
-    expect(wall.width).toBe(2 * 600 + 20)
+  it('no pasa del ancho máximo del showcase', () => {
+    expect(casesLayout(2560, 1440, 52, false, 150).card.width).toBeLessThanOrEqual(860)
   })
 
-  it('si no entran en el alto, bajan de alto y el ancho queda', () => {
-    const wall = casesWall(1920, 420, false, 4, GRID)
-    expect(wall.width).toBe(GRID.maxWidth)
-    expect(wall.height).toBeCloseTo(420)
-    expect(wall.cardWidth / wall.cardHeight).toBeGreaterThan(GRID.aspect)
+  it('por debajo del alto mínimo, la escena scrollea adentro', () => {
+    expect(casesLayout(1280, 460, 52, false, 150).card.height).toBe(CASES_LOOK.minHeight)
   })
 
-  it('sin fitHeight, la proporción queda aunque no entren en el alto', () => {
-    const wall = casesWall(1920, 420, false, 4, { ...GRID, fitHeight: 0 })
-    expect(wall.cardWidth / wall.cardHeight).toBeCloseTo(GRID.aspect)
-    expect(wall.height).toBeGreaterThan(420)
-  })
-
-  it('no bajan del alto mínimo: ahí la escena scrollea adentro', () => {
-    expect(casesWall(1920, 100, false, 4, GRID).cardHeight).toBe(GRID.minHeight)
-  })
-
-  it('la proporción no cambia el ancho', () => {
-    const wide = casesWall(1920, 2000, false, 4, { ...GRID, aspect: 2.4 })
-    expect(wide.width).toBe(GRID.maxWidth)
-    expect(wide.cardHeight).toBeCloseTo(wide.cardWidth / 2.4)
-  })
-
-  it('en un teléfono, el ancho mínimo propio', () => {
-    expect(casesWall(390, 300, true, 4, { ...CASES_LOOK, compactMinCardWidth: 500 }).width).toBe(500)
-  })
-
-  it('en un teléfono, una columna del ancho de la ventana, sin achicarse', () => {
-    const wall = casesWall(390, 300, true, 4)
-    expect(wall.columns).toBe(1)
-    expect(wall.rows).toBe(4)
-    expect(wall.cardWidth).toBeCloseTo(390 * CASES_LOOK.compactFraction)
-    expect(wall.height).toBeGreaterThan(300)
-  })
-
-  it('acepta otro look (el del banco de pruebas): cuatro en fila', () => {
-    const wall = casesWall(1920, 2000, false, 4, ROW)
-    expect(wall.rows).toBe(1)
-    expect(wall.cardWidth).toBe((GRID.maxWidth - 3 * GRID.gap) / 4)
-  })
-})
-
-describe('panRange', () => {
-  it('0 si las cards entran en la ventana', () => {
-    expect(panRange(casesWall(1920, 2000, false, 4, GRID), 1920)).toBe(0)
-  })
-
-  it('si desbordan, hasta ver cada punta con su margen', () => {
-    const wall = casesWall(1024, 2000, false, 4, MIN)
-    expect(panRange(wall, 1024)).toBe((wall.width - (1024 - 2 * PAN_MARGIN)) / 2)
-  })
-})
-
-/** Cuatro en fila de 255 px de ancho (1080 de ancho máximo, 20 de separación). */
-const ROW = { ...GRID, columns: 4 }
-
-describe('cellAt', () => {
-  const wall = casesWall(1920, 2000, false, 4, ROW)
-
-  it('encuentra la card bajo el puntero', () => {
-    expect(cellAt(wall, cellCenter(wall, 2), 4)).toBe(2)
-  })
-
-  it('reparte el espacio entre dos cards por la mitad', () => {
-    expect(cellAt(wall, { x: 255 + 9, y: 200 }, 4)).toBe(0)
-    expect(cellAt(wall, { x: 255 + 11, y: 200 }, 4)).toBe(1)
-  })
-
-  it('lo de afuera de la fila es de la card más cercana', () => {
-    expect(cellAt(wall, { x: -50, y: -50 }, 4)).toBe(0)
-    expect(cellAt(wall, { x: 5000, y: 200 }, 4)).toBe(3)
-  })
-
-  it('en 2 × 2 cuenta la fila', () => {
-    const grid = casesWall(1920, 2000, false, 4, GRID)
-    expect(cellAt(grid, cellCenter(grid, 3), 4)).toBe(3)
-    expect(cellAt(grid, cellCenter(grid, 2), 4)).toBe(2)
+  it('en un teléfono la card sale del ancho, aunque la ventana sea baja', () => {
+    const tall = casesLayout(390, 844, 67, true, 60)
+    expect(casesLayout(390, 500, 67, true, 60).card).toEqual(tall.card)
+    expect(casesLayout(390, 664, 67, true, 60).height).toBeLessThanOrEqual(664 - NAV_SPACE - SCENE_BOTTOM)
   })
 })
 
 describe('stepLens', () => {
-  const wall = casesWall(1920, 2000, false, 4, ROW)
-  const run = (lens: ReturnType<typeof restLens>, active: number, steps: number) => {
-    for (let i = 0; i < steps; i++) lens = stepLens(lens, wall, active, null, 1 / 60, true, ROW)
+  const media = { width: 800, height: 500 }
+  const run = (lens: Lens, pointer: { x: number; y: number } | null, steps = 240) => {
+    for (let i = 0; i < steps; i++) lens = stepLens(lens, media, pointer, 1 / 60, true)
     return lens
   }
 
-  it('sin card elegida no hay vidrio ni aumento', () => {
-    const lens = restLens(wall, -1, 4, ROW)
-    expect(lens.levels).toEqual([0, 0, 0, 0])
-    expect(lens.zooms).toEqual([1, 1, 1, 1])
+  it('con el puntero encima aparece y agranda hacia él', () => {
+    const lens = run(NO_LENS, { x: 200, y: 100 })
+    expect(lens.level).toBeCloseTo(1)
+    expect(lens.zoom).toBeCloseTo(CASES_LOOK.magnify)
+    expect(lens.focus).toEqual({ x: 200, y: 100 })
+    expect(lensSettled(lens, stepLens(lens, media, { x: 200, y: 100 }, 1 / 60, true))).toBe(true)
   })
 
-  it('en reposo el vidrio cubre la card con su margen y solo agranda esa', () => {
-    const lens = restLens(wall, 1, 4, ROW)
-    expect(glassOf(wall, lens, 1, 1, false, ROW).width).toBe(255 + 2 * GRID.pad)
-    expect(lens.zooms).toEqual([1, GRID.magnify, 1, 1])
+  it('con `pull`, se corre apenas hacia el puntero', () => {
+    expect(stepLens(NO_LENS, media, { x: 200, y: 100 }, 1 / 60, true, { ...CASES_LOOK, pull: 0.1 }).x).toBeCloseTo(20)
   })
 
-  it('no viaja: el vidrio de la card nueva aparece en su lugar y el de la anterior se va', () => {
-    const one = stepLens(restLens(wall, 0, 4, ROW), wall, 3, null, 1 / 60, true, ROW)
-    expect(one.x).toBeCloseTo(cellCenter(wall, 3).x)
-    expect(one.levels[3]).toBeGreaterThan(0)
-    expect(one.levels[0]).toBeLessThan(1)
-    const end = run(one, 3, 240)
-    expect(end.levels[3]).toBeCloseTo(1)
-    expect(end.levels[0]).toBeCloseTo(0)
-    expect(end.zooms[3]).toBeCloseTo(GRID.magnify)
-    expect(lensSettled(end, stepLens(end, wall, 3, null, 1 / 60, true, ROW))).toBe(true)
-  })
-
-  it('al salir el puntero (-1) se van el vidrio y el aumento, sin moverse', () => {
-    const from = restLens(wall, 2, 4, ROW)
-    const end = run(from, -1, 240)
-    expect(end.levels[2]).toBeCloseTo(0)
-    expect(end.zooms[2]).toBeCloseTo(1)
+  it('sin puntero se va, quieto donde estaba', () => {
+    const from = run(NO_LENS, { x: 200, y: 100 })
+    const end = run(from, null)
+    expect(end.level).toBeCloseTo(0)
+    expect(end.zoom).toBeCloseTo(1)
     expect(end.x).toBe(from.x)
   })
 
-  it('crece desde appearFrom mientras aparece', () => {
-    const lens = { ...restLens(wall, 1, 4, ROW), levels: [0, 0.5, 0, 0] }
-    expect(glassOf(wall, lens, 1, 1, false, ROW).width).toBeCloseTo((255 + 2 * GRID.pad) * (ROW.appearFrom + (1 - ROW.appearFrom) * 0.5))
-  })
-
-  it('se corre apenas hacia el puntero y agranda hacia él, sin salir de la card', () => {
-    const c = cellCenter(wall, 1)
-    const lens = stepLens(restLens(wall, 1, 4, ROW), wall, 1, { x: c.x + 1000, y: c.y }, 1 / 60, false, ROW)
-    expect(lens.x).toBeCloseTo(c.x + (wall.cardWidth / 2) * GRID.pull)
-    expect(lens.focus.x).toBe(c.x + wall.cardWidth / 2)
+  it('no sale de la captura aunque el puntero esté afuera', () => {
+    expect(stepLens(NO_LENS, media, { x: 5000, y: 0 }, 1 / 60, true).focus.x).toBe(400)
   })
 
   it('sin movimiento aparece de una vez', () => {
-    const lens = stepLens(restLens(wall, -1, 4, ROW), wall, 2, null, 1 / 60, false, ROW)
-    expect(lens.levels).toEqual([0, 0, 1, 0])
-    expect(lens.zooms).toEqual([1, 1, GRID.magnify, 1])
+    expect(stepLens(NO_LENS, media, { x: 0, y: 0 }, 1 / 60, false)).toMatchObject({ level: 1, zoom: CASES_LOOK.magnify })
+  })
+
+  it('crece desde appearFrom mientras aparece', () => {
+    expect(glassSize(800, 500, NO_LENS).width).toBeCloseTo((800 + 2 * CASES_LOOK.pad) * CASES_LOOK.appearFrom)
+    expect(glassSize(800, 500, { ...NO_LENS, level: 1 }).width).toBeCloseTo(800 + 2 * CASES_LOOK.pad)
   })
 })

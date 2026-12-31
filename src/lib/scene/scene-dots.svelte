@@ -17,10 +17,12 @@
     x: number
     /** La tinta de una marca según su y (px, desde el centro de la columna): sobre el color de un caso, la suya. @default la de `PALETTE` */
     inkAt?: (y: number) => string
+    /** Cuánto se ve la placa de papel detrás de las marcas (0 a 1): sobre las franjas de los casos de la home, que cambian de color con cada uno. @default 0 */
+    plate?: number
     onselect: (index: number) => void
   }
 
-  let { count, position, x, inkAt = () => PALETTE.ink, onselect }: Props = $props()
+  let { count, position, x, inkAt = () => PALETTE.ink, plate = 0, onselect }: Props = $props()
 
   const GAP = 22
   /** Ancho de la marca: lo bastante para que sus extremos se lean redondos. */
@@ -33,6 +35,9 @@
   const active = (i: number) => Math.max(0, 1 - Math.abs(position - i))
 </script>
 
+{#if plate > 0}
+  <Rect width={WIDTH + 12} height={(count - 1) * GAP + WIDTH + STRETCH + 12} radius={(WIDTH + 12) / 2} color={PALETTE.paper} opacity={0.85 * plate} {x} z={10.03} />
+{/if}
 {#each Array.from({ length: count }, (_, i) => i) as i (i)}
   {@const a = active(i)}
   {@const y = ((count - 1) / 2 - i) * GAP}

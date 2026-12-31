@@ -5,6 +5,7 @@
   import { CASE_FRAME, caseCardLayout } from './case-card.js'
   import CaseMark from './case-mark.svelte'
   import { hasVideo } from './case-video.js'
+  import { forScreen } from './phone.js'
   import MeasuredText from './measured-text.svelte'
   import Preview from './preview.svelte'
   import { testPreview } from '$lib/lab/warp-lab.js'
@@ -50,9 +51,11 @@
     focused?: boolean
     /** Click en la card: abre el caso. Sin él, la card no se puede clickear. */
     onopen?: () => void
+    /** El puntero (no un dedo) sobre la card: px desde su centro, la y hacia arriba; `null`, al salir. */
+    onpoint?: (point: { x: number; y: number } | null) => void
   }
 
-  let { project, index, cx, y, cardWidth, cardHeight, frame = 0, opacity = 1, compact = false, playing = false, zoom = 1, focusX = 0, focusY = 0, focused = false, onopen }: Props = $props()
+  let { project, index, cx, y, cardWidth, cardHeight, frame = 0, opacity = 1, compact = false, playing = false, zoom = 1, focusX = 0, focusY = 0, focused = false, onopen, onpoint }: Props = $props()
 
   const cy = $derived(y - cardHeight / 2)
   // En desarrollo, el banco de pruebas puede cambiar los casos por colores (`$lib/lab`).
@@ -68,7 +71,7 @@
   $effect(() => {
     if (!playing || started || !preview.video) return
     let live = true
-    void hasVideo(preview.video).then((found) => {
+    void hasVideo(forScreen(preview.video)).then((found) => {
       if (live && found) started = true
     })
     return () => (live = false)
@@ -146,7 +149,7 @@
 />
 {#if started && preview.video}
   <!-- Encima de la imagen: hasta su primer cuadro no se dibuja. -->
-  <Video src={preview.video} width={layout.media.width} height={layout.media.height} {playing} radius={FIGURE.radius} x={cx} y={mediaY} z={0.0015} />
+  <Video src={forScreen(preview.video)} width={layout.media.width} height={layout.media.height} {playing} radius={FIGURE.radius} x={cx} y={mediaY} z={0.0015} />
 {/if}
 {#if frame > 0}
   <CaseMark {project} size={mark} x={left + mark / 2} y={place.markY} z={0.001} opacity={textOpacity} />
@@ -187,6 +190,11 @@
     y={cy}
     z={0.002}
     cursor="pointer"
+    onpointermove={onpoint &&
+      ((e) => {
+        if (e.uv && (e.nativeEvent as PointerEvent).pointerType !== 'touch') onpoint({ x: (e.uv.x - 0.5) * cardWidth, y: (e.uv.y - 0.5) * cardHeight })
+      })}
+    onpointerleave={onpoint && (() => onpoint(null))}
     onclick={(e) => {
       // Un arrastre del deck que termina sobre la card no la abre.
       if (e.delta > 6) return

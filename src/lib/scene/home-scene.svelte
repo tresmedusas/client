@@ -4,6 +4,7 @@
   import type { ScreenRect } from './case-transition.js'
   import Closing from './closing.svelte'
   import type { Deck } from './deck.svelte.js'
+  import type { WarpLook } from './edge-warp.js'
   import Hero from './hero.svelte'
   import HowWork from './how-work.svelte'
   import SceneSlot from './scene-slot.svelte'
@@ -25,16 +26,23 @@
     onnavigate: (href: string) => void
     /** Click en un caso de éxito: la transición a la página del caso, desde donde está su card. */
     onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
-    /** Al volver de un caso: la card de los casos de éxito sobre la que arranca el vidrio. */
+    /** El video de la card centrada de los casos puede correr. */
+    playing: boolean
+    /** Las franjas de los costados de los casos (px) y su look. */
+    band: number
+    look: WarpLook
+    /** Al volver de un caso: la card de los casos de éxito que arranca centrada. */
     startCase: number | null
     /** La card que trae la transición al volver de su caso: no se dibuja, e informa dónde queda (`onanchor`). */
     landingCase: number | null
     onanchor: (rect: ScreenRect) => void
+    /** La fila de casos: cuánto se enciende su reflejo (0 a 1) y cuánto se corrió (px). */
+    onrow: (focus: number, slide: number) => void
     /** El movimiento continuo está permitido. @default true */
     motion?: boolean
   }
 
-  let { deck, width, viewportWidth, viewportHeight, insets, compact, year, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, motion = true }: Props = $props()
+  let { deck, width, viewportWidth, viewportHeight, insets, compact, year, focusedHref, onnavigate, onopencase, playing, band, look, startCase, landingCase, onanchor, onrow, motion = true }: Props = $props()
 
   let heights = $state(HOME_SCENES.map(() => 0))
   /** El recorrido de «Cómo trabajamos»: lo que mueve su figura con la escena quieta. */
@@ -69,8 +77,13 @@
 </SceneSlot>
 
 <SceneSlot i={2} {...common} height={heights[2]!}>
-  {#snippet children(_d, frame, _slide, rise)}
+  {#snippet children(d, frame, _slide, rise)}
     <SuccessCases
+      {deck}
+      {d}
+      {band}
+      {look}
+      {playing}
       {width}
       {viewportWidth}
       {viewportHeight}
@@ -84,7 +97,7 @@
       {startCase}
       {landingCase}
       {onanchor}
-      oncapture={() => deck.cancelDrag()}
+      {onrow}
     />
   {/snippet}
 </SceneSlot>

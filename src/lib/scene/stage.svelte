@@ -10,6 +10,7 @@
   import { NO_INSETS, drawsBehindBars, windowInsets, type WindowInsets } from './window-insets.js'
   import { CASE_TRANSITION, nearWindow, type ScreenRect } from './case-transition.js'
   import { CaseTransition } from './case-transition.svelte.js'
+  import { isPhone } from './phone.js'
   import PrismLabPanel from '$lib/lab/prism-lab-panel.svelte'
   import WarpLabPanel from '$lib/lab/warp-lab-panel.svelte'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
@@ -55,9 +56,7 @@
    * píxeles que 2, el tope de Essentia, a cambio de algo de nitidez.
    */
   const PHONE_MAX_DPR = 1.5
-  // Por el lado corto de la pantalla: girar el teléfono no cambia la resolución.
-  const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
-  const maxDpr = phone ? PHONE_MAX_DPR : undefined
+  const maxDpr = isPhone() ? PHONE_MAX_DPR : undefined
 
   // ── Movimiento ─────────────────────────────────────────────────
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -129,8 +128,7 @@
       // Otra página: arranca quieta en su escena; del caso al showcase o a la
       // home, en la card del caso.
       const left = caseOf(path)
-      const index = left && pageOf(next) !== 'case' ? caseIndex(pageOf(next), left) : -1
-      returnCase = index >= 0 ? index : null
+      returnCase = left && pageOf(next) !== 'case' ? caseIndex(left) : null
       path = next
       transition.placed = null
       deck.reset(scenesOf(next).length, Math.max(0, sceneIndex(scenesOf(next), location.hash)))
@@ -195,17 +193,15 @@
         return
       }
       const from = transition.placed
-      // Su lugar en la página a la que vuelve: si ahí no tiene card, no hay adónde viajar.
-      const index = project ? caseIndex(pageOf(target), project) : -1
-      if (project && from && index >= 0) {
-        transition.start('open', target, () => void goto(next), { project, index, from: nearWindow(from, window.innerHeight) })
+      if (project && from) {
+        transition.start('open', target, () => void goto(next), { project, index: caseIndex(project), from: nearWindow(from, window.innerHeight) })
         return
       }
     }
     void goto(next)
   }
 
-  /** Click en una card del showcase: la transición y, a mitad de ella, la página del caso. */
+  /** Click en una card del showcase o de la home: la transición y, a mitad de ella, la página del caso. */
   function onOpenCase(project: Project, index: number, href: string, from: ScreenRect) {
     if (deck.dragged || transition.active) return
     if (reducedMotion) {
@@ -248,6 +244,13 @@
     if (transition.active) return
     // deltaMode 1 = líneas, 2 = páginas (algunos mouse y Firefox).
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1
+    // Con la fila de casos de la home en pantalla, ella decide de quién es cada gesto.
+    if (deck.side?.active) {
+      // Mayúsculas y la rueda es de costado: algunos navegadores ya la mandan así.
+      const sideways = e.shiftKey && e.deltaX === 0
+      deck.wheel(deck.side.wheel((sideways ? e.deltaY : e.deltaX) * unit, sideways ? 0 : e.deltaY * unit, e.timeStamp), e.timeStamp)
+      return
+    }
     // Un trackpad de costado no cambia de escena, salvo donde los casos pasan en fila.
     if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
       if (deck.swipeX) deck.wheel(e.deltaX * unit, e.timeStamp)

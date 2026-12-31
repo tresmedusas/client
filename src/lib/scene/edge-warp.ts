@@ -73,6 +73,20 @@ export interface WarpLook {
   reflectSaturation: number
 }
 
+/**
+ * Las franjas de los otros dos bordes, mientras se reemplazan unas por otras:
+ * al llegar a los casos de la home, las de arriba y abajo se achican y crecen
+ * las de los costados (pedido del usuario, 2026-12-31).
+ */
+export interface WarpCross {
+  look: WarpLook
+  /** Tamaño de la franja de arriba (o la derecha) y de la del final (px). */
+  band: number
+  endBand: number
+  /** Fase de su ondulación (rad). */
+  phase: number
+}
+
 /** La home: una franja angosta, el contenido se dobla como sobre un cilindro. Sin reflejo. */
 export const HOME_WARP: WarpLook = {
   height: 45,

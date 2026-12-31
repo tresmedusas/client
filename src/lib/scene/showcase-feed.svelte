@@ -2,7 +2,8 @@
   import { T } from '@threlte/core'
   import { HERO, SHOWCASE, caseHref, type Project } from '$lib/content.js'
   import type { ScreenRect } from './case-transition.js'
-  import CaseCard from './case-card.svelte'
+  import CaseRow from './case-row.svelte'
+  import { centeredCase, rowOffsets, rowPresence, rowRect } from './case-row.js'
   import { reflectFocus, type WarpLook } from './edge-warp.js'
   import { widestHeadline } from './headline.js'
   import RotatingHeadline from './rotating-headline.svelte'
@@ -94,7 +95,7 @@
   const track = $derived(caseTrack(count, card.width, CASE_GAP))
 
   /** Distancia de cada card al centro de la ventana (px, + a la derecha). */
-  const offsets = $derived(SHOWCASE.projects.map((_, i) => i * step - slide))
+  const offsets = $derived(rowOffsets(count, step, slide))
 
   $effect(() => {
     if (headHeight === 0) return
@@ -103,10 +104,7 @@
 
   // El reflejo se enciende cuando un caso pasa por el centro de la ventana, y
   // se apaga cuando la escena se va (al cierre).
-  const presence = $derived.by(() => {
-    const t = Math.min(1, Math.abs(d) / 0.5)
-    return 1 - t * t * (3 - 2 * t)
-  })
+  const presence = $derived(rowPresence(d))
   /** Los bordes se encienden recién al entrar a la fila: con el título, la card agrandada no se estira. */
   const bands = $derived(introBands(reveal))
   const focus = $derived(headHeight === 0 ? 0 : reflectFocus(offsets, card.width, look) * presence * bands)
@@ -114,17 +112,10 @@
   $effect(() => onbands(bands))
 
   /** La card que corre su video: la que pasa por el centro, con el título ya ido; -1, ninguna. */
-  const playingCase = $derived(playing && reveal > 0.5 && Math.abs(d) < 0.5 ? offsets.findIndex((x) => Math.abs(x) < step / 2) : -1)
+  const playingCase = $derived(playing && reveal > 0.5 && Math.abs(d) < 0.5 ? centeredCase(offsets, step) : -1)
 
   /** Dónde está la card `i` en la ventana: de dónde sale la transición al abrirla, y adónde llega al volver. */
-  const rectOf = (i: number): ScreenRect => ({
-    x: offsets[i]! * scale,
-    y: originY - intro.cardTop - (card.height * scale) / 2,
-    width: card.width * scale,
-    height: card.height * scale,
-    frame: 1,
-    scale,
-  })
+  const rectOf = (i: number): ScreenRect => rowRect(offsets[i]!, originY - intro.cardTop, card, scale)
 
   $effect(() => {
     if (landingCase !== null && headHeight > 0) onanchor(rectOf(landingCase))
@@ -147,23 +138,18 @@
 <!-- La fila, escalada desde el centro del borde de arriba de la card centrada (el magnify de la entrada). -->
 <T.Group position.x={cx} position.y={-intro.cardTop} scale.x={scale} scale.y={scale}>
   <T.Group position.x={-cx}>
-    {#each SHOWCASE.projects as project, i (project.id)}
-      {@const href = caseHref(project.id)}
-      {#if i !== landingCase}
-        <CaseCard
-          {project}
-          index={i}
-          cx={cx + offsets[i]!}
-          y={0}
-          cardWidth={card.width}
-          cardHeight={card.height}
-          frame={1}
-          {compact}
-          playing={i === playingCase}
-          focused={focusedHref === href}
-          onopen={() => onopencase(project, i, href, rectOf(i))}
-        />
-      {/if}
-    {/each}
+    <CaseRow
+      {cx}
+      {card}
+      {offsets}
+      {compact}
+      {playingCase}
+      {focusedHref}
+      {landingCase}
+      onopen={(i) => {
+        const project = SHOWCASE.projects[i]
+        if (project) onopencase(project, i, caseHref(project.id), rectOf(i))
+      }}
+    />
   </T.Group>
 </T.Group>

@@ -140,12 +140,9 @@ export const HOW_WORK = {
 } as const
 
 /**
- * Casos de éxito en la home (pedido del usuario, 2026-12-02: «Lupa», elegida
- * entre varias propuestas): los casos del showcase a la vista, en cards
- * apaisadas en 2 × 2 (una columna en un teléfono), sin texto, y un vidrio con la forma de la card que
- * se pega a la que está bajo el puntero y la agranda hacia donde apunta.
- * Cada card abre la página del caso. Los casos son los destacados del
- * showcase (`FEATURED`).
+ * Casos de éxito en la home: la misma fila de casos del showcase, entera y en
+ * su orden (`SHOWCASE.projects`; pedido del usuario, 2026-12-31), con su
+ * título arriba y el botón al showcase debajo.
  */
 export const SUCCESS_CASES = {
   section: {
@@ -281,14 +278,12 @@ export interface Project {
   name: string
   /** Qué es: «Software», «Web», «Marca». */
   kind: string
-  /** Qué hicimos, en una línea: en su card del showcase y en la portada de su página. */
+  /** Qué hicimos, en una línea: en su card y en la portada de su página. */
   line: string
   /** Titular inline de su página (DESIGN.md §3). */
   headline: string
   /** Sin logo, la ficha lleva la inicial. */
   logo?: CaseLogo
-  /** Va también en los casos de éxito de la home (`FEATURED`). */
-  featured?: boolean
   preview: CasePreview
 }
 
@@ -331,7 +326,6 @@ export const SHOWCASE = {
       line: 'Tu búsqueda de trabajo, revisada cada mañana',
       headline: 'Buscas trabajo, **llega el paquete armado.**',
       logo: { src: '/casos/logos/aplynaut.svg', aspect: 1 },
-      featured: true,
       preview: { src: '/casos/aplynaut.webp', alt: 'Portada de Aplynaut, con sus astronautas.', video: '/casos/video/aplynaut.mp4' },
     },
     {
@@ -341,7 +335,6 @@ export const SHOWCASE = {
       line: 'El sitio de un colegio de Beccar fundado en 1912',
       headline: 'Un colegio entero, **en un solo sitio.**',
       logo: { src: '/casos/logos/colegio-marin.webp', aspect: 2134 / 2481 },
-      featured: true,
       preview: { src: '/casos/colegio-marin.webp', alt: 'Portada del sitio, con el frente del colegio.', video: '/casos/video/colegio-marin.mp4' },
     },
     {
@@ -350,7 +343,6 @@ export const SHOWCASE = {
       kind: 'Software',
       line: 'App de entrenamiento para un coach y sus alumnos',
       headline: 'Un coach, **todos sus alumnos a la vista.**',
-      featured: true,
       preview: { src: '/casos/pulso.webp', alt: 'Tres pantallas de la app del alumno.', background: 'client', video: '/casos/video/pulso.mp4' },
     },
     {
@@ -360,7 +352,6 @@ export const SHOWCASE = {
       line: 'Cocinas, placards y muebles de living en Caballito',
       headline: 'Un mueble a medida, **del ancho de tu pared.**',
       logo: { src: '/casos/logos/carpinteria-ranch.svg', aspect: 720 / 356 },
-      featured: true,
       preview: { src: '/casos/carpinteria-ranch.webp', alt: 'Portada del sitio, con una cocina y su medida.', video: '/casos/video/carpinteria-ranch.mp4' },
     },
     {
@@ -393,9 +384,6 @@ export const SHOWCASE = {
     secondary: { label: 'Volver al inicio', href: '/' } satisfies Link,
   },
 } as const
-
-/** Los casos de éxito de la home: los destacados del showcase, en su orden (pedido del usuario, 2026-12-30). */
-export const FEATURED: readonly Project[] = SHOWCASE.projects.filter((p) => p.featured)
 
 /**
  * Escenas del showcase: la entrada con los casos (una sola escena, que
@@ -502,12 +490,9 @@ export function scenesOf(path: string): readonly string[] {
   return { home: HOME_SCENES, showcase: SHOWCASE_SCENES, case: CASE_SCENES, terms: TERMS_SCENES }[pageOf(path)]
 }
 
-/**
- * El lugar de un caso en las cards de una página: en la home, entre los
- * destacados; en las demás, en el showcase. -1 si no está.
- */
-export function caseIndex(page: Page, project: Project): number {
-  return (page === 'home' ? FEATURED : SHOWCASE.projects).indexOf(project)
+/** El lugar de un caso en la fila de casos, la misma en la home y en el showcase. */
+export function caseIndex(project: Project): number {
+  return SHOWCASE.projects.indexOf(project)
 }
 
 /** Pie de todas las páginas: «Powered by Essentia», copyright y términos. */

@@ -8,7 +8,7 @@
   import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three'
   import fragmentShader from './edge-warp.frag.glsl'
   import vertexShader from './backdrop.vert.glsl'
-  import { HOME_WARP, bandHeight, reflectSpan, reflectWidth, type WarpAxis, type WarpLook } from './edge-warp.js'
+  import { HOME_WARP, bandHeight, reflectSpan, reflectWidth, type WarpAxis, type WarpCross, type WarpLook } from './edge-warp.js'
   import { isCompact } from './layout.js'
 
   interface Props {
@@ -24,9 +24,11 @@
     band?: number
     /** Tamaño de la franja del final (px), la de abajo. @default el de las demás */
     endBand?: number
+    /** Las franjas de los otros dos bordes, mientras unas reemplazan a las otras. @default ninguna */
+    cross?: WarpCross
   }
 
-  let { phase, look = HOME_WARP, focus = 0, axis = 'vertical', band, endBand }: Props = $props()
+  let { phase, look = HOME_WARP, focus = 0, axis = 'vertical', band, endBand, cross }: Props = $props()
 
   /**
    * z: justo por debajo de la navbar (10) y dentro de su nivel de captura
@@ -58,6 +60,17 @@
     u_ripple: { value: 0 },
     u_wavelength: { value: 1 },
     u_phase: { value: 0 },
+    u_crossHeight: { value: 0 },
+    u_crossEnd: { value: 0 },
+    u_crossCurve: { value: 0 },
+    u_crossStretch: { value: 0 },
+    u_crossSpread: { value: 0 },
+    u_crossAberration: { value: 0 },
+    u_crossSplit: { value: 0 },
+    u_crossBlur: { value: 0 },
+    u_crossRipple: { value: 0 },
+    u_crossWavelength: { value: 1 },
+    u_crossPhase: { value: 0 },
     u_reflect: { value: 0 },
     u_reflectWidth: { value: 0 },
     u_reflectSpan: { value: 0 },
@@ -121,6 +134,19 @@
     uniforms.u_reflectWiden.value = look.reflectWiden
     uniforms.u_reflectSaturation.value = look.reflectSaturation
     uniforms.u_phase.value = phase
+    uniforms.u_crossHeight.value = cross?.band ?? 0
+    uniforms.u_crossEnd.value = cross?.endBand ?? 0
+    if (cross) {
+      uniforms.u_crossCurve.value = cross.look.curve
+      uniforms.u_crossStretch.value = cross.look.stretch
+      uniforms.u_crossSpread.value = cross.look.spread
+      uniforms.u_crossAberration.value = cross.look.aberration
+      uniforms.u_crossSplit.value = cross.look.split
+      uniforms.u_crossBlur.value = cross.look.blur
+      uniforms.u_crossRipple.value = cross.look.ripple
+      uniforms.u_crossWavelength.value = cross.look.wavelength
+      uniforms.u_crossPhase.value = cross.phase
+    }
     invalidate()
   })
 
