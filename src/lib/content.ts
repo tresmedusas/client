@@ -377,6 +377,7 @@ export const SHOWCASE = {
       kind: 'Marca',
       line: 'Identidad, manual de marca y flyers',
       headline: 'Una marca con voz, **en cada pieza.**',
+      logo: { src: '/casos/logos/coque.svg', aspect: 1 },
       preview: { src: '/casos/coque.webp', alt: 'Flyer con el wordmark naranja en vertical.', background: 'client' },
     },
   ] satisfies Project[] as readonly Project[],

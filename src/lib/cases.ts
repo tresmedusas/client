@@ -409,19 +409,23 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
     numbers: [
       { value: 3, label: 'entregas: identidad, manual y flyers' },
       { value: 1, label: 'manual de marca' },
-      { value: 2, label: 'colores que dominan el flyer' },
+      { value: 5, label: 'letras, y una es un corazón' },
     ],
     facts: [
       { label: 'Cliente', value: 'Coque' },
       { label: 'Tipo de trabajo', value: 'Identidad de marca' },
       { label: 'Servicios', value: 'Identidad, manual de marca y flyers' },
       { label: 'Entregables', value: 'Wordmark, manual de marca y flyers' },
-      { label: 'Año', value: '2025' },
     ],
     story: [
       {
+        title: 'Un corazón **en el nombre.**',
+        body: 'La O es un corazón. Las cinco letras comparten el mismo grosor de trazo.',
+        media: { src: '/casos/coque-wordmark.webp', alt: 'Wordmark de Coque en naranja sobre negro, con un corazón en lugar de la O' },
+      },
+      {
         title: 'Un nombre **en vertical.**',
-        body: 'Se reconoce rápido. El wordmark naranja cruza la pieza de arriba abajo, con un corazón entre las letras.',
+        body: 'Se reconoce rápido. En el flyer, el wordmark naranja cruza la pieza de punta a punta.',
         media: { src: '/casos/coque-flyer.webp', alt: 'Flyer con el wordmark naranja sobre un collage oscuro', background: 'client' },
       },
     ],
