@@ -36,7 +36,7 @@ Antes de crear o cambiar un componente visual, leé `DESIGN.md` y cumplí su che
 - **Títulos:** como el titular del hero (texto en `muted` 400, lo destacado con `**…**` en `ink` 900). En la escena, con `scene/inline-headline.svelte`; en la capa semántica, con `inline-headline.svelte`.
 - **Párrafos:** con lead-in. En la escena, `scene/lead-in-text.svelte`; en la capa semántica, `lead-in.svelte`.
 - **Figuras e imágenes:** estética Linear, con los tokens `FIGURE` de `tokens.ts`.
-- **Colores y fuentes:** de `tokens.ts`, nunca de hex sueltos. No hay color de marca: no introduzcas ninguno.
+- **Colores y fuentes:** de `tokens.ts`, nunca de hex sueltos. No hay color de marca: no introduzcas ninguno. El color de un cliente (`CASE_COLOR`) va solo en su caso (`DESIGN.md`, sección 1).
 - **Una decisión nueva que aplica a más de un componente** se agrega a `DESIGN.md` en el mismo cambio. Las excepciones pedidas por el usuario se anotan ahí con la fecha.
 
 ## Patrones

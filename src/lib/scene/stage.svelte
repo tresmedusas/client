@@ -2,13 +2,13 @@
   import { untrack } from 'svelte'
   import { EssentiaRoot } from 'essentia-core'
   import { afterNavigate, goto, replaceState } from '$app/navigation'
-  import { CASE_PAGE, NAV, SHOWCASE, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
+  import { CASE_PAGE, NAV, caseIndex, caseOf, pageOf, scenesOf, type Project } from '$lib/content.js'
   import { PALETTE } from '$lib/tokens.js'
   import { Deck } from './deck.svelte.js'
   import { sceneIndex } from './deck-logic.js'
   import SiteScene from './site-scene.svelte'
   import { NO_INSETS, drawsBehindBars, windowInsets, type WindowInsets } from './window-insets.js'
-  import { CASE_TRANSITION, type ScreenRect } from './case-transition.js'
+  import { CASE_TRANSITION, nearWindow, type ScreenRect } from './case-transition.js'
   import { CaseTransition } from './case-transition.svelte.js'
   import PrismLabPanel from '$lib/lab/prism-lab-panel.svelte'
   import WarpLabPanel from '$lib/lab/warp-lab-panel.svelte'
@@ -36,7 +36,7 @@
   untrack(() => deck.reset(scenes.length, Math.max(0, sceneIndex(scenes, location.hash))))
 
   let focusedHref = $state<string | null>(null)
-  /** Al volver de un caso al showcase o a la home: el lugar de ese caso en la fila, para arrancar en su card. */
+  /** Al volver de un caso al showcase o a la home: el lugar de ese caso en sus cards, para arrancar en la suya. */
   let returnCase = $state<number | null>(null)
   /** El foco está en la navbar (el `header` de la capa semántica): un link del contenido con el mismo href no lleva el anillo, y al revés. */
   let focusInNav = $state(false)
@@ -64,6 +64,9 @@
   let reducedMotion = $state(reduced.matches)
   let pageVisible = $state(document.visibilityState === 'visible')
   const motion = $derived(!reducedMotion && pageVisible)
+
+  /** El visitante pidió ahorrar datos (Chrome en Android): los casos quedan en su imagen. */
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
 
   // Con movimiento reducido, la rueda, el arrastre y las teclas cambian de
   // escena sin transición.
@@ -126,7 +129,8 @@
       // Otra página: arranca quieta en su escena; del caso al showcase o a la
       // home, en la card del caso.
       const left = caseOf(path)
-      returnCase = left && pageOf(next) !== 'case' ? SHOWCASE.projects.indexOf(left) : null
+      const index = left && pageOf(next) !== 'case' ? caseIndex(pageOf(next), left) : -1
+      returnCase = index >= 0 ? index : null
       path = next
       transition.placed = null
       deck.reset(scenesOf(next).length, Math.max(0, sceneIndex(scenesOf(next), location.hash)))
@@ -191,8 +195,10 @@
         return
       }
       const from = transition.placed
-      if (project && from) {
-        transition.start('open', target, () => void goto(next), { project, index: SHOWCASE.projects.indexOf(project), from })
+      // Su lugar en la página a la que vuelve: si ahí no tiene card, no hay adónde viajar.
+      const index = project ? caseIndex(pageOf(target), project) : -1
+      if (project && from && index >= 0) {
+        transition.start('open', target, () => void goto(next), { project, index, from: nearWindow(from, window.innerHeight) })
         return
       }
     }
@@ -258,10 +264,14 @@
   function onKeyDown(e: KeyboardEvent) {
     const target = e.target as Element
     if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON') return
+    // El espacio abre y cierra una pregunta de un caso (`<details>`), no scrollea.
+    if (e.key === ' ' && target.tagName === 'SUMMARY') return
     if (transition.active) return
     const pageStep = window.innerHeight * 0.8
     const steps: Record<string, number> = { ArrowDown: 80, ArrowUp: -80, PageDown: pageStep, PageUp: -pageStep, ' ': pageStep }
     if (e.key === 'Home') deck.goTo(0)
+    // Una página de una sola escena (un caso, el showcase) termina con su scroll interno.
+    else if (e.key === 'End' && deck.count === 1) deck.step(deck.remaining)
     else if (e.key === 'End') deck.goTo(deck.count - 1)
     else if (e.key in steps) deck.step(e.shiftKey && e.key === ' ' ? -pageStep : (steps[e.key] as number))
     else return
@@ -291,6 +301,7 @@
       {transition}
       {returnCase}
       {motion}
+      videos={motion && !saveData}
       {focusedHref}
       {focusInNav}
       {activeHref}

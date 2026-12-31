@@ -16,7 +16,7 @@
    * scroll primero sube todo (el scroll interno vertical): el título se va
    * por arriba y las cards, del tamaño de la ventana, la llenan. Después las
    * corre de derecha a izquierda (el recorrido horizontal), una card por
-   * caso, sin texto, de la primera centrada a la última; las vecinas asoman
+   * caso, en el color de su cliente (`case-card.svelte`), de la primera centrada a la última; las vecinas asoman
    * por los costados, donde las franjas de los bordes las estiran.
    */
   interface Props {
@@ -39,6 +39,8 @@
     onmeasure: (height: number, track: number, step: number) => void
     /** La palabra del título rota. */
     motion: boolean
+    /** El video de la card centrada puede correr (uno solo a la vez). */
+    playing: boolean
     /** El link con el foco en la capa semántica: la card de ese caso lleva el anillo. */
     focusedHref: string | null
     /** La y en la ventana (origen en el centro, hacia arriba) del tope del contenido: dónde está cada card. */
@@ -54,7 +56,7 @@
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, focusedHref, originY, onopencase, onmeasure, onfocus, onbands, landingCase, onanchor }: Props = $props()
+  let { width, viewportWidth, viewportHeight, compact, band, look, d, slide, reveal, motion, playing, focusedHref, originY, onopencase, onmeasure, onfocus, onbands, landingCase, onanchor }: Props = $props()
 
   /** El tamaño de las cards: en desarrollo, el del banco de pruebas (`$lib/lab`). */
   const cases = $derived(import.meta.env.DEV && lab ? lab.cases : CASE_LOOK)
@@ -111,12 +113,17 @@
   $effect(() => onfocus(focus))
   $effect(() => onbands(bands))
 
+  /** La card que corre su video: la que pasa por el centro, con el título ya ido; -1, ninguna. */
+  const playingCase = $derived(playing && reveal > 0.5 && Math.abs(d) < 0.5 ? offsets.findIndex((x) => Math.abs(x) < step / 2) : -1)
+
   /** Dónde está la card `i` en la ventana: de dónde sale la transición al abrirla, y adónde llega al volver. */
   const rectOf = (i: number): ScreenRect => ({
     x: offsets[i]! * scale,
     y: originY - intro.cardTop - (card.height * scale) / 2,
     width: card.width * scale,
     height: card.height * scale,
+    frame: 1,
+    scale,
   })
 
   $effect(() => {
@@ -150,6 +157,9 @@
           y={0}
           cardWidth={card.width}
           cardHeight={card.height}
+          frame={1}
+          {compact}
+          playing={i === playingCase}
           focused={focusedHref === href}
           onopen={() => onopencase(project, i, href, rectOf(i))}
         />

@@ -3,9 +3,9 @@
   import { useEngine } from 'essentia-core'
   import { Rect } from 'essentia-primitives'
   import { SHOWCASE, type Page, type Project } from '$lib/content.js'
-  import { PALETTE } from '$lib/tokens.js'
+  import { PALETTE, caseTone } from '$lib/tokens.js'
   import CaseCard from './case-card.svelte'
-  import { swallowBand, swallowLook, transitionView, type ScreenRect } from './case-transition.js'
+  import { cardFade, swallowBand, swallowLook, transitionView, type ScreenRect } from './case-transition.js'
   import type { CaseTransition } from './case-transition.svelte.js'
   import CaseScene from './case-scene.svelte'
   import type { Deck } from './deck.svelte.js'
@@ -33,6 +33,8 @@
     returnCase: number | null
     /** El movimiento continuo (medusas, haces, nieve) está permitido. */
     motion: boolean
+    /** Los videos de los casos pueden correr: hay movimiento y el visitante no pidió ahorrar datos. */
+    videos: boolean
     focusedHref: string | null
     /** El foco está en un link de la navbar (si no, en uno del contenido). */
     focusInNav: boolean
@@ -47,7 +49,7 @@
     onselect: (index: number) => void
   }
 
-  let { deck, page, project, transition, returnCase, motion, focusedHref: focused, focusInNav, activeHref, year, insets, onnavigate, onopencase, onselect }: Props = $props()
+  let { deck, page, project, transition, returnCase, motion, videos, focusedHref: focused, focusInNav, activeHref, year, insets, onnavigate, onopencase, onselect }: Props = $props()
 
   const engine = useEngine()
 
@@ -77,7 +79,16 @@
   useTask((delta) => transition.advance(delta), { running: () => transition.active })
 
   // ── Transición a un caso ───────────────────────────────────────
-  const view = $derived(transitionView(transition.kind, transition.phase, transition.t, transition.from, transition.to))
+  const view = $derived(transitionView(transition.kind, transition.phase, transition.t, transition.from, transition.to, page === 'case'))
+  /** El velo lleva el color del cliente cuando la card viaja; con los bordes que se tragan la página, es papel. */
+  const veilColor = $derived(transition.kind === 'open' && transition.project ? caseTone(transition.project.id).color : PALETTE.paper)
+  /** Un solo video a la vez, y ninguno mientras una card viaja. */
+  const playing = $derived(videos && !transition.active)
+  /**
+   * La card que sale estaba en medio de su video: la del showcase, o la de la
+   * portada de un caso. Las de la home y las de otros casos no llevan video.
+   */
+  const fromVideo = $derived(videos && !!transition.project?.preview.video && (page === 'showcase' || (page === 'case' && !transition.from?.frame)))
   /** «La card se abre», ya en la página nueva: la card viaja, así que la de la página no se dibuja hasta que llega. */
   const landing = $derived(transition.phase === 'in' && transition.kind === 'open' && transition.project !== null)
 
@@ -171,6 +182,7 @@
         band={restBand}
         look={baseWarp}
         {motion}
+        {playing}
         {focusedHref}
         {onnavigate}
         {onopencase}
@@ -185,13 +197,17 @@
         {deck}
         {project}
         {width}
+        viewportWidth={vw}
         viewportHeight={vh}
         {compact}
         {year}
         hideCard={landing}
+        flood={view.flood}
+        {playing}
         {focusedHref}
         {motion}
         {onnavigate}
+        {onopencase}
         onanchor={(rect) => transition.anchor(rect, 'case')}
       />
     {:else}
@@ -200,14 +216,25 @@
   {/key}
 </T.Group>
 
-<!-- La transición a un caso (o de vuelta al showcase): el velo de papel tapa el contenido (z 5) y la card viaja sobre él (z 6), debajo de los bordes. -->
+<!-- La transición a un caso (o de vuelta al showcase): el velo tapa el contenido (z 5) y la card viaja sobre él (z 6), debajo de los bordes. -->
 {#if view.veil > 0}
-  <Rect width={vw + 2} height={fullHeight + 2} color={PALETTE.paper} opacity={view.veil} z={5} />
+  <Rect width={vw + 2} height={fullHeight + 2} color={veilColor} opacity={view.veil} z={5} />
 {/if}
 {#if view.card && transition.project}
   {@const r = view.card}
-  <T.Group position.y={freeY} position.z={6}>
-    <CaseCard project={transition.project} index={transition.index} cx={r.x} y={r.y + r.height / 2} cardWidth={r.width} cardHeight={r.height} />
+  {@const scale = r.scale ?? 1}
+  <T.Group position.x={r.x} position.y={freeY + r.y} position.z={6} scale.x={scale} scale.y={scale}>
+    <CaseCard
+      project={transition.project}
+      index={transition.index}
+      cx={0}
+      y={r.height / scale / 2}
+      cardWidth={r.width / scale}
+      cardHeight={r.height / scale}
+      frame={r.frame}
+      opacity={cardFade(transition.phase, transition.t, fromVideo)}
+      {compact}
+    />
   </T.Group>
 {/if}
 
@@ -215,7 +242,7 @@
 <EdgeWarp look={warp} {axis} {band} {endBand} {focus} phase={time * 0.6 + deck.position * 2.4 + deck.innerOf(deck.index) * 0.012} />
 
 <T.Group position.y={freeY}>
-  <Nav {width} viewportHeight={vh} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} {onnavigate} />
+  <Nav {width} viewportHeight={vh} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} overColor={page === 'case'} {onnavigate} />
   {#if !compact && deck.count > 1}
     <SceneDots count={deck.count} position={deck.position} x={vw / 2 - 22} {onselect} />
   {/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import InlineHeadline from '$lib/inline-headline.svelte'
   import LeadIn from '$lib/lead-in.svelte'
-  import { ABOUT, CONTACT_SECTION, HERO, HOW_WORK, SHOWCASE, SITE, SUCCESS_CASES, caseHref } from '$lib/content.js'
+  import { ABOUT, CONTACT_SECTION, FEATURED, HERO, HOW_WORK, SITE, SUCCESS_CASES, caseHref } from '$lib/content.js'
   import FounderDialog from '$lib/founder-dialog.svelte'
   import HeroFigure from '$lib/hero-figure.svelte'
   import { headlineWords } from '$lib/scene/headline.js'
@@ -50,7 +50,7 @@
   <h2 id="{SUCCESS_CASES.section.id}-title"><InlineHeadline text={SUCCESS_CASES.section.title} /></h2>
   <!-- Como en la escena: las previsualizaciones sin texto, cada una abre la página del caso, y debajo el botón al showcase. -->
   <ul class="success-cases">
-    {#each SHOWCASE.projects as project (project.id)}
+    {#each FEATURED as project (project.id)}
       {@const preview = project.preview}
       <li>
         <a href={caseHref(project.id)}>
@@ -61,6 +61,7 @@
             class:contain={preview.fit === 'contain'}
             class:top={preview.align === 'top'}
             class:deep={preview.background === 'deep'}
+            class:client={preview.background === 'client'}
           />
         </a>
       </li>

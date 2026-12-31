@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HOME_WARP, SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_TRANSITION, IDLE_VIEW, TRANSITION_DURATION, swallowBand, swallowLook, transitionView, type ScreenRect } from './case-transition.js'
+import { CASE_TRANSITION, IDLE_VIEW, TRANSITION_DURATION, cardFade, nearWindow, swallowBand, swallowLook, transitionView, type ScreenRect } from './case-transition.js'
 import { CaseTransition } from './case-transition.svelte.js'
 import { SHOWCASE } from '$lib/content.js'
 
@@ -25,7 +25,28 @@ describe('transitionView', () => {
     expect(transitionView('open', 'in', 0.5, FROM, null)).toMatchObject({ veil: 1, card: FROM })
     const end = transitionView('open', 'in', 1, FROM, TO)
     expect(end.veil).toBe(0)
-    expect(end.card).toEqual(TO)
+    expect(end.card).toMatchObject(TO)
+  })
+
+  it('al abrir un caso, el color llena la ventana y se recoge en la portada, sin velo', () => {
+    // Todavía sin medir, el velo tapa la página nueva.
+    expect(transitionView('open', 'in', 0, FROM, null, true)).toMatchObject({ veil: 1, flood: 0 })
+    expect(transitionView('open', 'in', 0, FROM, TO, true)).toMatchObject({ veil: 0, flood: 1 })
+    expect(transitionView('open', 'in', 1, FROM, TO, true)).toMatchObject({ veil: 0, flood: 0 })
+    // De vuelta, el color se va con el velo.
+    expect(transitionView('open', 'in', 0, TO, FROM)).toMatchObject({ veil: 1, flood: 0 })
+  })
+
+  it('la card del showcase pierde el marco en camino a su página, y lo recupera al volver', () => {
+    const framed: ScreenRect = { ...FROM, frame: 1, scale: 1.25 }
+    expect(transitionView('open', 'out', 1, framed, null).card).toMatchObject({ frame: 1, scale: 1.25 })
+    const half = transitionView('open', 'in', 0.5, framed, TO, true).card!
+    expect(half.frame).toBeGreaterThan(0)
+    expect(half.frame).toBeLessThan(0.5)
+    // Ya sin marco cuando el color termina de recogerse.
+    expect(transitionView('open', 'in', 0.6, framed, TO, true).card!.frame).toBe(0)
+    expect(transitionView('open', 'in', 1, framed, TO, true).card).toMatchObject({ frame: 0, scale: 1 })
+    expect(transitionView('open', 'in', 1, TO, framed).card).toMatchObject({ frame: 1, scale: 1.25 })
   })
 
   it('swallow: las franjas se cierran, el papel tapa al cambiar de página y se retiran', () => {
@@ -33,6 +54,23 @@ describe('transitionView', () => {
     expect(transitionView('swallow', 'out', 1, FROM, null)).toMatchObject({ veil: 1, swallow: 1 })
     expect(transitionView('swallow', 'in', 0, null, null)).toMatchObject({ veil: 1, swallow: 1 })
     expect(transitionView('swallow', 'in', 1, null, null)).toMatchObject({ veil: 0, swallow: 0 })
+  })
+})
+
+describe('cardFade', () => {
+  it('sobre un video, la card que viaja entra fundida; sin video, o ya en la página nueva, opaca', () => {
+    expect(cardFade('out', 0, true)).toBe(0)
+    expect(cardFade('out', 1, true)).toBe(1)
+    expect(cardFade('out', 0, false)).toBe(1)
+    expect(cardFade('in', 0, true)).toBe(1)
+  })
+})
+
+describe('nearWindow', () => {
+  it('una previsualización que quedó lejos sale de justo detrás del borde; a la vista, de donde está', () => {
+    expect(nearWindow({ ...FROM, y: 5000 }, 900).y).toBe((900 + FROM.height) / 2)
+    expect(nearWindow({ ...FROM, y: -5000 }, 900).y).toBe(-(900 + FROM.height) / 2)
+    expect(nearWindow(FROM, 900)).toEqual(FROM)
   })
 })
 

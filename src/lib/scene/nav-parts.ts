@@ -68,3 +68,9 @@ export const NAV_GLASS = {
   tilt: 0.5,
   surfaceRoughness: 0,
 } as const
+
+/** Lo que cambia ese vidrio sobre el color de un caso (pedido del usuario, 2026-12-30): más tinte y menos color. */
+export const NAV_OVER_COLOR = {
+  tintOpacity: 0.88,
+  saturation: 0.7,
+} as const

@@ -7,13 +7,15 @@
   import { headlineTokens } from '$lib/inline-headline.js'
   import { FONT, PALETTE } from '$lib/tokens.js'
   import { ENTRANCE_LOOK } from './entrance.js'
-  import { flow } from './layout.js'
+  import { balancedWidth, flow } from './layout.js'
   import MeasuredText from './measured-text.svelte'
 
   interface Props {
     text: string
     fontSize: number
     maxWidth: number
+    /** Reparte las líneas parejas, sin una palabra sola al final (`balancedWidth`). @default false */
+    balance?: boolean
     /** @default 1.1 */
     lineHeight?: number
     letterSpacing?: number
@@ -24,6 +26,8 @@
     y?: number
     z?: number
     opacity?: number
+    /** Los dos tonos: lo destacado (`ink`) y el resto (`muted`). Sobre el color de un caso, los de `caseTone`. @default los de `PALETTE` */
+    tone?: { ink: string; muted: string }
     /**
      * Cuánto entró cada palabra (0 a 1, por su índice en `headlineTokens`):
      * sube `wordRise` y se enciende (`entrance.ts`). Sin esto, todas están en su lugar.
@@ -32,7 +36,7 @@
     onmeasure?: (width: number, height: number) => void
   }
 
-  let { text, fontSize, maxWidth, lineHeight = 1.1, letterSpacing = 0, alignment = 'center', x = 0, y = 0, z = 0, opacity = 1, enter, onmeasure }: Props = $props()
+  let { text, fontSize, maxWidth, balance = false, lineHeight = 1.1, letterSpacing = 0, alignment = 'center', x = 0, y = 0, z = 0, opacity = 1, tone = PALETTE, enter, onmeasure }: Props = $props()
 
   const words = $derived(headlineTokens(text))
   /** Ancho medido de cada tramo, por `palabra:tramo`. */
@@ -44,8 +48,10 @@
   const space = $derived(fontSize * 0.24)
   const lineStep = $derived(fontSize * lineHeight)
   const wordWidths = $derived(words.map((pieces, w) => pieces.reduce((sum, _, p) => sum + (widths[key(w, p)] ?? 0), 0)))
-  const layout = $derived(flow(wordWidths, maxWidth, space, alignment === 'center' ? 'center' : 'start'))
-  const left = $derived(alignment === 'center' ? x - maxWidth / 2 : x)
+  /** El ancho en el que se parten las líneas. */
+  const measure = $derived(balance && ready ? balancedWidth(wordWidths, maxWidth, space) : maxWidth)
+  const layout = $derived(flow(wordWidths, measure, space, alignment === 'center' ? 'center' : 'start'))
+  const left = $derived(alignment === 'center' ? x - measure / 2 : x)
   /** Ancho de la línea más larga. */
   const width = $derived.by(() => {
     const used: number[] = []
@@ -80,7 +86,7 @@
       text={piece.text}
       {fontSize}
       font={piece.accent ? FONT.black : FONT.regular}
-      color={piece.accent ? PALETTE.ink : PALETTE.muted}
+      color={piece.accent ? tone.ink : tone.muted}
       {lineHeight}
       {letterSpacing}
       x={pieceX(w, p)}

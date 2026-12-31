@@ -45,6 +45,9 @@ body {
 
 /* La navbar de la escena: una pastilla clara centrada que envuelve el imagotipo y los links. */
 .semantic header {
+  /* Sobre el color de la portada de un caso, que llega hasta el borde de la ventana. */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -496,6 +499,11 @@ body {
 
 .semantic .success-cases img.deep {
   background: var(--color-brand-deep);
+}
+
+/* La imagen ya viene sobre el color del cliente: sin borde (DESIGN.md §4). */
+.semantic .success-cases img.client {
+  border: 0;
 }
 
 .semantic #casos .actions {

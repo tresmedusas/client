@@ -29,6 +29,8 @@
     look: WarpLook
     /** El movimiento continuo (la palabra que rota en el título) está permitido. */
     motion: boolean
+    /** El video de la card centrada puede correr. */
+    playing: boolean
     focusedHref: string | null
     /** Click en una card: la página del caso. */
     onnavigate: (href: string) => void
@@ -45,7 +47,7 @@
     onbands: (bands: number) => void
   }
 
-  let { deck, width, viewportWidth, viewportHeight, compact, band, look, motion, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, onfocus, onbands }: Props = $props()
+  let { deck, width, viewportWidth, viewportHeight, compact, band, look, motion, playing, focusedHref, onnavigate, onopencase, startCase, landingCase, onanchor, onfocus, onbands }: Props = $props()
 
   let height = $state(0)
   let track = $state(0)
@@ -77,6 +79,7 @@
       {d}
       {slide}
       {motion}
+      {playing}
       {focusedHref}
       {onopencase}
       {landingCase}

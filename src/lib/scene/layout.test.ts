@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -126,15 +126,29 @@ describe('footerTop', () => {
   })
 })
 
+describe('balancedWidth', () => {
+  it('reparte las líneas parejas sin sumar filas', () => {
+    // Cuatro palabras de 100 con 10 de espacio: en 330 caben tres y sobra una.
+    const words = [100, 100, 100, 100]
+    const width = balancedWidth(words, 330, 10)
+    expect(flow(words, 330, 10).row).toEqual([0, 0, 0, 1])
+    expect(flow(words, width, 10).row).toEqual([0, 0, 1, 1])
+  })
+
+  it('en una sola línea, el ancho no cambia', () => {
+    expect(balancedWidth([100, 100], 330, 10)).toBe(330)
+  })
+})
+
 describe('caseCard', () => {
-  it('en escritorio, apaisada (3:2) y tan alta como entre', () => {
-    expect(caseCard(1280, 500, false)).toEqual({ width: 750, height: 500 })
+  it('en escritorio, apaisada y tan alta como entre', () => {
+    expect(caseCard(1280, 500, false)).toEqual({ width: 690, height: 500 })
     expect(CASE_LOOK.aspect).toBeGreaterThan(1)
   })
 
   it('no pasa del ancho máximo ni de su fracción de la ventana', () => {
     expect(caseCard(1920, NAV_SPACE + 2000, false).width).toBe(CASE_LOOK.maxWidth)
-    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 540 })
+    expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 587 })
   })
 
   it('en un teléfono, 4:5 y hasta el 84 % de la ventana', () => {

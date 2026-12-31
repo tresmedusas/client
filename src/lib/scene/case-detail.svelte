@@ -1,93 +1,119 @@
 <script lang="ts">
   import { T } from '@threlte/core'
-  import { SHOWCASE, caseSection, type Project } from '$lib/content.js'
-  import { caseOrigin } from '$lib/case-origin.svelte.js'
-  import BackButton from './back-button.svelte'
-  import CaseCard from './case-card.svelte'
+  import { untrack } from 'svelte'
+  import { FOOTER, type Project } from '$lib/content.js'
+  import CaseBody from './case-body.svelte'
+  import CaseHero from './case-hero.svelte'
   import type { ScreenRect } from './case-transition.js'
   import type { SceneFrame } from './deck-logic.js'
   import Footer from './footer.svelte'
-  import { CASE_LOOK, CTA_HEIGHT, footerReserve, footerTop } from './layout.js'
-  import SectionHead from './section-head.svelte'
+  import { footerReserve, footerTop, NAV_SPACE, SCENE_BOTTOM } from './layout.js'
 
   /**
    * La página de un caso (pedido del usuario, 2026-11-25), que abre su card en
-   * el showcase: el nombre (el título) y el contexto, centrados (DESIGN.md
-   * §6), con el botón de volver al showcase (una flecha) al costado izquierdo
-   * del título; debajo, la previsualización grande, como la card del
-   * showcase, y el pie. Sin etiqueta ni «Agendar reunión» (pedido del
-   * usuario, 2026-11-26).
+   * el showcase: la portada sobre el color del cliente (`case-hero.svelte`),
+   * el cuerpo sobre papel (`case-body.svelte`; pedidos del usuario,
+   * 2026-12-30) y el pie.
    */
   interface Props {
     project: Project
     width: number
+    viewportWidth: number
     viewportHeight: number
     compact: boolean
     frame: SceneFrame
     /** La y en la ventana (origen en el centro, hacia arriba) del tope del contenido. */
     originY: number
-    /** La card no se dibuja: la transición la trae volando. */
+    /** La previsualización no se dibuja: la transición la trae volando. */
     hideCard: boolean
+    /** Cuánto llena la ventana el color de la portada (la transición, al abrir el caso). */
+    flood: number
+    /** Los videos pueden correr. */
+    playing: boolean
+    motion: boolean
     year: number
     focusedHref: string | null
     onmeasure: (height: number) => void
     onnavigate: (href: string) => void
-    /** Dónde está la card en la ventana. */
+    onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
+    /** Dónde está la previsualización en la ventana. */
     onanchor: (rect: ScreenRect) => void
+    /** Cuánto hay que scrollear (px, + hacia abajo) para ver lo que recibió el foco del teclado. */
+    onscroll: (delta: number) => void
   }
 
-  let { project, width, viewportHeight, compact, frame, originY, hideCard, year, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
+  let { project, width, viewportWidth, viewportHeight, compact, frame, originY, hideCard, flood, playing, motion, year, focusedHref, onmeasure, onnavigate, onopencase, onanchor, onscroll }: Props = $props()
 
-  /** Del encabezado a la previsualización. */
-  const GAP = $derived(compact ? 32 : 48)
-  /** Del botón de volver al título. */
-  const BACK_GAP = $derived(compact ? 12 : 24)
+  /** De la portada al cuerpo. */
+  const BODY_GAP = $derived(compact ? 88 : 144)
 
-  const section = $derived(caseSection(project))
-  /** Su lugar en el showcase: elige la previsualización de prueba del banco de pruebas. */
-  const index = $derived(Math.max(0, SHOWCASE.projects.findIndex((p) => p.id === project.id)))
-  /** La previsualización, con la proporción y el ancho máximo de las cards del showcase. */
-  const cardWidth = $derived(Math.round(compact ? width : Math.min(width, CASE_LOOK.maxWidth)))
-  const cardHeight = $derived(Math.round(cardWidth / (compact ? CASE_LOOK.compactAspect : CASE_LOOK.aspect)))
+  let heroHeight = $state(0)
+  let bodyHeight = $state(0)
 
-  let headHeight = $state(0)
-  let title = $state<{ width: number; top: number; line: number } | null>(null)
-
-  const cardTop = $derived(headHeight + GAP)
-  const contentHeight = $derived(cardTop + cardHeight)
-
-  const measured = $derived(headHeight > 0 && title !== null)
-
-  /** El título deja lugar al botón a cada costado, así sigue centrado. */
-  const titleMaxWidth = $derived(width - 2 * (CTA_HEIGHT + BACK_GAP))
-  /** El botón, a la izquierda de la línea más larga del título y centrado en la primera. */
-  const back = $derived(title ? { x: width / 2 - title.width / 2 - BACK_GAP - CTA_HEIGHT / 2, y: -(title.top + title.line / 2) } : null)
+  const bodyTop = $derived(heroHeight + BODY_GAP)
+  const contentHeight = $derived(bodyTop + bodyHeight)
 
   $effect(() => {
-    if (measured) onmeasure(contentHeight + footerReserve(compact))
+    if (heroHeight > 0) onmeasure(contentHeight + footerReserve(compact))
+  })
+
+  /** El tope de la ventana (la zona libre), desde el tope del contenido y hacia abajo. */
+  const windowTop = $derived(originY - viewportHeight / 2)
+  /** La portada se ve: fuera de la ventana, su video no corre. */
+  const heroVisible = $derived(windowTop < heroHeight)
+
+  /**
+   * Trae a la vista lo que recibió el foco: centrado en la zona libre si no
+   * se ve entero. La página es una sola escena, así que el deck no sabe
+   * adónde ir: su ancla es el principio.
+   */
+  function reveal(top: number, height: number) {
+    const area = { top: windowTop + NAV_SPACE + 8, bottom: windowTop + viewportHeight - SCENE_BOTTOM }
+    const inside = top >= area.top && top + height <= area.bottom
+    onscroll(inside ? 0 : top + height / 2 - (area.top + area.bottom) / 2)
+  }
+  $effect(() => {
+    // El link del pie: el final de la página.
+    if (focusedHref === FOOTER.terms.href) untrack(() => reveal(contentHeight + footerReserve(compact), 0))
   })
 
   const footerY = $derived(footerTop(-contentHeight, frame.top, viewportHeight, compact))
-
-  /** La card en la ventana: el destino de la transición «la card se abre». */
-  $effect(() => {
-    if (measured) onanchor({ x: 0, y: originY - cardTop - cardHeight / 2, width: cardWidth, height: cardHeight })
-  })
 </script>
 
-<SectionHead {section} {width} {compact} align="center" {titleMaxWidth} onmeasure={(h) => (headHeight = h)} ontitle={(t) => (title = t)} />
+<CaseHero
+  {project}
+  {width}
+  {viewportWidth}
+  {viewportHeight}
+  {compact}
+  {originY}
+  {hideCard}
+  {flood}
+  playing={playing && heroVisible}
+  {focusedHref}
+  onmeasure={(h) => (heroHeight = h)}
+  {onnavigate}
+  {onanchor}
+/>
 
-{#if back}
-  <!-- Vuelve a la página de la que se vino: los casos de la home o el showcase. -->
-  <BackButton link={caseOrigin.back} x={back.x} y={back.y} focused={focusedHref === caseOrigin.back.href} {onnavigate} />
-{/if}
-
-{#if !hideCard}
-  <T.Group position.y={-cardTop}>
-    <CaseCard {project} {index} cx={width / 2} y={0} {cardWidth} {cardHeight} />
+{#if heroHeight > 0}
+  <!-- Mientras el color se recoge, el cuerpo no se dibuja: entra cuando ya hay papel. -->
+  <T.Group position.y={-bodyTop} visible={flood === 0}>
+    <CaseBody
+      {project}
+      {width}
+      {viewportWidth}
+      {viewportHeight}
+      {compact}
+      {motion}
+      {focusedHref}
+      originY={originY - bodyTop}
+      active={!hideCard}
+      onmeasure={(h) => (bodyHeight = h)}
+      {onnavigate}
+      {onopencase}
+      onreveal={(top, height) => reveal(bodyTop + top, height)}
+    />
   </T.Group>
-{/if}
-
-{#if measured}
   <Footer {width} {compact} y={footerY} {year} {focusedHref} {onnavigate} />
 {/if}

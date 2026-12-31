@@ -1,6 +1,8 @@
 <script lang="ts">
+  import CaseMark from '$lib/case-mark.svelte'
   import InlineHeadline from '$lib/inline-headline.svelte'
   import { SHOWCASE, caseHref } from '$lib/content.js'
+  import { caseToneCss } from '$lib/tokens.js'
 </script>
 
 <svelte:head>
@@ -17,16 +19,24 @@
   <ul class="cases">
     {#each SHOWCASE.projects as project (project.id)}
       {@const preview = project.preview}
-      <!-- Cada card abre la página del caso. -->
-      <li id={project.id}>
+      <!-- Cada card, en el color de su cliente, abre la página del caso. -->
+      <li id={project.id} style={caseToneCss(project.id)}>
         <a href={caseHref(project.id)}>
           <img
             src={preview.src}
-            alt="{project.name}: {preview.alt}"
+            alt={preview.alt}
             class:contain={preview.fit === 'contain'}
             class:top={preview.align === 'top'}
             class:deep={preview.background === 'deep'}
+            class:client={preview.background === 'client'}
           />
+          <span class="band">
+            <CaseMark {project} />
+            <span class="text">
+              <strong>{project.name}</strong>
+              <span>{project.line}</span>
+            </span>
+          </span>
         </a>
       </li>
     {/each}
@@ -39,7 +49,7 @@
     text-align: center;
   }
 
-  /* Sin WebGL, los casos van uno debajo del otro: cards 3:2 (4:5 en un teléfono) con la previsualización, sin texto (DESIGN.md §4). */
+  /* Sin WebGL, los casos van uno debajo del otro: cards en el color del cliente, con la previsualización en 16:10 y, debajo, su marca, su nombre y una línea (DESIGN.md §4). */
   .cases {
     display: grid;
     gap: 36px;
@@ -55,36 +65,69 @@
 
   .cases a {
     display: block;
-    border-radius: 16px;
+    padding: 10px 10px 0;
+    border-radius: 26px;
+    background: var(--case-color);
+    color: var(--case-ink);
+    text-decoration: none;
   }
 
-  .cases img {
+  .cases a > img {
     display: block;
     width: 100%;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
-    border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
     border-radius: 16px;
     background: var(--color-paper);
   }
 
+  /* La marca y el texto, centrados como bloque; en un teléfono, uno debajo del otro. */
+  .band {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .text strong {
+    font-size: 1.125rem;
+    font-weight: 900;
+  }
+
   @media (max-width: 759px) {
-    .cases img {
-      aspect-ratio: 4 / 5;
+    .band {
+      flex-direction: column;
+      gap: 10px;
+      padding-block: 18px;
+      text-align: center;
     }
   }
 
-  .cases img.top {
+  .cases a > img.top {
     object-position: top;
   }
 
-  .cases img.contain {
+  .cases a > img.contain {
     object-fit: contain;
     padding: 18%;
     box-sizing: border-box;
   }
 
-  .cases img.deep {
+  .cases a > img.deep {
     background: var(--color-brand-deep);
+  }
+
+  .cases a > img.client {
+    background: var(--case-color);
   }
 </style>

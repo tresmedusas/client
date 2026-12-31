@@ -3,7 +3,7 @@
   import { useTask } from '@threlte/core'
   import { Glass } from 'essentia-crystal'
   import { Rect } from 'essentia-primitives'
-  import { SHOWCASE, SUCCESS_CASES, caseHref, type Project } from '$lib/content.js'
+  import { FEATURED, SUCCESS_CASES, caseHref, type Project } from '$lib/content.js'
   import { FIGURE } from '$lib/tokens.js'
   import CaseCard from './case-card.svelte'
   import type { ScreenRect } from './case-transition.js'
@@ -15,7 +15,7 @@
 
   /**
    * Casos de éxito en la home («Lupa», pedido del usuario, 2026-12-02): el
-   * título, los casos del showcase a la vista, en cards apaisadas (2 × 2;
+   * título, los casos destacados del showcase (`FEATURED`) a la vista, en cards apaisadas (2 × 2;
    * una columna en un teléfono), sin texto, y debajo «Conocer más trabajos», que lleva al
    * showcase. Cada card tiene un vidrio con su forma, que aparece con el
    * puntero encima (pedido del usuario, 2026-12-02: aparece en la card, no
@@ -68,7 +68,7 @@
   const look = $derived(import.meta.env.DEV && casesLab ? casesLab.look : CASES_LOOK)
 
   const HEAD_GAP = 48
-  const count = SHOWCASE.projects.length
+  const count = FEATURED.length
 
   let headHeight = $state(0)
   /** Alto que queda para las cards entre el encabezado y el botón, en el área de la escena. */
@@ -103,7 +103,7 @@
   let active = $state(untrack(() => startCase ?? -1))
   let lens = $state<Lens>(untrack(() => rest(wall, active)))
   /** La card con el foco del teclado: el vidrio, encima, se enciende como un botón con foco. */
-  const focusedCase = $derived(SHOWCASE.projects.findIndex((p) => caseHref(p.id) === focusedHref))
+  const focusedCase = $derived(FEATURED.findIndex((p) => caseHref(p.id) === focusedHref))
   /** El vidrio todavía se mueve: el reloj corre (y la escena se redibuja) solo mientras tanto. */
   let moving = $state(false)
   // Cambió el tamaño de la fila (o el look del banco de pruebas): el vidrio vuelve quieto a su card.
@@ -273,7 +273,7 @@
   }
 
   function open(i: number) {
-    const project = SHOWCASE.projects[i]
+    const project = FEATURED[i]
     if (project) onopencase(project, i, caseHref(project.id), rectOf(i))
   }
 </script>
@@ -283,7 +283,7 @@
 <SectionHead section={SUCCESS_CASES.section} {width} {compact} align="center" onmeasure={(h) => (headHeight = h)} />
 
 {#if headHeight > 0}
-  {#each SHOWCASE.projects as project, i (project.id)}
+  {#each FEATURED as project, i (project.id)}
     {@const c = cellCenter(wall, i)}
     {#if i !== landingCase}
       <!-- Hacia dónde agranda, en px desde el centro de la card (y hacia arriba). -->

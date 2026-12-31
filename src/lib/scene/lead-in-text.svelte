@@ -15,13 +15,15 @@
      * en un título, `muted` en un párrafo. @default 'muted'
      */
     plain?: 'ink' | 'muted'
+    /** Los dos tonos: el lead-in (`ink`) y el resto (`muted`). @default los de `PALETTE` */
+    tone?: { ink: string; muted: string }
   }
 
-  let { text, font = FONT.regular, plain = 'muted', ...rest }: Props = $props()
+  let { text, font = FONT.regular, plain = 'muted', tone = PALETTE, ...rest }: Props = $props()
 
   const lead = $derived(leadIn(text).lead)
-  const ranges = $derived(lead ? [{ start: 0, end: lead.length, color: PALETTE.ink }] : null)
-  const color = $derived(lead ? PALETTE.muted : PALETTE[plain])
+  const ranges = $derived(lead ? [{ start: 0, end: lead.length, color: tone.ink }] : null)
+  const color = $derived(lead ? tone.muted : tone[plain])
 </script>
 
 <MeasuredText {text} {...rest} {font} {color} colorRanges={ranges} />

@@ -227,11 +227,29 @@ export function flow(
 }
 
 /**
+ * El ancho más angosto en el que `widths` ocupa las mismas filas que en
+ * `maxWidth`: las líneas de un título quedan parejas, sin una palabra sola al
+ * final (el `text-wrap: balance` de la capa semántica).
+ */
+export function balancedWidth(widths: readonly number[], maxWidth: number, gap: number): number {
+  const { rows } = flow(widths, maxWidth, gap)
+  if (rows <= 1) return maxWidth
+  let low = Math.min(maxWidth, Math.max(...widths))
+  let high = maxWidth
+  while (high - low > 1) {
+    const mid = (low + high) / 2
+    if (flow(widths, mid, gap).rows > rows) low = mid
+    else high = mid
+  }
+  return high
+}
+
+/**
  * Tamaño de las cards del showcase (pedido del usuario, 2026-11-25: más
  * anchas). Se ajusta con el banco de pruebas (`src/lib/lab/`).
  */
 export interface CaseLook {
-  /** Proporción ancho / alto en escritorio (1.5 = 3:2) y en un teléfono. */
+  /** Proporción ancho / alto de la card entera, con su marco, en escritorio y en un teléfono. */
   aspect: number
   compactAspect: number
   /** Ancho máximo en escritorio (px), y como mucho esta fracción de la ventana. */
@@ -249,7 +267,10 @@ export interface CaseLook {
 }
 
 /**
- * Apaisadas en escritorio (3:2); 4:5 en un teléfono. Al entrar arrancan al
+ * Apaisadas en escritorio; 4:5 en un teléfono. La proporción es la de la card
+ * con su marco y su franja (`CASE_FRAME`): 1.38 en escritorio (antes, 3:2 sin
+ * marco) deja la previsualización en 16:10, la de las capturas (pedido del
+ * usuario, 2026-12-30). Al entrar arrancan al
  * 60 % del alto de la ventana (por debajo de la mitad, pedido del usuario,
  * 2026-11-25: se ve más el scroll hasta los casos). Tan altas como la ventana
  * una vez que el título se fue (pedido del usuario, 2026-11-25), con tope en
@@ -257,7 +278,7 @@ export interface CaseLook {
  * (2026-11-25; ancho y arranque, 2026-12-02).
  */
 export const CASE_LOOK: CaseLook = {
-  aspect: 1.5,
+  aspect: 1.38,
   compactAspect: 0.8,
   maxWidth: 860,
   maxFraction: 0.9,
