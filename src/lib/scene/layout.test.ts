@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introMagnify, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -185,7 +185,7 @@ describe('showcaseBand', () => {
 
   it('nunca menos del mínimo: ahí la card se achica', () => {
     expect(band(960, 768)).toBe(SHOWCASE_WARP.minHeight)
-    expect(band(375, 812, true)).toBe(SHOWCASE_WARP.minHeight)
+    expect(band(375, 812, true)).toBe(SHOWCASE_WARP.compactHeight)
   })
 })
 
@@ -209,6 +209,14 @@ describe('showcaseIntro', () => {
 
   it('un título alto empuja las cards', () => {
     expect(showcaseIntro(600, 300, 400, 0.5).cardTop).toBe(300 + 2 * INTRO_PAD)
+  })
+})
+
+describe('introMagnify', () => {
+  it('en escritorio, el del look; en un teléfono, lo que entra con su margen', () => {
+    expect(introMagnify(1.25, 860, 1456)).toBe(1.25)
+    expect(introMagnify(1.25, 310, 390) * 310).toBeCloseTo(358)
+    expect(introMagnify(1.25, 380, 390)).toBe(1)
   })
 })
 

@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { caseCardLayout } from './case-card.js'
-import { CASE_BODY_LOOK, answerOpacity, countAt, countFrom, factGrid, inView, lineAt, nextCard, processTimeline, reached, sheetPose, storyMedia } from './case-body.js'
+import { CASE_BODY_LOOK, answerOpacity, countAt, countFrom, factGrid, inView, lineAt, nextCard, processTimeline, reached, readTo, sheetPose, storyMedia } from './case-body.js'
 
 const LOOK = CASE_BODY_LOOK.process
 
 describe('inView y reached', () => {
   const view = { top: 100, bottom: 1000 }
+
+  it('lo leído va de 0 a 1 con lo que ya entró en la ventana', () => {
+    expect(readTo(view, 1000, 500)).toBe(0)
+    expect(readTo(view, 500, 500, 0)).toBe(1)
+    expect(readTo(view, 750, 500, 0)).toBe(0.5)
+    expect(readTo(view, 0, 0)).toBe(1)
+  })
 
   it('ve lo que toca la ventana y, con margen, lo que está cerca', () => {
     expect(inView(view, 900, 300)).toBe(true)

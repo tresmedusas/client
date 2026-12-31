@@ -168,6 +168,11 @@ export function reached(view: BlockView, top: number, fraction: number = CASE_BO
   return view.bottom - top > (view.bottom - view.top) * fraction
 }
 
+/** Cuánto (0 a 1) de lo que empieza en `top` y mide `height` ya entró en la ventana, con el margen de `reached`. */
+export function readTo(view: BlockView, top: number, height: number, fraction: number = CASE_BODY_LOOK.enterAt): number {
+  return height > 0 ? clamp01((view.bottom - (view.bottom - view.top) * fraction - top) / height) : 1
+}
+
 // ── Historia ─────────────────────────────────────────────────────
 
 /**

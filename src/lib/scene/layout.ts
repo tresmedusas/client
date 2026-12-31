@@ -364,6 +364,11 @@ export function introScale(magnify: number, reveal: number): number {
   return 1 + (Math.max(1, magnify) - 1) * (1 - t * t * (3 - 2 * t))
 }
 
+/** Con cuánto arranca la card: el magnify del look, sin pasar de la ventana con su margen (en un teléfono la rozaría). */
+export function introMagnify(magnify: number, cardWidth: number, viewportWidth: number): number {
+  return Math.max(1, Math.min(magnify, (viewportWidth - 2 * gutter(viewportWidth)) / Math.max(1, cardWidth)))
+}
+
 /**
  * Cuánto se encienden los bordes del showcase durante la entrada (0 a 1):
  * nada mientras se ve el título, y crecen desde los bordes en el último

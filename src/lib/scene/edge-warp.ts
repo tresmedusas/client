@@ -105,11 +105,13 @@ export const HOME_WARP: WarpLook = {
  * se estiran hacia el borde y se abren, y arriba y abajo, el reflejo de los
  * casos. Valores ajustados por el usuario en el banco de pruebas
  * (`src/lib/lab/`), 2026-11-25 (la segunda vez, ya con la fila horizontal).
+ * En un teléfono la franja baja de 60 a 28 px (2026-12-30): con los casos en
+ * su color, 60 px se comían la card y tapaban lo que se muestra.
  */
 export const SHOWCASE_WARP: WarpLook = {
   height: 150,
   maxFraction: 0.22,
-  compactHeight: 60,
+  compactHeight: 28,
   minHeight: 60,
   curve: 0.34,
   stretch: 0.9,

@@ -8,7 +8,7 @@
   import { bindTail } from '$lib/line-breaks.js'
   import { FONT, PALETTE, type CaseTone } from '$lib/tokens.js'
   import { blockEntrance } from './block-entrance.svelte.js'
-  import { CASE_BODY_LOOK, lineAt, processTimeline, reached, sheetPose, type BlockView } from './case-body.js'
+  import { CASE_BODY_LOOK, lineAt, processTimeline, reached, readTo, sheetPose, type BlockView } from './case-body.js'
   import CaseFacts from './case-facts.svelte'
   import CaseSheet from './case-sheet.svelte'
   import { ENTRANCE_LOOK as ENTER } from './entrance.js'
@@ -98,7 +98,16 @@
   })
   /** El trazo llegó a la hoja `k` y la ventana, a sus datos. */
   const ticking = (k: number) => time >= (timeline.ticks[k] ?? 0) && reached(view, sheetTop(k) + factsTop(k))
-  const progress = $derived(lineAt(time, timeline))
+  /**
+   * En un teléfono las hojas no entran en la ventana: el trazo baja con el
+   * scroll, hasta donde ya se leyó, y no vuelve atrás.
+   */
+  const readable = $derived(compact ? readTo(view, sheetsTop, total) : 1)
+  let farthest = $state(0)
+  $effect(() => {
+    if (measured && readable > untrack(() => farthest)) farthest = readable
+  })
+  const progress = $derived(Math.min(lineAt(time, timeline), Math.max(farthest, readable)))
   /** El surco del trazo aparece con las hojas ya en camino. */
   const track = $derived(entrance.at((timeline.spread[0] ?? 0) + LOOK.spread * 0.4, 0.7))
 
