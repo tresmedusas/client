@@ -103,6 +103,19 @@ describe('Deck como página', () => {
     expect(deck.position).toBe(0)
   })
 
+  it('reveal trae a la vista lo que recibió el foco; con `instant`, sin animar', () => {
+    const deck = deckOf(1)
+    deck.setFrame(0, 96, 3000, 2000)
+    deck.reveal(500)
+    expect(deck.moving).toBe(true)
+    run(deck)
+    expect(deck.innerOf(0)).toBeCloseTo(500, 0)
+    deck.instant = true
+    deck.reveal(300)
+    expect(deck.moving).toBe(false)
+    expect(deck.innerOf(0)).toBeCloseTo(800, 0)
+  })
+
   it('una escena alta scrollea adentro y después pasa a la siguiente', () => {
     const deck = deckOf(3)
     deck.setFrame(1, 96, 1200, 400)
