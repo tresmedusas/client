@@ -79,6 +79,8 @@
   /** Corrimiento por el arrastre (px, positivo hacia la derecha), y adonde va al soltar. */
   let pan = $state(0)
   let panTarget = 0
+  /** Al volver de un caso, su card queda entera a la vista (centrada, hasta donde llega el arrastre) hasta que alguien corre la fila. */
+  let returned = untrack(() => startCase)
   let panning = $state(false)
   /** Las cards, centradas en la columna (pueden salir de ella) y corridas por el arrastre, bajo el encabezado. */
   const left = $derived((width - wall.width) / 2 + pan)
@@ -113,6 +115,7 @@
       active = Math.min(active, count - 1)
       lens = rest(w, active)
       pointer = null
+      if (returned !== null) pan = w.width / 2 - cellCenter(w, returned).x
       pan = panTarget = clampPan(pan)
     })
   })
@@ -181,6 +184,7 @@
 
   /** Las cards van a `to` (acotado a lo que da el arrastre): con movimiento, de a poco; si no, de una vez. */
   function glideTo(to: number) {
+    returned = null
     panTarget = clampPan(to)
     if (motion) panning = panTarget !== pan
     else pan = panTarget
@@ -192,6 +196,7 @@
 
   function dragStart(e: PointerEvent) {
     if (range <= 0 || e.button !== 0) return
+    returned = null
     panning = false
     drag = { x: e.clientX, y: e.clientY, from: pan, axis: null, last: e.clientX, lastT: e.timeStamp, velocity: 0 }
   }
@@ -233,6 +238,7 @@
     const y0 = originY + top
     if (x < x0 || x > x0 + wall.width || y > y0 || y < y0 - wall.height) return
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewportWidth : 1
+    returned = null
     panning = false
     const from = pan
     pan = panTarget = clampPan(pan - e.deltaX * unit)

@@ -66,13 +66,17 @@ export interface CasesLook {
   ctaGap: number
 }
 
+/**
+ * La proporción es la de las capturas, 16:10 (2026-12-30; antes 1.3 y 3:2): más
+ * altas, la card les cortaba los costados y con ellos los textos.
+ */
 export const CASES_LOOK: CasesLook = {
   columns: 4,
   compactColumns: 1,
   gap: 20,
   compactGap: 12,
-  aspect: 1.3,
-  compactAspect: 1.5,
+  aspect: 1.6,
+  compactAspect: 1.6,
   maxWidth: 1600,
   widthFraction: 0.9,
   compactFraction: 0.92,
