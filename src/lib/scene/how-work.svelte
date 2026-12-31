@@ -19,8 +19,8 @@
    * sentidos. Debajo, el título y el texto del paso, sin número, y un trazo
    * por paso que muestra el avance (`step-captions.svelte`). Todo centrado
    * (DESIGN.md §6). La página de un caso usa la misma escena para contar cómo
-   * se hizo, con sus etapas y la pieza oscura en el color del cliente (pedido
-   * del usuario, 2026-12-30).
+   * se hizo, con sus etapas y una figura propia (`figure`; pedido del
+   * usuario, 2026-12-31).
    *
    * El contenido va en px de la ventana: su tope es el de la escena, bajo la
    * navbar.
@@ -30,6 +30,8 @@
     steps: readonly Item[]
     /** El color de la pieza que es el problema. @default `brandDeep` */
     accent?: string
+    /** La figura de un caso (`figures/cases`). @default las piezas de la home */
+    figure?: BuildFigure
     width: number
     viewportWidth: number
     viewportHeight: number
@@ -47,7 +49,7 @@
   }
 
   const props: Props = $props()
-  const { section, steps, accent, width, viewportWidth, viewportHeight, compact, d, slide, motion, onmeasure, ontrack } = $derived(props)
+  const { section, steps, accent, figure, width, viewportWidth, viewportHeight, compact, d, slide, motion, onmeasure, ontrack } = $derived(props)
 
   const N = $derived(steps.length)
 
@@ -64,7 +66,7 @@
       if (variant === 'sheets') void import('$lib/lab/how-sheets/how-sheets.svelte').then((m) => (Sheets = m.default))
     })
   }
-  const build = $derived(variant === 'layers' && buildLayers ? buildLayers : buildPieces)
+  const build = $derived(figure ? figure : variant === 'layers' && buildLayers ? buildLayers : buildPieces)
   /** La figura se arma al montar: si cambia cómo se dibuja, se vuelve a montar. */
   const figureKey = $derived([variant, accent, build === buildPieces, compact, look.ink, look.stroke, look.links, look.lens, look.blockZoom].join())
 

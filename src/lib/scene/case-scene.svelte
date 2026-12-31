@@ -15,6 +15,7 @@
   import Closing from './closing.svelte'
   import type { Deck } from './deck.svelte.js'
   import type { SceneFrame } from './deck-logic.js'
+  import { CASE_FIGURES } from './figures/cases/index.js'
   import HowWork from './how-work.svelte'
   import SceneSlot from './scene-slot.svelte'
   import type { WindowInsets } from './window-insets.js'
@@ -23,7 +24,7 @@
    * Las escenas de la página de un caso, en el orden de `CASE_SCENES` (pedido
    * del usuario, 2026-12-30): un deck, como la home. El color del cliente
    * marca el ritmo: la portada y la historia van sobre él, el proceso lo lleva
-   * en una sola pieza, y el siguiente caso llega en el suyo.
+   * en su propia figura, y el siguiente caso llega en el suyo.
    */
   interface Props {
     deck: Deck
@@ -149,6 +150,7 @@
         section={PROCESS_SECTION}
         steps={stages}
         accent={tone.color}
+        figure={CASE_FIGURES[project.id]}
         {width}
         {viewportWidth}
         {viewportHeight}
