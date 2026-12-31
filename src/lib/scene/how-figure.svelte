@@ -41,6 +41,8 @@
     /** La figura y cómo se dibuja (se leen al montar: para cambiarlos, se vuelve a montar). */
     build: BuildFigure
     look: HowWorkLook
+    /** El color de la pieza que es el problema (el de un cliente). @default `brandDeep` */
+    accent?: string
     compact: boolean
     /** Marco, en px CSS. */
     width: number
@@ -58,7 +60,7 @@
     motion: boolean
   }
 
-  let { build, look, compact, width, height, x, y, z = 0, progress, opacity = 1, active, motion }: Props = $props()
+  let { build, look, accent, compact, width, height, x, y, z = 0, progress, opacity = 1, active, motion }: Props = $props()
 
   /** Franja del borde del marco en la que la figura se desvanece, en px CSS. */
   const EDGE_FADE = 40
@@ -66,7 +68,7 @@
   const engine = useEngine()
   const { renderer, invalidate } = useThrelte()
 
-  const kit = untrack(() => new Kit({ ink: look.ink, stroke: look.stroke, solid: true }))
+  const kit = untrack(() => new Kit({ ink: look.ink, stroke: look.stroke, solid: true, accent }))
   const figure = untrack(() => build(kit, look, compact))
   const scene = new Scene()
   const pivot = new Group()

@@ -10,8 +10,13 @@ export const CASE_HERO = {
   compactMarkGap: 22,
   mediaGap: 52,
   compactMediaGap: 32,
-  /** La previsualización: ancho máximo y proporción (16:10, la de las capturas). */
+  /** En una ventana baja, el aire de escritorio se achica hasta esta fracción: la previsualización tiene prioridad. */
+  tightest: 0.5,
+  /** Desde qué alto de área el aire va entero. */
+  roomy: 772,
+  /** La previsualización: ancho máximo, mínimo y proporción (16:10, la de las capturas). */
   mediaWidth: 960,
+  minMediaWidth: 280,
   mediaAspect: 1.6,
   /** Hasta qué fracción de la previsualización llega el color: el resto apoya en el papel. */
   band: 0.62,
@@ -30,12 +35,18 @@ export interface CaseHeroLayout {
   height: number
 }
 
-/** La portada en una columna de `width`, con el titular y la línea de `headHeight` de alto. */
-export function caseHeroLayout(width: number, headHeight: number, compact: boolean): CaseHeroLayout {
-  const markTop = compact ? CASE_HERO.compactTop : CASE_HERO.top
-  const headTop = markTop + CASE_HERO.mark + (compact ? CASE_HERO.compactMarkGap : CASE_HERO.markGap)
-  const mediaTop = Math.round(headTop + headHeight + (compact ? CASE_HERO.compactMediaGap : CASE_HERO.mediaGap))
-  const mediaWidth = Math.round(Math.min(width, CASE_HERO.mediaWidth))
+/**
+ * La portada en una columna de `width`, con el titular y la línea de
+ * `headHeight` de alto. Entra entera en `area` px de alto (la ventana bajo la
+ * navbar): la previsualización toma lo que queda.
+ */
+export function caseHeroLayout(width: number, headHeight: number, compact: boolean, area: number): CaseHeroLayout {
+  const air = compact ? 1 : Math.min(1, Math.max(CASE_HERO.tightest, area / CASE_HERO.roomy))
+  const markTop = compact ? CASE_HERO.compactTop : Math.round(CASE_HERO.top * air ** 2)
+  const headTop = markTop + CASE_HERO.mark + Math.round((compact ? CASE_HERO.compactMarkGap : CASE_HERO.markGap) * air)
+  const mediaTop = Math.round(headTop + headHeight + (compact ? CASE_HERO.compactMediaGap : CASE_HERO.mediaGap) * air)
+  const room = (area - mediaTop) * CASE_HERO.mediaAspect
+  const mediaWidth = Math.round(Math.max(CASE_HERO.minMediaWidth, Math.min(width, CASE_HERO.mediaWidth, room)))
   const mediaHeight = Math.round(mediaWidth / CASE_HERO.mediaAspect)
   return {
     markY: markTop + CASE_HERO.mark / 2,

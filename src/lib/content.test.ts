@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABOUT, CASE_SCENES, CONTACT_SECTION, HOME_SCENES, FEATURED, caseHref, caseIndex, caseOf, caseSection, HOW_WORK, pageOf, scenesOf, SHOWCASE, SHOWCASE_SCENES, TERMS_SCENES, type Section } from './content.js'
+import { ABOUT, CASE_PAGE, CASE_SCENES, CONTACT_SECTION, HOME_SCENES, FEATURED, caseHref, caseIndex, caseOf, caseSection, HOW_WORK, pageOf, scenesOf, SHOWCASE, SHOWCASE_SCENES, TERMS_SCENES, type Section } from './content.js'
 import { headlineParts } from './inline-headline.js'
 import { leadIn } from './lead-in.js'
 
@@ -26,6 +26,13 @@ describe('scenesOf', () => {
     }
     expect(caseOf('/showcase/no-existe')).toBeUndefined()
     expect(pageOf('/showcase/no-existe')).toBe('home')
+  })
+})
+
+describe('CASE_SCENES', () => {
+  it('termina en el cierre y no repite anclas', () => {
+    expect(CASE_SCENES.at(-1)).toBe(CASE_PAGE.closing.section.id)
+    expect(new Set(CASE_SCENES).size).toBe(CASE_SCENES.length)
   })
 })
 

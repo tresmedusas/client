@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CONTACT_SECTION, HOME_SCENES, type Project } from '$lib/content.js'
+  import { CONTACT_SECTION, HOME_SCENES, HOW_WORK, type Project } from '$lib/content.js'
   import About from './about.svelte'
   import type { ScreenRect } from './case-transition.js'
   import Closing from './closing.svelte'
@@ -52,6 +52,8 @@
   {#snippet children(d, frame, slide, rise)}
     <!-- La escena queda quieta y el scroll interno (`slide`) recorre las etapas. -->
     <HowWork
+      section={HOW_WORK.section}
+      steps={HOW_WORK.steps}
       {width}
       {viewportWidth}
       {viewportHeight}

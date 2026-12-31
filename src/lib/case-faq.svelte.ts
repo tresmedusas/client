@@ -2,16 +2,17 @@
  * Qué preguntas del caso están abiertas y cuál tiene el foco del teclado. Lo
  * comparten la capa semántica (`<details>`, que recibe el teclado) y la escena
  * (`scene/case-faq.svelte`, que recibe el click), así las dos muestran
- * siempre lo mismo. Cada página de un caso arranca con todas cerradas.
+ * siempre lo mismo. Cada página de un caso arranca con la primera abierta, que
+ * muestra cómo se usan.
  */
 class CaseFaq {
   /** El caso al que pertenece el estado. */
   private _id = $state<string | null>(null)
-  private _open = $state<readonly number[]>([])
+  private _open = $state<readonly number[]>([0])
   private _focused = $state<number | null>(null)
 
   isOpen(id: string, index: number): boolean {
-    return this._id === id && this._open.includes(index)
+    return this._id === id ? this._open.includes(index) : index === 0
   }
 
   isFocused(id: string, index: number): boolean {
@@ -34,10 +35,10 @@ class CaseFaq {
     this._focused = index
   }
 
-  /** Otro caso: todo cerrado. */
+  /** Otro caso: vuelve a la primera. */
   reset(): void {
     this._id = null
-    this._open = []
+    this._open = [0]
     this._focused = null
   }
 

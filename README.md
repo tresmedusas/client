@@ -31,6 +31,7 @@ npm run build
 | Cómo trabajamos: cuánto scroll lleva cada etapa y cómo se ve la figura | `HOW_LOOK` en `src/lib/scene/how-work-look.ts`; las piezas y sus etapas, `figures/pieces.ts`; los cuadros de la capa semántica, `static/figures/como-trabajamos-*.webp` (son capturas de la figura: si cambia, hay que volver a exportarlos) |
 | Casos de éxito de la home: cards y vidrio | `CASES_LOOK` en `src/lib/scene/success-cases.ts` (layout y vidrio, funciones puras) y `success-cases.svelte`; los casos son los destacados del showcase (`FEATURED`) y el botón, `SUCCESS_CASES.more`, en `content.ts`. Se ajustan en vivo en la pestaña «Casos home» del banco de pruebas (`npm run dev`) |
 | Casos: datos de la card y de la portada, y cuerpo de su página | `SHOWCASE.projects` en `src/lib/content.ts` y `CASES` en `src/lib/cases.ts` (aparte, para que no entre al primer JS); el color del cliente, `CASE_COLOR` en `tokens.ts`; las imágenes, `static/casos/`, y los videos, `static/casos/video/` (no se versionan) |
+| Historia de un caso: cuánto scroll lleva cada paso y cómo se mueven las capturas | `STAGE_LOOK` en `src/lib/scene/case-stage.ts` |
 | Adónde vuelve la página de un caso (la home o el showcase) | `src/lib/case-origin.svelte.ts`, que fija `src/routes/+layout.svelte` |
 | Logo animado del hero, lente del botón, franja de luz y grano | `src/lib/scene/hero-logo.svelte` (anima `static/brand/medusa-s.svg`), `prism-beams.glsl` (los haces), `prism-ring.frag.glsl` (lente del botón, con la flecha y el aro) y `hero-edge.svelte` + `prism-edge.frag.glsl` (franja de arriba y grano) |
 | Modal de un fundador: bio y empresas donde trabajó | La bio y las empresas, `ABOUT.founders` y `COMPANIES` en `content.ts`; los íconos, `static/companies/`; el modal, `src/lib/founder-dialog.svelte`, y su haz, `light-beam.ts` |
@@ -40,6 +41,7 @@ npm run build
 
 - `/`: Hero, Cómo trabajamos, Casos de éxito, Nosotros y Contacto.
 - `/showcase`: apertura con el índice, un proyecto por escena y cierre.
+- `/showcase/{id}`: un caso, en siete escenas: Portada, Resumen, Historia, Proceso, Preguntas, Siguiente caso y cierre (`CASE_SCENES`). El proceso es la escena de «Cómo trabajamos» con los pasos y el color del caso.
 
 ## Cómo funciona
 

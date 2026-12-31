@@ -1,14 +1,16 @@
 <script lang="ts">
   import { caseFaq } from './case-faq.svelte.js'
-  import { FAQ_SECTION, NEXT_SECTION, PROCESS_SECTION, nextCases, summarySection } from './case-sections.js'
+  import { FAQ_SECTION, PROCESS_SECTION, nextCase, summarySection } from './case-sections.js'
   import type { CaseBody } from './cases.js'
   import { SHOWCASE, type Project } from './content.js'
   import InlineHeadline from './inline-headline.svelte'
   import LeadIn from './lead-in.svelte'
+  import { caseToneCss } from './tokens.js'
 
   /**
    * El cuerpo de la página de un caso en la capa semántica: lo mismo que
-   * dibuja la escena (`scene/case-*.svelte`), en el mismo orden. Las preguntas
+   * dibuja la escena (`scene/case-*.svelte`), con una sección por escena
+   * (`CASE_SCENES`), en el mismo orden. Las preguntas
    * son `<details>` y comparten su estado con la escena (`case-faq.svelte.ts`).
    */
   interface Props {
@@ -19,18 +21,18 @@
   let { project, body }: Props = $props()
 
   const summary = $derived(summarySection(project, body))
-  const next = $derived(nextCases(SHOWCASE.projects, project.id))
+  const next = $derived(nextCase(SHOWCASE.projects, project.id))
 
-  // Al salir del caso, las preguntas vuelven a estar cerradas.
+  // Al salir del caso, las preguntas vuelven a como arrancan.
   $effect(() => {
     void project.id
     return () => caseFaq.reset()
   })
 </script>
 
-<div class="case-body">
-  <div class="block" id={summary.id}>
-    <h2><InlineHeadline text={summary.title} /></h2>
+<section id={summary.id} class="summary" aria-labelledby="{summary.id}-title">
+  <div>
+    <h2 id="{summary.id}-title"><InlineHeadline text={summary.title} /></h2>
     <p class="lead"><LeadIn text={body.summary} /></p>
     <dl class="numbers">
       {#each body.numbers as number (number.label)}
@@ -40,97 +42,74 @@
         </div>
       {/each}
     </dl>
-    <dl class="facts">
-      {#each body.facts as fact (fact.label)}
-        <div>
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      {/each}
-    </dl>
   </div>
-
-  {#each body.story as step (step.title)}
-    <div class="block step">
-      <div class="field" class:bleed={step.media.background === 'client'}>
-        <img src={step.media.src} alt={step.media.alt} loading="lazy" />
+  <dl class="facts">
+    {#each body.facts as fact (fact.label)}
+      <div>
+        <dt>{fact.label}</dt>
+        <dd>{fact.value}</dd>
       </div>
-      <h2><InlineHeadline text={step.title} /></h2>
-      <p><LeadIn text={step.body} /></p>
+    {/each}
+  </dl>
+</section>
+
+<section id="historia" class="story field" style={caseToneCss(project.id)} aria-label="Historia">
+  {#each body.story as step (step.title)}
+    <div class="step">
+      <div>
+        <h2><InlineHeadline text={step.title} /></h2>
+        <p><LeadIn text={step.body} /></p>
+      </div>
+      <img src={step.media.src} alt={step.media.alt} loading="lazy" />
     </div>
   {/each}
+</section>
 
-  <div class="block process" id={PROCESS_SECTION.id}>
-    <h2><InlineHeadline text={PROCESS_SECTION.title} /></h2>
-    <ol class="stages">
-      {#each body.process as stage (stage.title)}
-        <li>
-          <h3><InlineHeadline text={stage.title} /></h3>
-          <p><LeadIn text={stage.body} /></p>
-          <ul>
-            {#each stage.facts as fact (fact)}
-              <li>{fact}</li>
-            {/each}
-          </ul>
-        </li>
-      {/each}
-    </ol>
+<section id={PROCESS_SECTION.id} class="process" aria-labelledby="{PROCESS_SECTION.id}-title">
+  <h2 id="{PROCESS_SECTION.id}-title"><InlineHeadline text={PROCESS_SECTION.title} /></h2>
+  <ol class="steps">
+    {#each body.process as stage (stage.title)}
+      <li>
+        <h3><InlineHeadline text={stage.title} /></h3>
+        <p><LeadIn text={stage.body} /></p>
+      </li>
+    {/each}
+  </ol>
+</section>
+
+<section id={FAQ_SECTION.id} class="questions" aria-labelledby="{FAQ_SECTION.id}-title">
+  <h2 id="{FAQ_SECTION.id}-title"><InlineHeadline text={FAQ_SECTION.title} /></h2>
+  <div class="faq">
+    {#each body.faq as item, i (item.question)}
+      <details open={caseFaq.isOpen(project.id, i)} ontoggle={(e) => caseFaq.setOpen(project.id, i, e.currentTarget.open)}>
+        <summary onfocus={() => caseFaq.focus(project.id, i)} onblur={() => caseFaq.focus(project.id, null)}>{item.question}</summary>
+        <p>{item.answer}</p>
+      </details>
+    {/each}
   </div>
+</section>
 
-  <div class="block" id={FAQ_SECTION.id}>
-    <h2><InlineHeadline text={FAQ_SECTION.title} /></h2>
-    <div class="faq">
-      {#each body.faq as item, i (item.question)}
-        <details open={caseFaq.isOpen(project.id, i)} ontoggle={(e) => caseFaq.setOpen(project.id, i, e.currentTarget.open)}>
-          <!-- `focusin`, que Svelte delega en la raíz, y no `focus`: así va después del del stage, que lleva la página a su principio, y la escena trae la pregunta a la vista. -->
-          <summary onfocusin={() => caseFaq.focus(project.id, i)} onfocusout={() => caseFaq.focus(project.id, null)}>{item.question}</summary>
-          <p>{item.answer}</p>
-        </details>
-      {/each}
+{#if next}
+  <section id={next.section.id} class="next field" style={caseToneCss(next.project.id)} aria-labelledby="{next.section.id}-title">
+    <div class="step">
+      <div>
+        <p class="label">{next.section.label}</p>
+        <h2 id="{next.section.id}-title"><InlineHeadline text={next.section.title} /></h2>
+        <p>{next.section.intro}</p>
+        <p><a href={next.open.href} aria-label="{next.open.label}: {next.project.name}">{next.open.label}</a></p>
+      </div>
+      <img src={next.project.preview.src} alt="" loading="lazy" />
     </div>
-  </div>
-
-  <div class="block" id={NEXT_SECTION.id}>
-    <h2><InlineHeadline text={NEXT_SECTION.title} /></h2>
-    <ul class="next">
-      {#each next as item (item.href)}
-        <li>
-          <a href={item.href}>
-            <img
-              src={item.project.preview.src}
-              alt=""
-              loading="lazy"
-              class:contain={item.project.preview.fit === 'contain'}
-              class:top={item.project.preview.align === 'top'}
-              class:deep={item.project.preview.background === 'deep'}
-              class:client={item.project.preview.background === 'client'}
-            />
-            {item.project.name}
-            <span>{item.project.line}</span>
-          </a>
-        </li>
-      {/each}
-    </ul>
-  </div>
-</div>
+  </section>
+{/if}
 
 <style>
-  /* Centrado por convención (DESIGN.md §6), con las líneas finas de la escena. */
-  .case-body {
-    --line: color-mix(in srgb, var(--color-ink) 10%, transparent);
-    text-align: center;
-  }
-
-  .block {
+  /* Alineado a la izquierda, como las escenas (DESIGN.md §6): dos columnas en escritorio y una en un teléfono. */
+  section {
+    --line: color-mix(in srgb, var(--color-ink) 12%, transparent);
     margin-top: 6rem;
   }
 
-  .block > p {
-    max-width: 34rem;
-    margin-inline: auto;
-  }
-
-  /* Como en la escena: ningún título ni párrafo deja una palabra sola en la última línea. */
   h2,
   h3 {
     text-wrap: balance;
@@ -138,143 +117,122 @@
 
   p,
   dt,
-  dd,
-  li {
+  dd {
     text-wrap: pretty;
   }
 
   dl,
-  dd,
-  ul,
-  ol {
+  dd {
     margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
-  dl div {
-    display: flex;
-    flex-direction: column;
+  .summary,
+  .questions,
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 5rem;
+    align-items: start;
+  }
+
+  .questions {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem 4rem;
+    align-items: center;
   }
 
   /* El número arriba y su texto debajo; en el HTML, el término va primero. */
   .numbers {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
     margin-top: 3rem;
   }
 
   .numbers div {
+    display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    padding: 0 1rem;
-  }
-
-  .numbers div + div {
-    border-left: 1px solid var(--line);
   }
 
   .numbers dt,
   .facts dt {
     color: var(--color-muted);
-    font-size: 0.875rem;
     line-height: 1.4;
   }
 
+  .numbers dt {
+    font-size: 0.9375rem;
+  }
+
   .numbers dd {
-    font-size: clamp(2.4rem, 8vw, 3.75rem);
+    font-size: 2.5rem;
     font-weight: 900;
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
 
   .facts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 3rem;
+    border-bottom: 1px solid var(--line);
   }
 
   .facts div {
-    box-sizing: border-box;
-    width: calc(100% / 3);
-    padding: 1.5rem 1rem;
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    padding: 1rem 0;
     border-top: 1px solid var(--line);
-  }
-
-  .facts dd {
     line-height: 1.4;
   }
 
-  /* La imagen de un paso, sobre un campo del color del cliente; la que ya viene sobre él lo llena. */
+  /*
+    El color del cliente de lado a lado: la sombra lo extiende sin sumar
+    scroll de costado, como en el pie.
+  */
   .field {
-    box-sizing: border-box;
-    margin-bottom: 2rem;
-    padding: 32px;
-    aspect-ratio: 16 / 10;
-    border-radius: 28px;
+    padding-block: 5rem;
     background: var(--case-color);
+    box-shadow: 0 0 0 100vmax var(--case-color);
+    clip-path: inset(0 -100vmax);
+    color: var(--case-ink);
+  }
+
+  .field :global(.inline-headline),
+  .field :global(.inline-headline strong),
+  .field p,
+  .field p :global(*),
+  .field a {
+    color: var(--case-ink);
   }
 
   .field img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-  }
-
-  .field.bleed {
-    padding: 0;
+    height: auto;
     border-radius: 16px;
   }
 
-  .field.bleed img {
-    border-radius: 16px;
+  .step + .step {
+    margin-top: 5rem;
   }
 
-  /*
-    El proceso, sobre una franja del color del cliente de lado a lado: la
-    sombra la extiende sin sumar scroll de costado, como en el pie.
-  */
+  .next + :global(section),
+  .story + section {
+    margin-top: 6rem;
+  }
+
   .process {
-    padding-block: 5rem;
-    background: var(--case-color);
-    box-shadow: 0 0 0 100vmax var(--case-color);
-    clip-path: inset(0 -100vmax);
+    text-align: center;
   }
 
-  .process h2 :global(.inline-headline) {
-    color: var(--case-muted);
-  }
-
-  .process h2 :global(.inline-headline strong) {
-    color: var(--case-ink);
-  }
-
-  .stages {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-
-  .stages > li {
-    padding: 1.75rem 1.5rem;
-    border-radius: 16px;
-    background: var(--color-paper);
-  }
-
-  .stages li li {
-    padding: 0.65rem 0;
-    border-top: 1px solid var(--line);
-    font-size: 0.9375rem;
-    line-height: 1.4;
+  .process .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .faq {
-    max-width: 47.5rem;
-    margin: 2rem auto 0;
     border-bottom: 1px solid var(--line);
   }
 
@@ -285,8 +243,10 @@
   /* El signo de la escena, un más que pasa a menos, en lugar del triángulo del navegador. */
   summary {
     position: relative;
-    padding: 1.4rem 2.75rem;
+    padding: 1.6rem 3rem 1.6rem 0;
+    font-size: 1.25rem;
     font-weight: 700;
+    line-height: 1.35;
     list-style: none;
     cursor: pointer;
   }
@@ -300,7 +260,7 @@
     content: '';
     position: absolute;
     top: 50%;
-    right: 0.5rem;
+    right: 0.125rem;
     width: 14px;
     height: 1.5px;
     margin-top: -0.75px;
@@ -312,72 +272,21 @@
   }
 
   details p {
-    max-width: 34rem;
-    margin: 0 auto;
-    padding: 0 1rem 1.5rem;
-  }
-
-  .next {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    margin-top: 2.5rem;
-  }
-
-  .next a {
-    display: block;
-    font-weight: 700;
-  }
-
-  /* La línea de la card de la escena. */
-  .next a span {
-    display: block;
-    color: var(--color-muted);
-    font-weight: 400;
-  }
-
-  .next img {
-    display: block;
-    width: 100%;
-    margin-bottom: 0.75rem;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-sizing: border-box;
-  }
-
-  .next img.top {
-    object-position: top;
-  }
-
-  .next img.contain {
-    object-fit: contain;
-    padding: 18%;
-  }
-
-  .next img.deep {
-    background: var(--color-brand-deep);
-  }
-
-  /* La imagen ya viene sobre el color del cliente: sin borde (DESIGN.md §4). */
-  .next img.client {
-    border: 0;
+    max-width: 35rem;
+    margin: 0;
+    padding: 0 3rem 1.6rem 0;
   }
 
   @media (max-width: 759px) {
-    .field {
-      padding: 12px;
-      border-radius: 24px;
+    .summary,
+    .questions,
+    .step,
+    .process .steps {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .facts div {
-      width: 50%;
-    }
-
-    .stages,
-    .next {
-      grid-template-columns: 1fr;
+    .step img {
+      order: -1;
     }
   }
 </style>

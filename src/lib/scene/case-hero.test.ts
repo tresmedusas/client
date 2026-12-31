@@ -4,7 +4,7 @@ import { CASE_HERO, caseHeroLayout, floodBottom } from './case-hero.js'
 describe('caseHeroLayout', () => {
   it('apila la marca, el titular y la previsualización, sin pisarse', () => {
     for (const compact of [false, true]) {
-      const l = caseHeroLayout(compact ? 358 : 1080, 160, compact)
+      const l = caseHeroLayout(compact ? 358 : 1080, 160, compact, 772)
       expect(l.headTop).toBeGreaterThan(l.markY + CASE_HERO.mark / 2)
       expect(l.mediaTop).toBeGreaterThan(l.headTop + 160)
       expect(l.height).toBe(l.mediaTop + l.mediaHeight)
@@ -12,12 +12,16 @@ describe('caseHeroLayout', () => {
   })
 
   it('la previsualización va en 16:10, con tope de ancho, y el color termina adentro de ella', () => {
-    const l = caseHeroLayout(1080, 160, false)
+    const l = caseHeroLayout(1080, 160, false, 1000)
     expect(l.mediaWidth).toBe(CASE_HERO.mediaWidth)
     expect(l.mediaWidth / l.mediaHeight).toBeCloseTo(1.6)
     expect(l.bandBottom).toBeGreaterThan(l.mediaTop + l.mediaHeight / 2)
     expect(l.bandBottom).toBeLessThan(l.height)
-    expect(caseHeroLayout(358, 160, true).mediaWidth).toBe(358)
+    expect(caseHeroLayout(358, 160, true, 716).mediaWidth).toBe(358)
+  })
+
+  it('entra entera en la ventana: la previsualización toma lo que queda', () => {
+    for (const area of [500, 592, 772, 1200]) expect(caseHeroLayout(1080, 110, false, area).height).toBeLessThanOrEqual(area + 1)
   })
 })
 

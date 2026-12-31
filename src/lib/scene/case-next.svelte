@@ -1,107 +1,100 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { T } from '@threlte/core'
   import { Rect } from 'essentia-primitives'
-  import { NEXT_SECTION, nextCases } from '$lib/case-sections.js'
-  import { SHOWCASE, type Project } from '$lib/content.js'
-  import { PALETTE } from '$lib/tokens.js'
-  import { blockEntrance } from './block-entrance.svelte.js'
-  import { CASE_BODY_LOOK, nextCard, reached, type BlockView } from './case-body.js'
-  import CaseCard from './case-card.svelte'
+  import type { NextCase } from '$lib/case-sections.js'
+  import { FIGURE, caseTone } from '$lib/tokens.js'
+  import CasePlane from './case-plane.svelte'
+  import { fitMedia, planePose, stageLayout } from './case-stage.js'
   import type { ScreenRect } from './case-transition.js'
-  import { ENTRANCE_LOOK as ENTER, blockAt } from './entrance.js'
-  import { grid } from './layout.js'
+  import Cta from './cta.svelte'
+  import { CTA_HEIGHT, NAV_SPACE, SCENE_BOTTOM } from './layout.js'
   import SectionHead from './section-head.svelte'
 
   /**
-   * Otros casos, al final de la página de uno: los dos que siguen en el
-   * showcase, con su misma card (en el color de cada cliente). Un click abre
-   * el caso con la misma transición.
+   * El siguiente caso del showcase (pedido del usuario, 2026-12-30): la ventana
+   * ya es de su color, con su nombre y su previsualización en grande. Un click
+   * lo abre con la transición de siempre: el velo es de este mismo color, así
+   * que la imagen queda sola y viaja a su portada.
    */
   interface Props {
-    project: Project
+    next: NextCase
     width: number
+    viewportWidth: number
+    viewportHeight: number
     compact: boolean
-    motion: boolean
-    /** El bloque está cerca de la ventana: si no, no se dibuja y su reloj no corre. */
-    visible: boolean
-    /** Qué parte del bloque muestra la ventana. */
-    view: BlockView
-    /** La y en la ventana (origen en el centro, hacia arriba) del tope del bloque: de ahí sale la transición. */
+    /** Corrimiento de la escena (0 = en pantalla): al llegar, la imagen viene desde el fondo. */
+    d: number
+    /** La y en la ventana (origen en el centro, hacia arriba) del tope del contenido: de ahí sale la transición. */
     originY: number
+    motion: boolean
+    /** La escena está cerca: antes, la imagen no se pide. */
+    near: boolean
     focusedHref: string | null
     onmeasure: (height: number) => void
-    onopencase: (project: Project, index: number, href: string, from: ScreenRect) => void
-    /** El foco del teclado llegó a una card: dónde está, desde el tope del bloque, para traerla a la vista. */
-    onreveal: (top: number, height: number) => void
+    onopencase: (project: NextCase['project'], index: number, href: string, from: ScreenRect) => void
   }
 
-  let { project, width, compact, motion, visible, view, originY, focusedHref, onmeasure, onopencase, onreveal }: Props = $props()
+  let { next, width, viewportWidth, viewportHeight, compact, d, originY, motion, near, focusedHref, onmeasure, onopencase }: Props = $props()
 
-  const LOOK = CASE_BODY_LOOK.next
-  const cases = $derived(nextCases(SHOWCASE.projects, project.id))
-  const gap = $derived(compact ? LOOK.compactGap : LOOK.gap)
-  const columns = $derived(compact ? 1 : Math.max(1, cases.length))
-  const cells = $derived(grid(width, columns, gap))
-  const card = $derived(nextCard(cells.cellWidth, compact))
+  const ACTION_GAP = 32
+  const tone = $derived(caseTone(next.project.id))
+  const focused = $derived(focusedHref === next.href)
 
   let headHeight = $state(0)
-  const cardsTop = $derived(headHeight + (compact ? LOOK.compactHeadGap : LOOK.headGap))
-  const cardTop = (i: number) => cardsTop + Math.floor(i / columns) * (card.height + gap)
-  const rowCount = $derived(Math.ceil(cases.length / columns))
+  /** El texto y el botón, como bloque. */
+  const block = $derived(headHeight + ACTION_GAP + CTA_HEIGHT)
+  const layout = $derived(stageLayout(width, viewportWidth, viewportHeight, compact, block))
+  const size = $derived(fitMedia(1.6, layout.media))
+  /** En un teléfono, la imagen y el texto van juntos, centrados en la ventana. */
+  const GAP = 32
+  const free = $derived(viewportHeight - NAV_SPACE - SCENE_BOTTOM)
+  const mediaTop = $derived(compact ? NAV_SPACE + Math.max(0, (free - size.height - GAP - block) / 2) : layout.media.y - size.height / 2)
+  const mediaY = $derived(mediaTop + size.height / 2)
+  const blockTop = $derived(compact ? mediaTop + size.height + GAP : layout.media.y - block / 2)
+  /** Una distancia desde el borde de arriba de la ventana, en el contenido. */
+  const at = (y: number) => NAV_SPACE - y
 
   $effect(() => {
-    if (headHeight > 0) onmeasure(cardsTop + rowCount * card.height + Math.max(0, rowCount - 1) * gap)
+    if (headHeight > 0) onmeasure(Math.max(1, free))
   })
 
-  const focused = $derived(cases.findIndex((item) => item.href === focusedHref))
-  $effect(() => {
-    if (focused >= 0 && headHeight > 0) untrack(() => onreveal(cardTop(focused), card.height))
-  })
+  const pose = $derived(planePose(0, 0, size.height, 0, 0, motion ? Math.max(0, -d) : 0))
 
-  /** Dónde está la card en la ventana: de ahí sale la transición. */
-  const rectOf = (i: number): ScreenRect => ({
-    x: cells.x(i) - width / 2,
-    y: originY - cardTop(i) - card.height / 2,
-    width: card.width,
-    height: card.height,
-    frame: 1,
-  })
-
-  // La entrada (DESIGN.md §5): las cards, de a una, después del título.
-  const entrance = blockEntrance(() => ({ ready: headHeight > 0 && visible && reached(view, 0), visible, motion }))
-  const cardIn = (i: number) => entrance.at(blockAt(CASE_BODY_LOOK.contentAt, i), ENTER.duration)
-
-  // Las imágenes no se piden hasta que el bloque está cerca.
-  let seen = $state(false)
-  $effect(() => {
-    if (visible) seen = true
-  })
+  function open() {
+    onopencase(next.project, next.index, next.href, {
+      x: layout.media.x - width / 2,
+      y: originY + at(mediaY),
+      width: size.width,
+      height: size.height,
+    })
+  }
 </script>
 
-<T.Group {visible}>
-  <SectionHead section={NEXT_SECTION} {width} {compact} align="center" balance onmeasure={(h) => (headHeight = h)} />
+{#if focused}
+  <!-- Anillo de foco del teclado, en la tinta de su color. -->
+  <Rect width={size.width + 12} height={size.height + 12} radius={FIGURE.radius + 6} color={tone.ink} opacity={0.5} x={layout.media.x} y={at(mediaY)} z={-0.001} />
+{/if}
+{#if near && headHeight > 0}
+  <CasePlane src={next.project.preview.src} width={size.width} height={size.height} radius={FIGURE.radius} {pose} stage={tone.color} x={layout.media.x} y={at(mediaY)} z={0} />
+{/if}
+<!-- Zona del click: invisible, sobre la imagen. -->
+<Rect
+  width={size.width}
+  height={size.height}
+  opacity={0}
+  x={layout.media.x}
+  y={at(mediaY)}
+  z={0.002}
+  cursor="pointer"
+  onclick={(e) => {
+    // Un arrastre del deck que termina sobre la imagen no la abre.
+    if (e.delta <= 6) open()
+  }}
+/>
 
-  {#if headHeight > 0 && seen}
-    {#each cases as item, i (item.href)}
-      {@const k = cardIn(i)}
-      {@const y = -cardTop(i) - (1 - k) * ENTER.rise}
-      <CaseCard
-        project={item.project}
-        index={item.index}
-        cx={cells.x(i)}
-        {y}
-        cardWidth={card.width}
-        cardHeight={card.height}
-        frame={1}
-        {compact}
-        focused={i === focused}
-        onopen={() => onopencase(item.project, item.index, item.href, rectOf(i))}
-      />
-      {#if k < 1}
-        <!-- La card no tiene opacidad propia (son varias capas): entra desde el papel que la cubre. -->
-        <Rect width={card.width + 4} height={card.height + 4} radius={0} color={PALETTE.paper} opacity={1 - k} x={cells.x(i)} y={y - card.height / 2} z={0.03} />
-      {/if}
-    {/each}
+<T.Group position.y={at(blockTop)}>
+  <SectionHead section={next.section} width={layout.text.width} {compact} {tone} balance onmeasure={(h) => (headHeight = h)} />
+  {#if headHeight > 0}
+    <Cta link={next.open} variant="secondary" x={0} y={-headHeight - ACTION_GAP} {focused} onnavigate={open} />
   {/if}
 </T.Group>

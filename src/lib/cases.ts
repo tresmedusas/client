@@ -20,7 +20,16 @@ export interface CaseFact {
   value: string
 }
 
-/** Un paso de la historia: una imagen y su texto debajo. */
+/** Qué parte de la imagen es el objeto (px de una de 1600 × 1000) y el radio de sus esquinas. */
+export interface CaseCrop {
+  x: number
+  y: number
+  width: number
+  height: number
+  radius: number
+}
+
+/** Un paso de la historia: una imagen y su texto. */
 export interface CaseStep {
   /** Titular inline (DESIGN.md §3). */
   title: string
@@ -29,8 +38,11 @@ export interface CaseStep {
   media: {
     src: string
     alt: string
-    /** `client`: la imagen ya viene sobre el color del cliente y llena su lugar, sin margen. */
-    background?: 'client'
+    /**
+     * La imagen viene sobre el color del cliente: esto es lo que hay encima (un
+     * teléfono, una foto), que en la escena se mueve solo, como un objeto.
+     */
+    crop?: CaseCrop
   }
 }
 
@@ -38,8 +50,6 @@ export interface CaseStep {
 export interface CaseStage {
   title: string
   body: string
-  /** Lo que quedó de la etapa: hasta tres. */
-  facts: readonly string[]
 }
 
 export interface CaseQuestion {
@@ -95,22 +105,18 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Entendimos **la rutina.**',
         body: 'Primero, el recorrido. Definimos qué hace cada mañana una persona que busca trabajo y qué datos puede usar el sistema.',
-        facts: ['Un perfil por persona', 'Fuentes de ofertas configurables', 'Los datos, en la computadora de cada uno'],
       },
       {
         title: 'Lo dividimos **en partes.**',
         body: 'Cambios chicos. El trabajo se organizó en tickets que se revisan de a uno.',
-        facts: ['Plan escrito desde el primer día', 'Lectura, puntaje y paquete por separado'],
       },
       {
         title: 'Construimos **con pruebas.**',
         body: 'Todo se comprueba. Cada paquete pasa controles antes de mostrarse.',
-        facts: ['466 archivos de pruebas', 'Control que bloquea datos inventados', 'Revisión del PDF del CV'],
       },
       {
         title: 'La decisión **es tuya.**',
         body: 'Nada sale solo. Postular sin aprobación viene apagado.',
-        facts: ['Aprobar, editar o descartar', 'Un freno para todas las corridas'],
       },
     ],
     faq: [
@@ -164,22 +170,18 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Entendimos **el colegio.**',
         body: 'Primero, el contenido. Ordenamos lo que el colegio necesita comunicar.',
-        facts: ['Tres niveles educativos', 'Historia, misión y autoridades', 'Ingresos y contacto'],
       },
       {
         title: 'Lo dividimos **en secciones.**',
         body: 'Cada tema, en su lugar. Las partes se entienden por separado.',
-        facts: ['Niveles', 'Vida del colegio', 'Accesos y contacto'],
       },
       {
         title: 'Construimos **el sitio.**',
         body: 'Pensado para actualizarse. El contenido vive en un gestor separado de las páginas.',
-        facts: ['17 páginas', 'Gestor de contenido propio', 'Formulario de contacto'],
       },
       {
         title: 'Lo publicamos **en su dominio.**',
         body: 'Listo para las familias. El colegio tiene su contenido en un solo lugar.',
-        facts: ['Escritorio y teléfono', 'Privacidad y términos'],
       },
     ],
     faq: [
@@ -216,12 +218,12 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'El entrenamiento **de hoy.**',
         body: 'Se abre y se entrena. El alumno registra peso y repeticiones, serie por serie.',
-        media: { src: '/casos/pulso-alumno.webp', alt: 'Un ejercicio en la app del alumno', background: 'client' },
+        media: { src: '/casos/pulso-alumno.webp', alt: 'Un ejercicio en la app del alumno', crop: { x: 606, y: 60, width: 388, height: 879, radius: 52 } },
       },
       {
         title: 'El progreso, **a la vista.**',
         body: 'Cada ejercicio guarda su historia. El alumno ve su mejor marca y cómo avanza.',
-        media: { src: '/casos/pulso-progreso.webp', alt: 'Gráfico de progreso de un ejercicio', background: 'client' },
+        media: { src: '/casos/pulso-progreso.webp', alt: 'Gráfico de progreso de un ejercicio', crop: { x: 606, y: 60, width: 388, height: 879, radius: 52 } },
       },
       {
         title: 'El coach sabe **a quién mirar.**',
@@ -233,22 +235,18 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Entendimos **el método.**',
         body: 'Primero, el uso. Escribimos quién usa la app, para qué y qué no debe inventar el software.',
-        facts: ['Dos usuarios: alumno y coach', 'Recorridos principales descritos'],
       },
       {
         title: 'Lo dividimos **en fases.**',
         body: 'Cada fase cierra algo. El plan dice cuándo empieza y cuándo termina cada una.',
-        facts: ['Plan de entrega escrito', 'Entregas que se pueden probar'],
       },
       {
         title: 'Construimos **con pruebas.**',
         body: 'El código se comprueba solo, también en el navegador.',
-        facts: ['342 archivos de pruebas', '68 recorridos de punta a punta', 'Accesibilidad y uso sin conexión'],
       },
       {
         title: 'Lo entregamos **documentado.**',
         body: 'Queda todo escrito. El estado del producto vive junto al código.',
-        facts: ['Guía de puesta en marcha', 'Descarga y borrado de datos personales'],
       },
     ],
     faq: [
@@ -277,7 +275,7 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       { label: 'Cliente', value: 'Carpintería Ranch Muebles a Medida' },
       { label: 'Rubro', value: 'Muebles a medida' },
       { label: 'Ubicación', value: 'Caballito, Buenos Aires' },
-      { label: 'Tipo de trabajo', value: 'Sitio comercial con pedido de presupuesto' },
+      { label: 'Tipo de trabajo', value: 'Sitio comercial' },
       { label: 'Servicios', value: 'Diseño, desarrollo web y renders' },
       { label: 'Tecnología', value: 'HTML, CSS, JavaScript y GSAP' },
       { label: 'Año', value: '2026' },
@@ -303,22 +301,18 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Entendimos **el oficio.**',
         body: 'Primero, el negocio. Estudiamos la oferta y cómo llegan los pedidos antes de diseñar.',
-        facts: ['Plan del sitio por escrito', 'Decisiones documentadas'],
       },
       {
         title: 'Lo dividimos **en piezas.**',
         body: 'Tres piezas claras. Cada una se puede comprobar por separado.',
-        facts: ['Portada con medida', 'Catálogo con filtros', 'Pedido de presupuesto'],
       },
       {
         title: 'Construimos **con cuidado.**',
         body: 'También en los detalles. El sitio se usa con el dedo, con teclado y sin animaciones.',
-        facts: ['Pruebas automáticas en cada cambio', 'Foco visible para teclado', 'Versión con movimiento reducido'],
       },
       {
         title: 'Lo cargamos **con obra real.**',
         body: 'Fotos propias. El catálogo muestra trabajos terminados del taller.',
-        facts: ['25 trabajos', 'Reseñas de Google', 'Dirección, horarios y preguntas'],
       },
     ],
     faq: [
@@ -354,39 +348,35 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Cada sopa, **su color.**',
         body: 'Un sistema para toda la línea. El nombre del sabor va en grande y todos comparten la misma estructura.',
-        media: { src: '/casos/rezuma-packaging.webp', alt: 'Bolsas de sopa con sus etiquetas', background: 'client' },
+        media: { src: '/casos/rezuma-packaging.webp', alt: 'Bolsas de sopa con sus etiquetas', crop: { x: 411, y: 111, width: 778, height: 778, radius: 16 } },
       },
       {
         title: 'Para vender **a otros negocios.**',
         body: 'Un folleto claro. Presenta quiénes son, los beneficios para negocios y las sopas del año y de verano.',
-        media: { src: '/casos/rezuma-folleto.webp', alt: 'Folleto abierto con las sopas de la línea', background: 'client' },
+        media: { src: '/casos/rezuma-folleto.webp', alt: 'Folleto abierto con las sopas de la línea', crop: { x: 499, y: 111, width: 602, height: 778, radius: 16 } },
       },
       {
         title: 'La marca **sale a la calle.**',
         body: 'Un stand propio. Lleva el logo, la ilustración de la cuchara y la taza y la frase «Sopas de autor».',
-        media: { src: '/casos/rezuma-stand.webp', alt: 'Stand de la marca al aire libre', background: 'client' },
+        media: { src: '/casos/rezuma-stand.webp', alt: 'Stand de la marca al aire libre', crop: { x: 499, y: 111, width: 600, height: 778, radius: 16 } },
       },
     ],
     process: [
       {
         title: 'Entendimos **la marca.**',
         body: 'Primero, el producto. Sopas congeladas, caseras y de autor.',
-        facts: ['Venta a personas y a negocios'],
       },
       {
         title: 'Lo dividimos **en piezas.**',
         body: 'Una base común. Cada pieza parte del mismo sistema.',
-        facts: ['Identidad', 'Packaging', 'Folleto y stand'],
       },
       {
         title: 'Armamos **el sistema.**',
         body: 'Todo se repite con sentido. Logo, tipografía e ilustración son los mismos en cada pieza.',
-        facts: ['Un color por sabor', 'La cuchara y la taza como ilustración'],
       },
       {
         title: 'La llevamos **a la calle.**',
         body: 'Impresa y en uso. La marca vive en etiquetas, papel y ferias.',
-        facts: ['Packaging por sabor', 'Folleto para negocios', 'Stand'],
       },
     ],
     faq: [
@@ -426,29 +416,25 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Un nombre **en vertical.**',
         body: 'Se reconoce rápido. En el flyer, el wordmark naranja cruza la pieza de punta a punta.',
-        media: { src: '/casos/coque-flyer.webp', alt: 'Flyer con el wordmark naranja sobre un collage oscuro', background: 'client' },
+        media: { src: '/casos/coque-flyer.webp', alt: 'Flyer con el wordmark naranja sobre un collage oscuro', crop: { x: 412, y: 112, width: 776, height: 776, radius: 16 } },
       },
     ],
     process: [
       {
         title: 'Entendimos **el carácter.**',
         body: 'Primero, la voz. La identidad parte de una marca de estilo marcado.',
-        facts: ['Pensada para eventos'],
       },
       {
         title: 'Lo dividimos **en entregas.**',
         body: 'Tres entregas. Cada una se apoya en la anterior.',
-        facts: ['Identidad', 'Manual de marca', 'Flyers'],
       },
       {
         title: 'Armamos **el sistema.**',
         body: 'Naranja sobre oscuro. El nombre manda en cada pieza.',
-        facts: ['Wordmark vertical', 'Fondo de collage'],
       },
       {
         title: 'Lo dejamos **por escrito.**',
         body: 'El manual ordena. Las piezas nuevas parten de las mismas reglas.',
-        facts: ['Reglas de uso de la marca'],
       },
     ],
     faq: [

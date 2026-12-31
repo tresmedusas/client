@@ -1,8 +1,8 @@
 import type { CaseBody } from './cases.js'
-import { caseHref, type Project, type Section } from './content.js'
+import { caseHref, type Link, type Project, type Section } from './content.js'
 
 /**
- * Los títulos de los bloques de la página de un caso, iguales para todos los
+ * Los títulos de las escenas de la página de un caso, iguales para todos los
  * casos (los datos de cada uno están en `cases.ts`). Los leen la capa
  * semántica (`case-body.svelte`) y la escena (`scene/case-*.svelte`).
  */
@@ -14,26 +14,27 @@ export function summarySection(project: Project, body: CaseBody): Section {
 
 export const PROCESS_SECTION: Section = { id: 'proceso', title: 'Cómo lo **hicimos.**' }
 export const FAQ_SECTION: Section = { id: 'preguntas', title: 'Preguntas **frecuentes.**' }
-export const NEXT_SECTION: Section = { id: 'otros-casos', title: 'Otros **casos.**' }
 
-/** Cuántos casos se ofrecen al final de la página. */
-export const NEXT_COUNT = 2
-
-/** Un caso con su lugar en el showcase, que es el que pide la transición. */
+/** El siguiente caso en el orden del showcase, con su lugar en él, que es el que pide la transición. */
 export interface NextCase {
   project: Project
   index: number
   href: string
+  section: Section
+  open: Link
 }
 
-/** Los `count` casos que siguen a `id` en el orden del showcase; después del último, vuelve al primero. */
-export function nextCases(projects: readonly Project[], id: string, count: number = NEXT_COUNT): NextCase[] {
-  const at = projects.findIndex((p) => p.id === id)
-  const next: NextCase[] = []
-  for (let k = 1; k < projects.length && next.length < count; k++) {
-    const index = (at + k) % projects.length
-    const project = projects[index]
-    if (project && project.id !== id) next.push({ project, index, href: caseHref(project.id) })
+/** El caso que sigue a `id`; después del último, el primero. */
+export function nextCase(projects: readonly Project[], id: string): NextCase | null {
+  const index = (projects.findIndex((p) => p.id === id) + 1) % projects.length
+  const project = projects[index]
+  if (!project || project.id === id) return null
+  const href = caseHref(project.id)
+  return {
+    project,
+    index,
+    href,
+    section: { id: 'siguiente-caso', label: 'Siguiente caso', title: project.name, intro: project.line },
+    open: { label: 'Ver el caso', href },
   }
-  return next
 }

@@ -35,7 +35,7 @@
     frame?: number
     /** Opacidad de la card entera (la que viaja en la transición, al entrar). @default 1 */
     opacity?: number
-    /** En un teléfono, la marca va arriba del texto. @default false */
+    /** En un teléfono, la línea va debajo de la marca y el nombre. @default false */
     compact?: boolean
     /**
      * El video sobre la previsualización: `true`, corre; `false`, quieto en su
@@ -75,27 +75,26 @@
   })
 
   // ── Franja ─────────────────────────────────────────────────────
-  // En escritorio, la ficha y el texto en una fila centrada como bloque; en un
-  // teléfono, la ficha arriba y el texto centrado debajo.
+  // Alineada al borde izquierdo de la captura (pedido del usuario, 2026-12-30):
+  // en escritorio, la ficha y el texto en una fila; en un teléfono, la ficha
+  // con el nombre y la línea debajo.
   let nameSize = $state({ width: 0, height: 0 })
   let lineSize = $state({ width: 0, height: 0 })
 
   const mark = $derived(compact ? CASE_FRAME.compactMark : CASE_FRAME.mark)
   const gap = $derived(compact ? CASE_FRAME.compactMarkGap : CASE_FRAME.markGap)
-  const textHeight = $derived(nameSize.height + CASE_FRAME.textGap + lineSize.height)
-  const textWidth = $derived(Math.max(nameSize.width, lineSize.width))
   const bandY = $derived(y - layout.band.center)
+  const left = $derived(cx - layout.media.width / 2)
   const place = $derived.by(() => {
     if (compact) {
-      const top = bandY + (mark + gap + textHeight) / 2
-      return { markX: cx, markY: top - mark / 2, textX: cx, textY: top - mark - gap }
+      const top = bandY + (mark + gap + lineSize.height) / 2
+      return { markY: top - mark / 2, nameY: top - (mark - nameSize.height) / 2, lineX: left, lineY: top - mark - gap }
     }
-    const left = cx - (mark + gap + textWidth) / 2
-    return { markX: left + mark / 2, markY: bandY, textX: left + mark + gap, textY: bandY + textHeight / 2 }
+    const top = bandY + (nameSize.height + CASE_FRAME.textGap + lineSize.height) / 2
+    return { markY: bandY, nameY: top, lineX: left + mark + gap, lineY: top - nameSize.height - CASE_FRAME.textGap }
   })
-  const textMax = $derived(Math.max(120, cardWidth - (compact ? 32 : 48 + mark + gap)))
-  const anchorX = $derived(compact ? 0.5 : 0)
-  const alignment = $derived(compact ? 'center' : 'left')
+  const nameX = $derived(left + mark + gap)
+  const right = $derived(left + layout.media.width)
   const textOpacity = $derived(nameSize.width > 0 && lineSize.width > 0 ? layout.text * opacity : 0)
 </script>
 
@@ -150,18 +149,16 @@
   <Video src={preview.video} width={layout.media.width} height={layout.media.height} {playing} radius={FIGURE.radius} x={cx} y={mediaY} z={0.0015} />
 {/if}
 {#if frame > 0}
-  <CaseMark {project} size={mark} x={place.markX} y={place.markY} z={0.001} opacity={textOpacity} />
+  <CaseMark {project} size={mark} x={left + mark / 2} y={place.markY} z={0.001} opacity={textOpacity} />
   <MeasuredText
     text={project.name}
     fontSize={compact ? CASE_FRAME.compactName : CASE_FRAME.name}
     font={FONT.black}
     color={tone.ink}
     lineHeight={1.25}
-    maxWidth={textMax}
-    {anchorX}
-    {alignment}
-    x={place.textX}
-    y={place.textY}
+    maxWidth={Math.max(1, right - nameX)}
+    x={nameX}
+    y={place.nameY}
     z={0.001}
     opacity={textOpacity}
     onmeasure={(width, height) => (nameSize = { width, height })}
@@ -171,11 +168,9 @@
     fontSize={compact ? CASE_FRAME.compactLine : CASE_FRAME.line}
     color={tone.ink}
     lineHeight={1.3}
-    maxWidth={textMax}
-    {anchorX}
-    {alignment}
-    x={place.textX}
-    y={place.textY - nameSize.height - CASE_FRAME.textGap}
+    maxWidth={Math.max(1, right - place.lineX)}
+    x={place.lineX}
+    y={place.lineY}
     z={0.001}
     opacity={textOpacity}
     onmeasure={(width, height) => (lineSize = { width, height })}

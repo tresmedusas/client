@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { caseCardLayout } from './case-card.js'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introMagnify, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -151,8 +152,13 @@ describe('caseCard', () => {
     expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 587 })
   })
 
-  it('en un teléfono, 4:5 y hasta el 84 % de la ventana', () => {
-    expect(caseCard(375, 2000, true)).toEqual({ width: 315, height: 394 })
+  it('en un teléfono, hasta el 84 % de la ventana, con la captura entera', () => {
+    for (const [vw, band] of [[375, 0], [390, 60], [320, 60], [700, 60]] as const) {
+      const card = caseCard(vw, 2000, true, band)
+      expect(card.width).toBeLessThanOrEqual(Math.ceil(vw * 0.84))
+      const { media } = caseCardLayout(card.width, card.height, 1, true)
+      expect(media.width / media.height).toBeCloseTo(1.6, 1)
+    }
   })
 
   it('la card centrada queda afuera de las franjas de los costados', () => {
@@ -209,14 +215,6 @@ describe('showcaseIntro', () => {
 
   it('un título alto empuja las cards', () => {
     expect(showcaseIntro(600, 300, 400, 0.5).cardTop).toBe(300 + 2 * INTRO_PAD)
-  })
-})
-
-describe('introMagnify', () => {
-  it('en escritorio, el del look; en un teléfono, lo que entra con su margen', () => {
-    expect(introMagnify(1.25, 860, 1456)).toBe(1.25)
-    expect(introMagnify(1.25, 310, 390) * 310).toBeCloseTo(358)
-    expect(introMagnify(1.25, 380, 390)).toBe(1)
   })
 })
 

@@ -378,7 +378,7 @@ export const SHOWCASE = {
       line: 'Identidad, manual de marca y flyers',
       headline: 'Una marca con voz, **en cada pieza.**',
       logo: { src: '/casos/logos/coque.svg', aspect: 1 },
-      preview: { src: '/casos/coque.webp', alt: 'Flyer con el wordmark naranja en vertical.', background: 'client' },
+      preview: { src: '/casos/coque.webp', alt: 'El flyer y el wordmark naranja sobre negro.', background: 'client' },
     },
   ] satisfies Project[] as readonly Project[],
   /** El cierre: por ahora no se muestra (pedido del usuario, 2026-11-25). */
@@ -443,8 +443,8 @@ export const caseHref = (id: string) => `/showcase/${id}`
  * La página de un caso, que abre su card en el showcase (pedido del usuario,
  * 2026-11-25): la portada sobre el color del cliente (la marca, el titular,
  * una línea y la previsualización, entre el color y el papel; pedido del
- * usuario, 2026-12-30), con el botón de volver al costado, y debajo el cuerpo
- * (`cases.ts`). Sin etiqueta y sin «Agendar reunión» (pedido del usuario,
+ * usuario, 2026-12-30), con el botón de volver al costado, y después el cuerpo
+ * (`cases.ts`), una escena por parte (`CASE_SCENES`). Sin etiqueta y sin «Agendar reunión» (pedido del usuario,
  * 2026-11-26).
  */
 export const CASE_PAGE = {
@@ -456,16 +456,16 @@ export const CASE_PAGE = {
    */
   backHome: { label: 'Volver a los casos', href: `/#${SUCCESS_CASES.section.id}` } satisfies Link,
   /**
-   * El cierre, debajo de los otros casos (pedido del usuario, 2026-12-30): el
-   * del showcase, sin etiqueta, con el botón de Contacto.
+   * El cierre, después del siguiente caso (pedido del usuario, 2026-12-30): el
+   * de la home, con el texto del showcase y sus mismos botones.
    */
   closing: {
     section: {
-      id: SHOWCASE.closing.section.id,
+      id: CONTACT_SECTION.section.id,
       title: SHOWCASE.closing.section.title,
       intro: SHOWCASE.closing.section.intro,
     } satisfies Section,
-    primary: CONTACT_SECTION.primary,
+    links: [CONTACT_SECTION.primary, CONTACT_SECTION.secondary] satisfies Link[] as readonly Link[],
   },
 } as const
 
@@ -474,8 +474,12 @@ export function caseSection(project: Project): Section {
   return { id: 'caso', title: project.headline, intro: project.line }
 }
 
-/** Escenas de la página de un caso: una sola. */
-export const CASE_SCENES = ['caso'] as const
+/**
+ * Escenas de la página de un caso, en orden (pedido del usuario, 2026-12-30:
+ * un deck como el de la home): la portada, el resumen, la historia, el
+ * proceso, las preguntas, el siguiente caso y el cierre.
+ */
+export const CASE_SCENES = ['caso', 'resumen', 'historia', 'proceso', 'preguntas', 'siguiente-caso', CASE_PAGE.closing.section.id] as const
 
 /** El caso de una ruta `/showcase/{id}`, si existe. */
 export function caseOf(path: string): Project | undefined {

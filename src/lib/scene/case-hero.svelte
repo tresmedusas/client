@@ -12,7 +12,7 @@
   import type { ScreenRect } from './case-transition.js'
   import { ENTRANCE_LOOK as ENTER } from './entrance.js'
   import { useEntrance } from './entrance.svelte.js'
-  import { CTA_HEIGHT } from './layout.js'
+  import { CTA_HEIGHT, NAV_SPACE, SCENE_BOTTOM } from './layout.js'
   import SectionHead from './section-head.svelte'
 
   /**
@@ -22,7 +22,8 @@
    * línea, centrados (DESIGN.md §6). La previsualización sale del color y
    * apoya en el papel. El botón de volver va al costado izquierdo del título
    * (pedido del usuario, 2026-11-26); en un teléfono, donde le sacaría ancho
-   * al titular, en el borde de la columna, a la altura de la marca.
+   * al titular, en el borde de la columna, a la altura de la marca. Entra
+   * entera en una ventana (`caseHeroLayout`).
    */
   interface Props {
     project: Project
@@ -41,11 +42,13 @@
     focusedHref: string | null
     onmeasure: (height: number) => void
     onnavigate: (href: string) => void
+    /** Dónde termina el color, en la ventana. */
+    onband: (bottom: number) => void
     /** Dónde está la previsualización en la ventana. */
     onanchor: (rect: ScreenRect) => void
   }
 
-  let { project, width, viewportWidth, viewportHeight, compact, originY, hideCard, flood, playing, focusedHref, onmeasure, onnavigate, onanchor }: Props = $props()
+  let { project, width, viewportWidth, viewportHeight, compact, originY, hideCard, flood, playing, focusedHref, onmeasure, onnavigate, onband, onanchor }: Props = $props()
 
   const engine = useEngine()
 
@@ -61,7 +64,7 @@
   let title = $state<{ width: number; top: number; line: number } | null>(null)
   const measured = $derived(headHeight > 0 && title !== null)
 
-  const layout = $derived(caseHeroLayout(width, headHeight, compact))
+  const layout = $derived(caseHeroLayout(width, headHeight, compact, viewportHeight - NAV_SPACE - SCENE_BOTTOM))
   const cx = $derived(width / 2)
 
   /** En escritorio, el título deja lugar al botón a cada costado, así sigue centrado. */
@@ -89,6 +92,8 @@
   $effect(() => {
     if (measured) onmeasure(layout.height)
   })
+
+  $effect(() => onband(originY - bandBottom))
 
   /** La previsualización en la ventana: el destino de la transición «la card se abre». */
   $effect(() => {

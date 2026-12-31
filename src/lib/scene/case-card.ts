@@ -10,13 +10,14 @@ import { FIGURE } from '$lib/tokens.js'
 export interface CaseFrameLook {
   /** Del borde del marco a la previsualización (px), arriba y a los costados. */
   pad: number
+  compactPad: number
   /** Alto de la franja de abajo (px), en escritorio y en un teléfono. */
   band: number
   compactBand: number
   /** Lado de la ficha de la marca (px). */
   mark: number
   compactMark: number
-  /** De la ficha al texto (px): al costado en escritorio, debajo en un teléfono. */
+  /** De la ficha al texto (px): en un teléfono, al nombre y a la línea, que va debajo. */
   markGap: number
   compactMarkGap: number
   /** Cuerpo del nombre y de la línea (px). */
@@ -32,16 +33,17 @@ export interface CaseFrameLook {
 
 export const CASE_FRAME: CaseFrameLook = {
   pad: 10,
+  compactPad: 8,
   band: 88,
-  compactBand: 144,
+  compactBand: 112,
   mark: 44,
-  compactMark: 34,
+  compactMark: 32,
   markGap: 14,
   compactMarkGap: 10,
   name: 18,
   compactName: 17,
   line: 16,
-  compactLine: 14,
+  compactLine: 15,
   textGap: 3,
   textFrom: 0.6,
 }
@@ -60,7 +62,7 @@ export interface CaseCardLayout {
 /** Una card de `width` × `height`, con el marco en `frame` (0 a 1). */
 export function caseCardLayout(width: number, height: number, frame: number, compact: boolean, look: CaseFrameLook = CASE_FRAME): CaseCardLayout {
   const f = Math.min(1, Math.max(0, frame))
-  const pad = look.pad * f
+  const pad = (compact ? look.compactPad : look.pad) * f
   const band = (compact ? look.compactBand : look.band) * f
   const t = Math.min(1, Math.max(0, (f - look.textFrom) / (1 - look.textFrom)))
   return {
@@ -69,4 +71,9 @@ export function caseCardLayout(width: number, height: number, frame: number, com
     band: { height: band, center: height - band / 2 },
     text: t * t * (3 - 2 * t),
   }
+}
+
+/** La proporción de la card de un teléfono: la captura entera, en 16:10, con el marco y la franja. */
+export function compactCardAspect(width: number, look: CaseFrameLook = CASE_FRAME): number {
+  return width / ((width - 2 * look.compactPad) / 1.6 + look.compactPad + look.compactBand)
 }

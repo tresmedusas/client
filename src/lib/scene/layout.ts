@@ -8,6 +8,7 @@
  */
 
 import { bandHeight, type WarpLook } from './edge-warp.js'
+import { compactCardAspect } from './case-card.js'
 import { ASPECT as FIGURE_ASPECT } from './figures/hero.js'
 import { HERO_LOOK, type HeroLook } from './hero-look.js'
 
@@ -249,9 +250,8 @@ export function balancedWidth(widths: readonly number[], maxWidth: number, gap: 
  * anchas). Se ajusta con el banco de pruebas (`src/lib/lab/`).
  */
 export interface CaseLook {
-  /** Proporción ancho / alto de la card entera, con su marco, en escritorio y en un teléfono. */
+  /** Proporción ancho / alto de la card entera, con su marco, en escritorio. En un teléfono sale de la captura (`compactCardAspect`). */
   aspect: number
-  compactAspect: number
   /** Ancho máximo en escritorio (px), y como mucho esta fracción de la ventana. */
   maxWidth: number
   maxFraction: number
@@ -267,7 +267,8 @@ export interface CaseLook {
 }
 
 /**
- * Apaisadas en escritorio; 4:5 en un teléfono. La proporción es la de la card
+ * Apaisadas en escritorio; en un teléfono, el alto es el de la captura entera
+ * más el de la franja (2026-12-30; antes, 4:5 sin marco). La proporción es la de la card
  * con su marco y su franja (`CASE_FRAME`): 1.38 en escritorio (antes, 3:2 sin
  * marco) deja la previsualización en 16:10, la de las capturas (pedido del
  * usuario, 2026-12-30). Al entrar arrancan al
@@ -279,7 +280,6 @@ export interface CaseLook {
  */
 export const CASE_LOOK: CaseLook = {
   aspect: 1.38,
-  compactAspect: 0.8,
   maxWidth: 860,
   maxFraction: 0.9,
   compactFraction: 0.84,
@@ -304,9 +304,9 @@ export function caseCard(
   band = 0,
   look: CaseLook = CASE_LOOK,
 ): { width: number; height: number } {
-  const aspect = compact ? look.compactAspect : look.aspect
   const clear = viewportWidth - 2 * (band + 12)
   const maxWidth = Math.min(clear, compact ? viewportWidth * look.compactFraction : Math.min(look.maxWidth, viewportWidth * look.maxFraction))
+  const aspect = compact ? compactCardAspect(maxWidth) : look.aspect
   const height = Math.round(Math.max(120, Math.min(available, maxWidth / aspect)))
   return { width: Math.round(height * aspect), height }
 }
@@ -362,11 +362,6 @@ export function showcaseIntro(
 export function introScale(magnify: number, reveal: number): number {
   const t = Math.min(1, Math.max(0, reveal))
   return 1 + (Math.max(1, magnify) - 1) * (1 - t * t * (3 - 2 * t))
-}
-
-/** Con cuánto arranca la card: el magnify del look, sin pasar de la ventana con su margen (en un teléfono la rozaría). */
-export function introMagnify(magnify: number, cardWidth: number, viewportWidth: number): number {
-  return Math.max(1, Math.min(magnify, (viewportWidth - 2 * gutter(viewportWidth)) / Math.max(1, cardWidth)))
 }
 
 /**

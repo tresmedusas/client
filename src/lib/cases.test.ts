@@ -20,9 +20,10 @@ describe('CASES', () => {
       expect(body.faq.length, id).toBeGreaterThan(0)
       expect(body.story.length, id).toBeGreaterThanOrEqual(1)
       expect(body.story.length, id).toBeLessThanOrEqual(4)
-      for (const stage of body.process) {
-        expect(stage.facts.length, stage.title).toBeGreaterThanOrEqual(1)
-        expect(stage.facts.length, stage.title).toBeLessThanOrEqual(3)
+      for (const { media } of body.story) {
+        if (!media.crop) continue
+        expect(media.crop.x + media.crop.width, media.src).toBeLessThanOrEqual(1600)
+        expect(media.crop.y + media.crop.height, media.src).toBeLessThanOrEqual(1000)
       }
     }
   })

@@ -15,10 +15,12 @@
     position: number
     /** Centro x de la columna de marcas. */
     x: number
+    /** La tinta de una marca según su y (px, desde el centro de la columna): sobre el color de un caso, la suya. @default la de `PALETTE` */
+    inkAt?: (y: number) => string
     onselect: (index: number) => void
   }
 
-  let { count, position, x, onselect }: Props = $props()
+  let { count, position, x, inkAt = () => PALETTE.ink, onselect }: Props = $props()
 
   const GAP = 22
   /** Ancho de la marca: lo bastante para que sus extremos se lean redondos. */
@@ -39,7 +41,7 @@
     height={WIDTH + a * STRETCH}
     radius={WIDTH / 2}
     softness={0.4}
-    color={PALETTE.ink}
+    color={inkAt(y)}
     opacity={0.35 + a * 0.65}
     {x}
     {y}

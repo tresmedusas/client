@@ -1,55 +1,107 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import { T } from '@threlte/core'
-  import type { CaseBody } from '$lib/cases.js'
-  import { CASE_BODY_LOOK, type BlockView } from './case-body.js'
-  import CaseStep from './case-step.svelte'
-  import { stack } from './layout.js'
+  import type { CaseStep } from '$lib/cases.js'
+  import { PARAGRAPH_TAIL_MIN, bindTail } from '$lib/line-breaks.js'
+  import type { CaseTone } from '$lib/tokens.js'
+  import CasePlane from './case-plane.svelte'
+  import { STAGE_LOOK, fitMedia, planePose, stageLayout } from './case-stage.js'
+  import { howState, howTrack, stillState, type HowWorkLook } from './how-work-look.js'
+  import { NAV_SPACE, SCENE_BOTTOM } from './layout.js'
+  import StepCaptions from './step-captions.svelte'
 
   /**
-   * La historia de un caso: sus pasos (de uno a cuatro), uno debajo del otro
-   * y con mucho aire. Cada paso se dibuja y entra por su cuenta
-   * (`case-step.svelte`).
+   * La historia de un caso (pedido del usuario, 2026-12-30), quieta como
+   * «Cómo trabajamos»: la ventana es del color del cliente y el scroll recorre
+   * los pasos, 1:1 y en los dos sentidos. Cada captura es un plano: la que
+   * está adelante se va por arriba, volcándose, y la que asomaba detrás avanza
+   * a su lugar. A la izquierda (debajo, en un teléfono), el título y el texto
+   * del paso y el avance.
    */
   interface Props {
-    body: CaseBody
-    /** El color del cliente (`CASE_COLOR`), detrás de cada imagen. */
-    color: string
+    steps: readonly CaseStep[]
+    /** Los tonos del cliente. */
+    tone: CaseTone
     width: number
+    viewportWidth: number
+    viewportHeight: number
     compact: boolean
+    /** Corrimiento de la escena (0 = en pantalla): al llegar, los planos vienen desde el fondo. */
+    d: number
+    /** Cuánto va del recorrido (0 a lo que pide `ontrack`). */
+    slide: number
     motion: boolean
-    /** El bloque está cerca de la ventana: si no, no se dibuja ni corre ningún reloj. */
-    visible: boolean
-    /** Qué parte del bloque muestra la ventana. */
-    view: BlockView
+    /** La escena está cerca: antes, las imágenes no se piden. */
+    near: boolean
     onmeasure: (height: number) => void
+    /** El recorrido, en px de scroll. */
+    ontrack: (track: number) => void
   }
 
-  let { body, color, width, compact, motion, visible, view, onmeasure }: Props = $props()
+  let { steps, tone, width, viewportWidth, viewportHeight, compact, d, slide, motion, near, onmeasure, ontrack }: Props = $props()
 
-  const LOOK = CASE_BODY_LOOK.story
+  // ── Medidas (múltiplos de 8) ───────────────────────────────────
+  const THREAD_BOTTOM = 56
+  const THREAD_GAP = 32
+  const peek = $derived(steps.length > 1 ? (compact ? STAGE_LOOK.compactPeek : STAGE_LOOK.peek) : 0)
+  let captionHeight = $state(0)
+  /** Del borde de arriba del texto al trazo. */
+  const block = $derived(captionHeight + THREAD_GAP)
+  const layout = $derived(stageLayout(width, viewportWidth, viewportHeight, compact, block + THREAD_BOTTOM - SCENE_BOTTOM, peek))
+  const captionTop = $derived(compact ? viewportHeight - THREAD_BOTTOM - block : layout.media.y - block / 2)
+  /** Una distancia desde el borde de arriba de la ventana, en el contenido. */
+  const at = (y: number) => NAV_SPACE - y
 
-  // El caso no cambia con la página montada: la lista se fija al montar.
-  let heights = $state(untrack(() => body.story.map(() => 0)))
-  const layout = $derived(stack(heights, compact ? LOOK.compactStepGap : LOOK.stepGap))
+  const captions = $derived(steps.map(({ title, body }) => ({ title, body: bindTail(body, PARAGRAPH_TAIL_MIN) })))
+
+  // ── Recorrido ──────────────────────────────────────────────────
+  const look = STAGE_LOOK.track as HowWorkLook
+  const scrolled = $derived(howState(slide, steps.length, viewportHeight, look))
+  /** Con movimiento reducido los planos no viajan: se ve el del paso más cercano. */
+  const stage = $derived(motion ? scrolled.stage : stillState(scrolled).state.stage)
+  const arrive = $derived(motion ? Math.max(0, -d) : 0)
 
   $effect(() => {
-    if (heights.every((h) => h > 0)) onmeasure(layout.total)
+    if (captionHeight === 0) return
+    onmeasure(Math.max(1, viewportHeight - NAV_SPACE - SCENE_BOTTOM))
+    ontrack(howTrack(steps.length, viewportHeight, look))
   })
+
+  const FULL = { width: 1600, height: 1000 }
+  const RADIUS = 16
 </script>
 
-{#each body.story as step, i (step.title)}
-  {@const top = layout.tops[i] ?? 0}
-  <T.Group position.y={-top}>
-    <CaseStep
-      {step}
-      {color}
-      {width}
-      {compact}
-      {motion}
-      visible={visible && (i === 0 || heights.slice(0, i).every((h) => h > 0))}
-      view={{ top: view.top - top, bottom: view.bottom - top }}
-      onmeasure={(h) => (heights[i] = h)}
+{#if near && captionHeight > 0}
+  {#each steps as { media, title }, k (title)}
+    {@const image = media.crop ?? FULL}
+    {@const size = fitMedia(image.width / image.height, layout.media)}
+    <CasePlane
+      src={media.src}
+      crop={media.crop}
+      width={size.width}
+      height={size.height}
+      radius={media.crop ? (media.crop.radius * size.width) / media.crop.width : RADIUS}
+      pose={planePose(k, stage, size.height, layout.media.y, peek, arrive)}
+      stage={tone.color}
+      x={layout.media.x}
+      y={at(layout.media.y)}
+      z={0.01 * (steps.length - k) - 0.01}
     />
-  </T.Group>
-{/each}
+  {/each}
+{/if}
+
+<StepCaptions
+  steps={captions}
+  progress={scrolled}
+  {motion}
+  ready={captionHeight > 0}
+  align="left"
+  x={0}
+  y={at(captionTop)}
+  threadY={at(captionTop + block)}
+  threadWidth={compact ? 28 : 44}
+  titleSize={compact ? 28 : 40}
+  titleWidth={layout.text.width}
+  bodySize={compact ? 17 : 19}
+  bodyWidth={layout.text.width}
+  {tone}
+  onmeasure={(h) => (captionHeight = h)}
+/>

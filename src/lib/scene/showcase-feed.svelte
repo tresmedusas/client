@@ -6,7 +6,7 @@
   import { reflectFocus, type WarpLook } from './edge-warp.js'
   import { widestHeadline } from './headline.js'
   import RotatingHeadline from './rotating-headline.svelte'
-  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, introBands, introMagnify, introScale, showcaseIntro } from './layout.js'
+  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
 
   /**
@@ -89,7 +89,7 @@
    * arriba de la card centrada y vuelve a su tamaño con el scroll vertical,
    * antes del carrusel. Sin él con movimiento reducido.
    */
-  const scale = $derived(motion ? introScale(introMagnify(cases.magnify, card.width, viewportWidth), reveal) : 1)
+  const scale = $derived(motion ? introScale(cases.magnify, reveal) : 1)
   const step = $derived(card.width + CASE_GAP)
   const track = $derived(caseTrack(count, card.width, CASE_GAP))
 

@@ -79,7 +79,7 @@
   <MeasuredText
     text={section.label.toUpperCase()}
     fontSize={LABEL_SIZE}
-    color={PALETTE.brandInk}
+    color={tone ? tone.ink : PALETTE.brandInk}
     font={FONT.bold}
     letterSpacing={1.6}
     lineHeight={1.2}

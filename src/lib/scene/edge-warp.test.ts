@@ -10,7 +10,7 @@ describe('bandHeight', () => {
   })
 
   it('en una columna, la franja es más baja', () => {
-    expect(bandHeight(SHOWCASE_WARP, 812, true)).toBe(SHOWCASE_WARP.compactHeight)
+    expect(bandHeight(SHOWCASE_WARP, 812, true)).toBe(60)
   })
 
   it('el showcase tiene más protagonismo que la home', () => {

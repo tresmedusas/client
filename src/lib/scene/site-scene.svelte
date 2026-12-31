@@ -86,9 +86,9 @@
   const playing = $derived(videos && !transition.active)
   /**
    * La card que sale estaba en medio de su video: la del showcase, o la de la
-   * portada de un caso. Las de la home y las de otros casos no llevan video.
+   * portada de un caso. La de la home y la del siguiente caso no llevan video.
    */
-  const fromVideo = $derived(videos && !!transition.project?.preview.video && (page === 'showcase' || (page === 'case' && !transition.from?.frame)))
+  const fromVideo = $derived(videos && !!transition.project?.preview.video && (page === 'showcase' || (page === 'case' && transition.project === project)))
   /** «La card se abre», ya en la página nueva: la card viaja, así que la de la página no se dibuja hasta que llega. */
   const landing = $derived(transition.phase === 'in' && transition.kind === 'open' && transition.project !== null)
 
@@ -129,6 +129,9 @@
     focus = 0
     bands = 1
   })
+
+  /** Sobre qué color cae cada marca del indicador de escenas: lo informa la página de un caso. */
+  let inkAt = $state.raw<((y: number) => string) | undefined>()
 
   // ── Logo de la navbar ──────────────────────────────────────────
   // Mientras se ve el hero, que ya presenta la marca, la navbar va sin logo:
@@ -199,6 +202,7 @@
         {width}
         viewportWidth={vw}
         viewportHeight={vh}
+        {insets}
         {compact}
         {year}
         hideCard={landing}
@@ -209,6 +213,7 @@
         {onnavigate}
         {onopencase}
         onanchor={(rect) => transition.anchor(rect, 'case')}
+        oninkat={(f) => (inkAt = f)}
       />
     {:else}
       <TermsScene {deck} {width} viewportHeight={vh} {compact} {year} {focusedHref} {motion} {onnavigate} />
@@ -244,6 +249,6 @@
 <T.Group position.y={freeY}>
   <Nav {width} viewportHeight={vh} {compact} logo={navLogo} focusedHref={navFocusedHref} {activeHref} cta={page === 'showcase' ? SHOWCASE.primary : undefined} overColor={page === 'case'} {onnavigate} />
   {#if !compact && deck.count > 1}
-    <SceneDots count={deck.count} position={deck.position} x={vw / 2 - 22} {onselect} />
+    <SceneDots count={deck.count} position={deck.position} x={vw / 2 - 22} inkAt={page === 'case' ? inkAt : undefined} {onselect} />
   {/if}
 </T.Group>

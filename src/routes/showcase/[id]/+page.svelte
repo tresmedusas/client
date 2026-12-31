@@ -26,7 +26,7 @@
   <meta property="og:description" content={body.summary} />
 </svelte:head>
 
-<!-- Una sola escena, como CASE_SCENES: la portada sobre el color del cliente, el cuerpo y el cierre. -->
+<!-- Una sección por escena, como CASE_SCENES: la portada sobre el color del cliente, el cuerpo y el cierre. -->
 <section id={section.id} class="case" aria-labelledby="{section.id}-title" style={caseToneCss(project.id)}>
   <div class="cover">
     <!-- A la página de la que se vino: los casos de la home o el showcase. -->
@@ -45,20 +45,25 @@
       />
     </div>
   </div>
+</section>
 
-  <CaseBody {project} {body} />
+<CaseBody {project} {body} />
 
-  <div class="closing">
-    <h2><InlineHeadline text={closing.section.title} /></h2>
-    <p><LeadIn text={closing.section.intro} /></p>
-    <p class="actions">
-      <a class="button deep with-lens" href={closing.primary.href} rel="noopener" target="_blank">
-        <span class="lens" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
-        </span>{closing.primary.label}
+<section id={closing.section.id} class="closing" aria-labelledby="{closing.section.id}-title">
+  <h2 id="{closing.section.id}-title"><InlineHeadline text={closing.section.title} /></h2>
+  <p><LeadIn text={closing.section.intro} /></p>
+  <p class="actions">
+    {#each closing.links as link, i (link.href)}
+      {@const external = link.href.startsWith('http')}
+      <a class="button" class:deep={i === 0} class:with-lens={i === 0} class:secondary={i > 0} href={link.href} rel={external ? 'noopener' : undefined} target={external ? '_blank' : undefined}>
+        {#if i === 0}
+          <span class="lens" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+          </span>
+        {/if}{link.label}
       </a>
-    </p>
-  </div>
+    {/each}
+  </p>
 </section>
 
 <style>
@@ -148,6 +153,7 @@
 
   .closing {
     margin-top: 6rem;
+    text-align: center;
   }
 
   .closing h2 {

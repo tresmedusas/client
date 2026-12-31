@@ -207,16 +207,6 @@ export class Deck {
     this.scrollBy(pixels)
   }
 
-  /** Trae a la vista lo que recibió el foco, a `pixels` de donde está; con `instant`, sin animar. */
-  reveal(pixels: number): void {
-    this.step(pixels)
-    if (!this.instant) return
-    this._scroll.set(this._scroll.target)
-    this.sync()
-    this.moving = false
-    this.velocity = 0
-  }
-
   dragStart(clientY: number, timeStamp: number, clientX = 0): void {
     this._pending = null
     // Tomar la página en movimiento la frena donde está.
