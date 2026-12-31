@@ -6,6 +6,7 @@
   import vertexShader from './case-plane.vert.glsl'
   import fragmentShader from './case-plane.frag.glsl'
   import { STAGE_LOOK, type PlanePose } from './case-stage.js'
+  import { forScreen } from './phone.js'
 
   /**
    * Una imagen que se mueve en profundidad (`planePose`): un paso de la
@@ -48,7 +49,8 @@
   const material = new ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false })
 
   $effect(() => {
-    const store = loader.load(src, {
+    const file = forScreen(src)
+    const store = loader.load(file, {
       transform: (texture) => {
         texture.colorSpace = SRGBColorSpace
         texture.anisotropy = ANISOTROPY

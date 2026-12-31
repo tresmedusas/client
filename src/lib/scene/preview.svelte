@@ -4,6 +4,7 @@
   import { Color, SRGBColorSpace, ShaderMaterial, TextureLoader, Vector2, type Texture } from 'three'
   import vertexShader from './quad.vert.glsl'
   import fragmentShader from './preview.frag.glsl'
+  import { forScreen } from './phone.js'
 
   /**
    * Una imagen encajada en un rectángulo redondeado, como `object-fit`: la
@@ -63,7 +64,8 @@
 
   // La textura sale del cache de useLoader (compartida por URL): solo se suelta con `release`.
   $effect(() => {
-    const store = loader.load(src, {
+    const file = forScreen(src)
+    const store = loader.load(file, {
       transform: (texture) => {
         texture.colorSpace = SRGBColorSpace
         texture.needsUpdate = true

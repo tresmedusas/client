@@ -6,6 +6,7 @@
   import InlineHeadline from './inline-headline.svelte'
   import LeadIn from './lead-in.svelte'
   import { caseToneCss } from './tokens.js'
+  import { SMALL_SCREEN, forScreen } from '$lib/scene/phone.js'
 
   /**
    * El cuerpo de la página de un caso en la capa semántica: lo mismo que
@@ -60,7 +61,10 @@
         <h2><InlineHeadline text={step.title} /></h2>
         <p><LeadIn text={step.body} /></p>
       </div>
-      <img src={step.media.src} alt={step.media.alt} loading="lazy" />
+      <picture>
+        <source media={SMALL_SCREEN} srcset={forScreen(step.media.src, true)} />
+        <img src={step.media.src} alt={step.media.alt} loading="lazy" />
+      </picture>
     </div>
   {/each}
 </section>
@@ -98,7 +102,10 @@
         <p>{next.section.intro}</p>
         <p><a href={next.open.href} aria-label="{next.open.label}: {next.project.name}">{next.open.label}</a></p>
       </div>
-      <img src={next.project.preview.src} alt="" loading="lazy" />
+      <picture>
+        <source media={SMALL_SCREEN} srcset={forScreen(next.project.preview.src, true)} />
+        <img src={next.project.preview.src} alt="" loading="lazy" />
+      </picture>
     </div>
   </section>
 {/if}
