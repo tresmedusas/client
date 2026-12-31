@@ -37,6 +37,11 @@ export interface CaseStep {
   /** En `static/casos/`, 16:10. */
   media: {
     src: string
+    /**
+     * En un teléfono va una imagen vertical (`<nombre>-tall`, 3:4), y no la
+     * apaisada achicada. Si hay que recortarla, qué parte queda.
+     */
+    tall?: 'top' | 'center'
     alt: string
     /**
      * La imagen viene sobre el color del cliente: esto es lo que hay encima (un
@@ -88,17 +93,17 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Cada mañana, **lo que encaja.**',
         body: 'Todo llega puntuado. Las ofertas que pasan el corte vienen con su CV, su carta y sus respuestas.',
-        media: { src: '/casos/aplynaut-ofertas.webp', alt: 'Cinco ofertas del día, cada una con su puntaje' },
+        media: { src: '/casos/aplynaut-ofertas.webp', tall: 'top', alt: 'Cinco ofertas del día, cada una con su puntaje' },
       },
       {
         title: 'Un paquete, **listo para aprobar.**',
         body: 'La decisión es tuya. Cada paquete se aprueba, se edita o se descarta con un clic.',
-        media: { src: '/casos/aplynaut-paquetes.webp', alt: 'Panel con tres paquetes para aprobar hoy' },
+        media: { src: '/casos/aplynaut-paquetes.webp', tall: 'top', alt: 'Panel con tres paquetes para aprobar hoy' },
       },
       {
         title: 'Nada se **inventa.**',
         body: 'Cada dato tiene origen. El CV solo dice lo que está en tu perfil, y lo demás se bloquea antes de armar el paquete.',
-        media: { src: '/casos/aplynaut-app.webp', alt: 'Revisión diaria: la lista de ofertas y el CV preparado' },
+        media: { src: '/casos/aplynaut-app.webp', tall: 'top', alt: 'Revisión diaria: la lista de ofertas y el CV preparado' },
       },
     ],
     process: [
@@ -153,17 +158,17 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Cada nivel, **con su lugar.**',
         body: 'Tres secciones claras. Inicial, Primaria y Secundaria tienen su propia página, con sus propuestas.',
-        media: { src: '/casos/colegio-marin-niveles.webp', alt: 'Los tres niveles del colegio, cada uno con su foto' },
+        media: { src: '/casos/colegio-marin-niveles.webp', tall: 'top', alt: 'Los tres niveles del colegio, cada uno con su foto' },
       },
       {
         title: 'Los accesos, **a mano.**',
         body: 'Desde una sola página. Las familias llegan a la inscripción, los campus virtuales y las novedades.',
-        media: { src: '/casos/colegio-marin-accesos.webp', alt: 'Página de accesos rápidos del colegio' },
+        media: { src: '/casos/colegio-marin-accesos.webp', tall: 'top', alt: 'Página de accesos rápidos del colegio' },
       },
       {
         title: 'Un colegio que **se deja ver.**',
         body: 'Fotos e historia. La galería muestra el edificio, los actos y el deporte.',
-        media: { src: '/casos/colegio-marin-galeria.webp', alt: 'Galería de fotos del colegio' },
+        media: { src: '/casos/colegio-marin-galeria.webp', tall: 'top', alt: 'Galería de fotos del colegio' },
       },
     ],
     process: [
@@ -228,7 +233,7 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'El coach sabe **a quién mirar.**',
         body: 'Un panel de escritorio. Desde allí abre cada ficha, arma programas y escribe a sus alumnos.',
-        media: { src: '/casos/pulso-coach.webp', alt: 'Panel del coach con los alumnos que necesitan atención' },
+        media: { src: '/casos/pulso-coach.webp', tall: 'top', alt: 'Panel del coach con los alumnos que necesitan atención' },
       },
     ],
     process: [
@@ -284,17 +289,17 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'La medida, **con el dedo.**',
         body: 'Se arrastra la cinta. El mueble responde al ancho elegido en una cocina, un living y un placard.',
-        media: { src: '/casos/carpinteria-ranch-medida.webp', alt: 'Un mueble de living con su medida de ancho' },
+        media: { src: '/casos/carpinteria-ranch-medida.webp', tall: 'top', alt: 'Un mueble de living con su medida de ancho' },
       },
       {
         title: 'Trabajos reales, **a un filtro.**',
         body: 'Fotos de obra. El catálogo se ordena en seis tipos de mueble.',
-        media: { src: '/casos/carpinteria-ranch-catalogo.webp', alt: 'Catálogo de trabajos con filtros por tipo de mueble' },
+        media: { src: '/casos/carpinteria-ranch-catalogo.webp', tall: 'top', alt: 'Catálogo de trabajos con filtros por tipo de mueble' },
       },
       {
         title: 'Dos preguntas, **y a WhatsApp.**',
         body: 'Un pedido corto. Se elige el mueble, se cargan los datos y la conversación sigue por WhatsApp.',
-        media: { src: '/casos/carpinteria-ranch-cotizador.webp', alt: 'Formulario de pedido de presupuesto' },
+        media: { src: '/casos/carpinteria-ranch-cotizador.webp', tall: 'top', alt: 'Formulario de pedido de presupuesto' },
       },
     ],
     process: [
@@ -411,7 +416,7 @@ export const CASES: Readonly<Record<string, CaseBody>> = {
       {
         title: 'Un corazón **en el nombre.**',
         body: 'La O es un corazón. Las cinco letras comparten el mismo grosor de trazo.',
-        media: { src: '/casos/coque-wordmark.webp', alt: 'Wordmark de Coque en naranja sobre negro, con un corazón en lugar de la O' },
+        media: { src: '/casos/coque-wordmark.webp', tall: 'center', alt: 'Wordmark de Coque en naranja sobre negro, con un corazón en lugar de la O' },
       },
       {
         title: 'Un nombre **en vertical.**',

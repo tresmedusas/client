@@ -17,6 +17,10 @@
     src: string
     /** La parte de la imagen que se ve. @default entera */
     crop?: CaseCrop
+    /** La proporción (ancho / alto) de la imagen, si no es la del plano: lo llena y recorta. */
+    cover?: number
+    /** Qué parte queda al recortar. @default 'top' */
+    align?: 'top' | 'center'
     width: number
     height: number
     radius: number
@@ -28,7 +32,7 @@
     z: number
   }
 
-  let { src, crop, width, height, radius, pose, stage, x, y, z }: Props = $props()
+  let { src, crop, cover, align = 'top', width, height, radius, pose, stage, x, y, z }: Props = $props()
 
   const { invalidate } = useThrelte()
   const loader = useLoader(TextureLoader)
@@ -77,7 +81,12 @@
     uniforms.u_fog.value = pose.fog
     uniforms.u_stage.value.set(stage)
     if (crop) uniforms.u_crop.value.set(crop.x / 1600, 1 - (crop.y + crop.height) / 1000, crop.width / 1600, crop.height / 1000)
-    else uniforms.u_crop.value.set(0, 0, 1, 1)
+    else if (cover) {
+      const slot = width / height
+      const w = Math.min(1, slot / cover)
+      const h = Math.min(1, cover / slot)
+      uniforms.u_crop.value.set((1 - w) / 2, align === 'top' ? 1 - h : (1 - h) / 2, w, h)
+    } else uniforms.u_crop.value.set(0, 0, 1, 1)
     invalidate()
   })
 

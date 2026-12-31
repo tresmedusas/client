@@ -7,7 +7,7 @@
   import { reflectFocus, type WarpLook } from './edge-warp.js'
   import { widestHeadline } from './headline.js'
   import RotatingHeadline from './rotating-headline.svelte'
-  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
+  import { CASE_LOOK, NAV_SPACE, SCENE_BOTTOM, bandAir, caseCard, caseTrack, heroLayout, introBands, introScale, showcaseIntro } from './layout.js'
   import { lab } from '$lib/lab/warp-lab.svelte.js'
 
   /**
@@ -84,7 +84,7 @@
     return 1 - t * t * (3 - 2 * t)
   })
   /** El título, centrado y afuera de las franjas de los costados. */
-  const headWidth = $derived(Math.min(width, viewportWidth - 2 * (band + 12)))
+  const headWidth = $derived(Math.min(width, viewportWidth - 2 * (band + bandAir(compact))))
   /**
    * El magnify de la entrada: la fila arranca agrandada desde el borde de
    * arriba de la card centrada y vuelve a su tamaño con el scroll vertical,

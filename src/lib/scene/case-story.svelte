@@ -3,9 +3,10 @@
   import { PARAGRAPH_TAIL_MIN, bindTail } from '$lib/line-breaks.js'
   import type { CaseTone } from '$lib/tokens.js'
   import CasePlane from './case-plane.svelte'
-  import { STAGE_LOOK, fitMedia, planePose, stageLayout } from './case-stage.js'
+  import { STAGE_LOOK, fitMedia, planePose, stageLayout, type PlanePose } from './case-stage.js'
   import { howState, howTrack, stillState, type HowWorkLook } from './how-work-look.js'
   import { NAV_SPACE, SCENE_BOTTOM } from './layout.js'
+  import { PHONE_MEDIA, phoneCover, phoneMedia } from './phone.js'
   import StepCaptions from './step-captions.svelte'
 
   /**
@@ -67,19 +68,38 @@
 
   const FULL = { width: 1600, height: 1000 }
   const RADIUS = 16
+  const planes = $derived(
+    steps.map(({ media }) => {
+      const tall = compact ? media.tall : undefined
+      const image = media.crop ?? FULL
+      return { tall, size: tall ? phoneMedia(width, layout.media.height, 1.6) : fitMedia(image.width / image.height, layout.media) }
+    }),
+  )
+  /**
+   * En un teléfono, un plano más ancho que el de adelante asomaría por los
+   * costados: espera hundido del todo en el color y aparece al avanzar.
+   */
+  function poseOf(k: number): PlanePose {
+    const { size } = planes[k]!
+    const pose = planePose(k, stage, size.height, layout.media.y, peek, arrive)
+    if (!compact || k === 0 || size.width <= planes[k - 1]!.size.width + 1) return pose
+    const fog = Math.min(1, Math.max(0, k - stage))
+    return { ...pose, fog, visible: pose.visible && fog < 1 }
+  }
 </script>
 
 {#if near && captionHeight > 0}
   {#each steps as { media, title }, k (title)}
-    {@const image = media.crop ?? FULL}
-    {@const size = fitMedia(image.width / image.height, layout.media)}
+    {@const { tall, size } = planes[k]!}
     <CasePlane
-      src={media.src}
-      crop={media.crop}
+      src={tall ? phoneCover(media.src, 0) : media.src}
+      crop={tall ? undefined : media.crop}
+      cover={tall ? PHONE_MEDIA.tallest : undefined}
+      align={tall}
       width={size.width}
       height={size.height}
       radius={media.crop ? (media.crop.radius * size.width) / media.crop.width : RADIUS}
-      pose={planePose(k, stage, size.height, layout.media.y, peek, arrive)}
+      pose={poseOf(k)}
       stage={tone.color}
       x={layout.media.x}
       y={at(layout.media.y)}

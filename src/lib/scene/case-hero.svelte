@@ -114,6 +114,7 @@
   <BackButton link={caseOrigin.back} x={back.x} y={back.y} focused={focusedHref === caseOrigin.back.href} {onnavigate} />
 {/if}
 
-{#if !hideCard}
-  <CaseCard {project} {index} {cx} y={-layout.mediaTop} cardWidth={layout.mediaWidth} cardHeight={layout.mediaHeight} {playing} />
+<!-- Recién con el titular medido: antes, el lugar es otro y en un teléfono se bajaría también el archivo de esa proporción. -->
+{#if !hideCard && measured}
+  <CaseCard {project} {index} {cx} y={-layout.mediaTop} cardWidth={layout.mediaWidth} cardHeight={layout.mediaHeight} {compact} {playing} />
 {/if}

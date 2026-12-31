@@ -1,3 +1,5 @@
+import { phoneMedia } from './phone.js'
+
 /** Medidas de la portada de un caso (pedido del usuario, 2026-12-30), en px, en escritorio y en un teléfono. */
 export const CASE_HERO = {
   /** Aire entre la navbar y la marca. */
@@ -46,8 +48,10 @@ export function caseHeroLayout(width: number, headHeight: number, compact: boole
   const headTop = markTop + CASE_HERO.mark + Math.round((compact ? CASE_HERO.compactMarkGap : CASE_HERO.markGap) * air)
   const mediaTop = Math.round(headTop + headHeight + (compact ? CASE_HERO.compactMediaGap : CASE_HERO.mediaGap) * air)
   const room = (area - mediaTop) * CASE_HERO.mediaAspect
-  const mediaWidth = Math.round(Math.max(CASE_HERO.minMediaWidth, Math.min(width, CASE_HERO.mediaWidth, room)))
-  const mediaHeight = Math.round(mediaWidth / CASE_HERO.mediaAspect)
+  // En un teléfono, vertical y del ancho de la columna: llena lo que queda de la ventana.
+  const phone = compact ? phoneMedia(width, area - mediaTop, 1.4) : null
+  const mediaWidth = phone?.width ?? Math.round(Math.max(CASE_HERO.minMediaWidth, Math.min(width, CASE_HERO.mediaWidth, room)))
+  const mediaHeight = phone?.height ?? Math.round(mediaWidth / CASE_HERO.mediaAspect)
   return {
     markY: markTop + CASE_HERO.mark / 2,
     headTop,

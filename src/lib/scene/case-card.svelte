@@ -5,7 +5,7 @@
   import { CASE_FRAME, caseCardLayout } from './case-card.js'
   import CaseMark from './case-mark.svelte'
   import { hasVideo } from './case-video.js'
-  import { forScreen } from './phone.js'
+  import { forScreen, phoneCover } from './phone.js'
   import MeasuredText from './measured-text.svelte'
   import Preview from './preview.svelte'
   import { testPreview } from '$lib/lab/warp-lab.js'
@@ -64,6 +64,8 @@
   const tone = $derived(caseTone(project.id))
   const background = $derived({ paper: PALETTE.paper, deep: PALETTE.brandDeep, client: tone.color }[preview.background ?? 'paper'])
   const layout = $derived(caseCardLayout(cardWidth, cardHeight, frame, compact))
+  /** En un teléfono, la previsualización es vertical: otros archivos, según su proporción. */
+  const fileOf = (src: string) => (compact ? phoneCover(src, layout.media.width / layout.media.height) : src)
   const mediaY = $derived(y - layout.media.top - layout.media.height / 2)
 
   /** El video se monta la primera vez que corre, si está, y queda en pausa en su cuadro. */
@@ -71,7 +73,7 @@
   $effect(() => {
     if (!playing || started || !preview.video) return
     let live = true
-    void hasVideo(forScreen(preview.video)).then((found) => {
+    void hasVideo(forScreen(fileOf(preview.video))).then((found) => {
       if (live && found) started = true
     })
     return () => (live = false)
@@ -132,7 +134,7 @@
   />
 {/if}
 <Preview
-  src={preview.src}
+  src={fileOf(preview.src)}
   width={layout.media.width}
   height={layout.media.height}
   fit={preview.fit}
@@ -149,7 +151,7 @@
 />
 {#if started && preview.video}
   <!-- Encima de la imagen: hasta su primer cuadro no se dibuja. -->
-  <Video src={forScreen(preview.video)} width={layout.media.width} height={layout.media.height} {playing} radius={FIGURE.radius} x={cx} y={mediaY} z={0.0015} />
+  <Video src={forScreen(fileOf(preview.video))} width={layout.media.width} height={layout.media.height} {playing} radius={FIGURE.radius} x={cx} y={mediaY} z={0.0015} />
 {/if}
 {#if frame > 0}
   <CaseMark {project} size={mark} x={left + mark / 2} y={place.markY} z={0.001} opacity={textOpacity} />

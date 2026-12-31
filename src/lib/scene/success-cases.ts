@@ -48,8 +48,8 @@ export const CASES_LOOK: CasesLook = {
   headTop: 16,
   headGap: 26,
   ctaGap: 24,
-  compactHeadGap: 28,
-  compactCtaGap: 28,
+  compactHeadGap: 20,
+  compactCtaGap: 20,
   minHeight: 280,
   appearSpeed: 14,
   appearFrom: 0.96,
@@ -94,8 +94,7 @@ export function casesLayout(
   const ctaGap = compact ? look.compactCtaGap : look.ctaGap
   const cardTop = look.headTop + headHeight + headGap
   const free = viewportHeight - NAV_SPACE - SCENE_BOTTOM - cardTop - ctaGap - CTA_HEIGHT
-  // En un teléfono la limita el ancho: no se achica, así la captura y el texto entran enteros.
-  const card = caseCard(viewportWidth, compact ? Infinity : Math.max(look.minHeight, free), compact, band, cases)
+  const card = caseCard(viewportWidth, compact ? free : Math.max(look.minHeight, free), compact, band, cases)
   const ctaTop = cardTop + card.height + ctaGap
   return { card, step: card.width + (compact ? cases.compactGap : cases.gap), cardTop, ctaTop, height: ctaTop + CTA_HEIGHT }
 }

@@ -6,6 +6,7 @@
  * card enmarcada (1: el showcase); la transición pasa por el medio.
  */
 import { FIGURE } from '$lib/tokens.js'
+import { phoneMedia } from './phone.js'
 
 export interface CaseFrameLook {
   /** Del borde del marco a la previsualización (px), arriba y a los costados. */
@@ -35,7 +36,7 @@ export const CASE_FRAME: CaseFrameLook = {
   pad: 10,
   compactPad: 8,
   band: 88,
-  compactBand: 112,
+  compactBand: 104,
   mark: 44,
   compactMark: 32,
   markGap: 14,
@@ -73,7 +74,8 @@ export function caseCardLayout(width: number, height: number, frame: number, com
   }
 }
 
-/** La proporción de la card de un teléfono: la captura entera, en 16:10, con el marco y la franja. */
-export function compactCardAspect(width: number, look: CaseFrameLook = CASE_FRAME): number {
-  return width / ((width - 2 * look.compactPad) / 1.6 + look.compactPad + look.compactBand)
+/** El alto de la card de un teléfono: el marco, la franja y una captura vertical, que toma lo que queda de `available`. */
+export function compactCardHeight(width: number, available: number, look: CaseFrameLook = CASE_FRAME): number {
+  const chrome = look.compactPad + look.compactBand
+  return Math.round(phoneMedia(width - 2 * look.compactPad, available - chrome).height + chrome)
 }

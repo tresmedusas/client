@@ -3,7 +3,8 @@ import { caseCardLayout } from './case-card.js'
 import { ASPECT } from './figures/hero.js'
 import { sceneFrame } from './deck-logic.js'
 import { SHOWCASE_WARP } from './edge-warp.js'
-import { balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { bandAir, balancedWidth, CASE_LOOK, CTA_HEIGHT, FOOTER_GAP, NAV_SPACE, SCENE_BOTTOM, caseCard, caseTrack, introBands, introScale, INTRO_PAD, showcaseBand, showcaseIntro, columnWidth, flow, footerHeight, footerReserve, footerTop, grid, heroLayout, rows, stack } from './layout.js'
+import { PHONE_MEDIA } from './phone.js'
 
 describe('columnWidth', () => {
   it('deja 16 px de margen en un teléfono', () => {
@@ -152,18 +153,20 @@ describe('caseCard', () => {
     expect(caseCard(900, 2000, false)).toEqual({ width: 810, height: 587 })
   })
 
-  it('en un teléfono, hasta el 84 % de la ventana, con la captura entera', () => {
-    for (const [vw, band] of [[375, 0], [390, 60], [320, 60], [700, 60]] as const) {
-      const card = caseCard(vw, 2000, true, band)
-      expect(card.width).toBeLessThanOrEqual(Math.ceil(vw * 0.84))
+  it('en un teléfono, el 80 % de la ventana, con la captura vertical y tan alta como entre', () => {
+    for (const [vw, available] of [[375, 2000], [390, 520], [390, 360], [320, 100]] as const) {
+      const card = caseCard(vw, available, true)
+      expect(card.width).toBe(Math.round(vw * 0.8))
       const { media } = caseCardLayout(card.width, card.height, 1, true)
-      expect(media.width / media.height).toBeCloseTo(1.6, 1)
+      expect(media.width / media.height).toBeGreaterThan(PHONE_MEDIA.tallest - 0.01)
+      expect(media.width / media.height).toBeLessThan(PHONE_MEDIA.widest + 0.01)
     }
+    expect(caseCard(390, 380, true).height).toBe(380)
   })
 
   it('la card centrada queda afuera de las franjas de los costados', () => {
-    expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + 12))
-    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + 12))
+    expect(caseCard(375, 2000, true, 60).width).toBe(375 - 2 * (60 + bandAir(true)))
+    expect(caseCard(1100, 2000, false, 150).width).toBe(1100 - 2 * (150 + bandAir(false)))
   })
 
   it('nunca menos de 120 px de alto', () => {
@@ -191,7 +194,13 @@ describe('showcaseBand', () => {
 
   it('nunca menos del mínimo: ahí la card se achica', () => {
     expect(band(960, 768)).toBe(SHOWCASE_WARP.minHeight)
-    expect(band(375, 812, true)).toBe(SHOWCASE_WARP.compactHeight)
+  })
+
+  it('en un teléfono ceden ellas: la card conserva su ancho', () => {
+    for (const [vw, vh] of [[375, 812], [390, 664], [320, 568]] as const) {
+      expect(band(vw, vh, true)).toBeGreaterThan(20)
+      expect(caseCard(vw, vh, true, band(vw, vh, true)).width).toBeGreaterThanOrEqual(Math.floor(vw * 0.8) - 1)
+    }
   })
 })
 

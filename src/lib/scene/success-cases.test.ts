@@ -23,10 +23,13 @@ describe('casesLayout', () => {
     expect(casesLayout(1280, 460, 52, false, 150).card.height).toBe(CASES_LOOK.minHeight)
   })
 
-  it('en un teléfono la card sale del ancho, aunque la ventana sea baja', () => {
-    const tall = casesLayout(390, 844, 67, true, 60)
-    expect(casesLayout(390, 500, 67, true, 60).card).toEqual(tall.card)
-    expect(casesLayout(390, 664, 67, true, 60).height).toBeLessThanOrEqual(664 - NAV_SPACE - SCENE_BOTTOM)
+  it('en un teléfono la card toma el alto libre, sin cambiar de ancho', () => {
+    const tall = casesLayout(390, 844, 67, true, 33)
+    const low = casesLayout(390, 664, 67, true, 33)
+    expect(low.card.width).toBe(tall.card.width)
+    expect(low.card.height).toBeLessThan(tall.card.height)
+    expect(tall.height).toBeGreaterThan(844 - NAV_SPACE - SCENE_BOTTOM - 40)
+    expect(low.height).toBeLessThanOrEqual(664 - NAV_SPACE - SCENE_BOTTOM)
   })
 })
 
